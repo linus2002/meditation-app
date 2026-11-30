@@ -65,7 +65,8 @@ export const CONTENT_QUERY = `{
   "reflectionPrompts": *[_type == "reflectionPrompt" && ${PUBLISHED}] | order(order asc) { "id": key, question },
   "home": *[_id == "homePage"][0] {
     "recommended": recommended[]{ "id": meditation->slug.current, collection, "image": image${IMG} },
-    "today": today[]{ "id": meditation->slug.current, rating }
+    "today": today[]{ "id": meditation->slug.current, rating },
+    "mostPlayed": mostPlayed[]->{ "kind": _type, "id": slug.current }
   }
 }`;
 
@@ -123,6 +124,7 @@ export function shapeContent(result, pulledAt = new Date().toISOString()) {
     home: {
       recommended: withImages(result.home?.recommended, ['image']),
       today: result.home?.today ?? [],
+      mostPlayed: (result.home?.mostPlayed ?? []).filter((pick) => pick?.id),
     },
   });
 }

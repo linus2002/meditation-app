@@ -16,6 +16,28 @@ interface CapacitorBridge {
   Plugins?: { SystemBars?: NativeSystemBars };
 }
 
+function nativeBars(): NativeSystemBars | undefined {
+  const bridge = (window as unknown as { Capacitor?: CapacitorBridge }).Capacitor;
+  return bridge?.isNativePlatform?.() ? bridge.Plugins?.SystemBars : undefined;
+}
+
+/**
+ * Light status-bar icons while `active`, whatever the app's theme, for screens
+ * whose artwork runs up behind the bar (search's slider). Restores the theme's
+ * own style afterwards.
+ */
+export function useLightSystemIcons(active: boolean): void {
+  React.useEffect(() => {
+    const bars = nativeBars();
+    if (!bars || !active) return;
+    void bars.setStyle({ style: 'DARK' }).catch(() => {});
+    return () => {
+      const style = document.documentElement.dataset.theme === 'light' ? 'LIGHT' : 'DARK';
+      void bars.setStyle({ style }).catch(() => {});
+    };
+  }, [active]);
+}
+
 /**
  * Keeps the status-bar and navigation-bar icons legible on the app's canvas.
  *
