@@ -8,7 +8,7 @@ import { SearchHero } from '@/components/search/search-hero';
 import { SearchResults } from '@/components/search/search-results';
 import { useLightSystemIcons } from '@/components/layout/system-bars';
 import { categories } from '@/data/categories';
-import { useBack } from '@/hooks/use-back';
+import { normalizePath, useBack } from '@/hooks/use-back';
 import { useBackGuard } from '@/hooks/use-back-guard';
 import { searchLibrary } from '@/lib/search';
 import { buildBrowse } from '@/lib/search-browse';
@@ -39,10 +39,23 @@ export default function SearchPage() {
     const saved = new URLSearchParams(window.location.search).get('q');
     if (saved) setQuery(saved);
   }, []);
+  const queryRef = React.useRef(query);
+  queryRef.current = query;
   React.useEffect(() => {
-    const url = query.trim() ? `?q=${encodeURIComponent(query)}` : window.location.pathname;
-    window.history.replaceState(window.history.state, '', url);
+    writeQueryToAddress(query);
   }, [query]);
+  // A Back step can land on an entry written before the latest words (clearing
+  // and retyping quickly, say); bring the address back in line with the field.
+  // After the back guard's own handling of the same step, hence the timeout.
+  React.useEffect(() => {
+    const onPop = () =>
+      window.setTimeout(() => {
+        // Only while the address is still this screen: a step that left must not carry the words along.
+        if (normalizePath(window.location.pathname) === '/search') writeQueryToAddress(queryRef.current);
+      }, 0);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   const trimmed = query.trim();
   // The slider runs up behind the phone's clock and battery, so they stay light over it.
@@ -71,7 +84,8 @@ export default function SearchPage() {
           type="button"
           // Same as the system Back: clears a typed search first, then leaves.
           onClick={query ? () => setQuery('') : goBack}
-          aria-label={query ? 'Clear search' : 'Go back'}
+          // Named apart from the field's own clear button, which only empties the field.
+          aria-label={query ? 'Back to browsing' : 'Go back'}
           className={cn(
             'pointer-events-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
             trimmed
@@ -137,6 +151,12 @@ export default function SearchPage() {
       )}
     </div>
   );
+}
+
+/** Keeps /search?q=… in step with the field, so coming back finds the same search. */
+function writeQueryToAddress(query: string): void {
+  const url = query.trim() ? `?q=${encodeURIComponent(query)}` : window.location.pathname;
+  window.history.replaceState(window.history.state, '', url);
 }
 
 /**
