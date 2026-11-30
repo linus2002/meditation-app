@@ -3,21 +3,29 @@
 import * as React from 'react';
 import { ChevronLeft, Search, X } from 'lucide-react';
 
-import { RecommendedRail } from '@/components/home/recommended-rail';
+import { IdeaRail, type IdeaTile } from '@/components/search/idea-rail';
+import { SearchHero, type HeroSlide } from '@/components/search/search-hero';
 import { SearchResults } from '@/components/search/search-results';
-import { SectionTitle } from '@/components/shared/section-title';
+import { useLightSystemIcons } from '@/components/layout/system-bars';
+import { content } from '@/content';
 import { categories } from '@/data/categories';
+import { getMeditation, meditations } from '@/data/meditations';
+import { featuredPrograms, getProgram, programs, type Program } from '@/data/programs';
+import { recommended } from '@/data/recommended';
+import { featuredStories, getStory, stories } from '@/data/stories';
 import { useBack } from '@/hooks/use-back';
 import { searchLibrary } from '@/lib/search';
+import { cn } from '@/lib/utils';
+import type { Meditation, Story } from '@/types';
 
 /**
  * Search, on a screen of its own. Every search bar in the app is a link here.
  *
- * The field is focused on arrival so the keyboard comes straight up, and the
+ * The field waits to be tapped rather than taking focus on arrival: the
+ * keyboard would otherwise come up over the browse page straight away. The
  * bottom bar is left off — this sits outside the `(app)` shell — so results get
- * the whole screen while typing. With the field empty it offers the moods as
- * one-tap suggestions — each one is simply typed into the field — followed by
- * the home screen's recommended banners.
+ * the whole screen while typing. With the field empty it shows a browse page
+ * (see `Browse` below) whose slider runs up behind the search bar.
  */
 export default function SearchPage() {
   const goBack = useBack();
@@ -36,27 +44,54 @@ export default function SearchPage() {
   }, [query]);
 
   const trimmed = query.trim();
+  // The slider runs up behind the phone's clock and battery, so they stay light over it.
+  useLightSystemIcons(!trimmed);
   const results = React.useMemo(() => searchLibrary(query), [query]);
 
-  const suggest = (term: string) => {
+  /** Types `term` into the field and focuses it; an empty term clears it. */
+  const fill = (term: string) => {
     setQuery(term);
     inputRef.current?.focus();
   };
 
   return (
     <div className="min-h-full pb-8">
-      <header className="sticky top-0 z-30 flex items-center gap-2 bg-canvas px-3 pb-3 pt-[calc(var(--header-gap)-13px)]">
+      {/* Over the slider the bar floats on the artwork; with results it sits on the page. */}
+      <header
+        className={cn(
+          'sticky top-0 z-30 flex items-center justify-center gap-2.5 px-4 pb-3 pt-[calc(var(--header-gap)-13px)]',
+          // Over the slider only the controls take taps; the rest of the strip lets them through to the slide.
+          !trimmed && 'pointer-events-none',
+          trimmed && 'bg-canvas',
+        )}
+      >
+        {/* Same glass as the bar, so the two read as one control strip. */}
         <button
           type="button"
           onClick={goBack}
           aria-label="Go back"
-          className="tap-target flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-overlay/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className={cn(
+            'pointer-events-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
+            trimmed
+              ? 'border border-overlay/[0.12] bg-overlay/[0.04] text-ink hover:bg-overlay/[0.08]'
+              : 'border border-white/15 bg-black/65 text-white backdrop-blur-md hover:bg-black/75',
+          )}
         >
-          <ChevronLeft className="h-[22px] w-[22px]" strokeWidth={1.75} />
+          <ChevronLeft className="h-[22px] w-[22px]" strokeWidth={1.9} />
         </button>
 
-        <div className="flex h-12 flex-1 items-center gap-3 rounded-full border border-overlay/[0.12] bg-overlay/[0.04] px-4 focus-within:border-overlay/30">
-          <Search className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.7} />
+        <div
+          className={cn(
+            'pointer-events-auto flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full px-4',
+            trimmed
+              ? 'border border-overlay/[0.12] bg-overlay/[0.04] focus-within:border-overlay/30'
+              : 'border border-white/15 bg-black/65 backdrop-blur-md',
+          )}
+        >
+          <Search
+            className={cn('h-[18px] w-[18px] shrink-0', trimmed ? 'text-ink-muted' : 'text-white')}
+            strokeWidth={1.9}
+          />
           <input
             ref={inputRef}
             type="search"
@@ -64,16 +99,22 @@ export default function SearchPage() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search programs, sessions, stories, yoga…"
             aria-label="Search the library"
-            autoFocus
             enterKeyHint="search"
-            className="h-full w-full bg-transparent text-body-sm text-ink outline-none placeholder:text-ink-faint [&::-webkit-search-cancel-button]:hidden"
+            className={cn(
+              'h-full w-full bg-transparent text-body-sm outline-none [&::-webkit-search-cancel-button]:hidden',
+              trimmed ? 'text-ink placeholder:text-ink-faint' : 'text-white placeholder:text-white/70',
+            )}
           />
           {query ? (
             <button
               type="button"
-              onClick={() => suggest('')}
+              onClick={() => fill('')}
               aria-label="Clear search"
-              className="tap-target flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+              className={cn(
+                'tap-target flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
+                // Matches whichever bar it sits in, including one holding only spaces.
+                trimmed ? 'text-ink-muted hover:text-ink' : 'text-white/80 hover:text-white',
+              )}
             >
               <X className="h-4 w-4" strokeWidth={1.8} />
             </button>
@@ -81,45 +122,161 @@ export default function SearchPage() {
         </div>
       </header>
 
-      <div className="mt-3 px-5">
-        {trimmed ? (
+      {trimmed ? (
+        <div className="mt-3 px-5">
           <SearchResults query={trimmed} results={results} />
-        ) : (
-          <>
-            <section>
-              <SectionTitle>Try searching for</SectionTitle>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {categories.map((category) => {
-                  const Icon = category.icon;
-                  return (
-                    <button
-                      key={category.slug}
-                      type="button"
-                      onClick={() => suggest(category.name)}
-                      className="flex items-center gap-2 rounded-full bg-overlay/[0.06] px-4 py-2 text-caption font-medium text-ink-soft transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-                    >
-                      <Icon
-                        aria-hidden="true"
-                        className="h-4 w-4 text-ink-muted"
-                        strokeWidth={1.8}
-                      />
-                      {category.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            <section className="mt-7">
-              <SectionTitle>Recommended</SectionTitle>
-              {/* The home screen's own banners; the rail carries its gutter, so it runs edge to edge. */}
-              <div className="-mx-5 mt-3">
-                <RecommendedRail />
-              </div>
-            </section>
-          </>
-        )}
-      </div>
+        </div>
+      ) : (
+        // Pulled up by the header's height so the slider starts at the very top.
+        <div className="mt-[calc(-1*(var(--header-gap)+47px))]">
+          <Browse onSuggest={fill} />
+        </div>
+      )}
     </div>
   );
+}
+
+/** Anything on the browse page: a session, a story or a programme. */
+type Pick =
+  | { kind: 'session'; item: Meditation }
+  | { kind: 'story'; item: Story }
+  | { kind: 'program'; item: Program };
+
+const sessionPick = (item: Meditation): Pick => ({ kind: 'session', item });
+const storyPick = (item: Story): Pick => ({ kind: 'story', item });
+const programPick = (item: Program): Pick => ({ kind: 'program', item });
+const pickKey = (pick: Pick) => `${pick.kind}-${pick.item.id}`;
+
+function pickHref(pick: Pick): string {
+  if (pick.kind === 'session') return `/player/${pick.item.id}`;
+  if (pick.kind === 'story') return `/stories/${pick.item.id}`;
+  return pick.item.href;
+}
+
+/**
+ * Each item's own artwork: a session's card art and a story's poster, both
+ * made for that title. Only programmes use photography.
+ */
+function pickImage(pick: Pick) {
+  if (pick.kind === 'story') return pick.item.cover ?? pick.item.image;
+  return pick.item.image;
+}
+
+const EYEBROW: Record<Pick['kind'], string> = {
+  session: 'Meditation',
+  story: 'Sleep story',
+  program: 'Program',
+};
+
+/** How many tiles each row shows. */
+const ROW_LENGTH = 10;
+
+/** Artwork made for one title has that title printed on it; programme photos don't. */
+const hasLetteredArt = (pick: Pick) => pick.kind !== 'program';
+
+/**
+ * Search's "Most people played" row, as picked in the Studio (Home screen →
+ * Search: Most people played). The app doesn't count plays across people, so
+ * the row is only shown when someone has filled that list in.
+ */
+function mostPlayedPicks(): Pick[] {
+  return (content.home.mostPlayed ?? []).flatMap((ref): Pick[] => {
+    if (ref.kind === 'meditation') {
+      const item = getMeditation(ref.id);
+      return item ? [sessionPick(item)] : [];
+    }
+    if (ref.kind === 'story') {
+      const item = getStory(ref.id);
+      return item ? [storyPick(item)] : [];
+    }
+    const item = getProgram(ref.id);
+    return item ? [programPick(item)] : [];
+  });
+}
+
+/**
+ * What search shows before anything is typed: a slider of picks, the moods to
+ * try searching for, then two rows mixing sessions, stories and programmes.
+ */
+function Browse({ onSuggest }: { onSuggest: (term: string) => void }) {
+  const { slides, mostPlayed, recommendations } = React.useMemo(() => {
+    // The slider: two sessions, three stories, two programmes, favouring the
+    // ones picked for the home screen.
+    const slidePicks = [
+      ...(recommended.length ? recommended.map((pick) => pick.meditation) : meditations)
+        .slice(0, 2)
+        .map(sessionPick),
+      ...(featuredStories.length >= 3 ? featuredStories : stories).slice(0, 3).map(storyPick),
+      ...(featuredPrograms.length >= 2 ? featuredPrograms : programs).slice(0, 2).map(programPick),
+    ];
+    const popular = mostPlayedPicks().slice(0, ROW_LENGTH);
+    const taken = new Set([...slidePicks, ...popular].map(pickKey));
+    const notTaken = (pick: Pick) => !taken.has(pickKey(pick));
+
+    // Recommendations: everything else, taking a session, a story and a
+    // programme in turn so the row isn't all one kind.
+    const queues = [
+      meditations.map(sessionPick).filter(notTaken),
+      stories.map(storyPick).filter(notTaken),
+      programs.map(programPick).filter(notTaken),
+    ];
+    const mixed: Pick[] = [];
+    while (mixed.length < ROW_LENGTH && queues.some((queue) => queue.length)) {
+      for (const queue of queues) {
+        const next = queue.shift();
+        if (next && mixed.length < ROW_LENGTH) mixed.push(next);
+      }
+    }
+
+    return {
+      slides: slidePicks.map<HeroSlide>((pick) => ({
+        key: pickKey(pick),
+        href: pickHref(pick),
+        image: pickImage(pick),
+        eyebrow: EYEBROW[pick.kind],
+        title: pick.item.title,
+        showTitle: !hasLetteredArt(pick),
+      })),
+      mostPlayed: popular.map(toTile),
+      recommendations: mixed.map(toTile),
+    };
+  }, []);
+
+  return (
+    <>
+      <SearchHero slides={slides} />
+
+      {/* The moods, each typed into the field with a tap. */}
+      <section className="mt-7">
+        <p className="px-5 text-body-sm text-ink-muted">Try searching for</p>
+        <div className="rail mt-3 flex gap-2 overflow-x-auto px-5">
+          {categories.map((category) => {
+            const Icon = category.icon;
+            return (
+              <button
+                key={category.slug}
+                type="button"
+                onClick={() => onSuggest(category.name)}
+                className="flex shrink-0 items-center gap-2 rounded-full bg-overlay/[0.06] px-4 py-2 text-caption font-medium text-ink-soft transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+              >
+                <Icon aria-hidden="true" className="h-4 w-4 text-ink-muted" strokeWidth={1.8} />
+                {category.name}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <IdeaRail eyebrow="Ideas for you" title="Most people played" tiles={mostPlayed} />
+      <IdeaRail eyebrow="Picked for you" title="Recommendations" tiles={recommendations} />
+    </>
+  );
+}
+function toTile(pick: Pick): IdeaTile {
+  return {
+    key: pickKey(pick),
+    href: pickHref(pick),
+    image: pickImage(pick),
+    title: pick.item.title,
+  };
 }

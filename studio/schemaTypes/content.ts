@@ -377,6 +377,14 @@ export const homePage = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'mostPlayed',
+      title: 'Search: Most people played',
+      description:
+        'The row of that name on the search screen, in this order. The app does not count plays across people, so keep this to what is genuinely played most (e.g. from Analytics). Left empty, the row is hidden.',
+      type: 'array',
+      of: [defineArrayMember({ type: 'reference', to: [{ type: 'meditation' }, { type: 'story' }, { type: 'program' }] })],
+    }),
   ],
   preview: { prepare: () => ({ title: 'Home screen' }) },
 });

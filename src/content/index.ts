@@ -138,6 +138,8 @@ export interface Content {
   home: {
     recommended: { id: string; collection: string; image?: ContentImage }[];
     today: { id: string; rating: number }[];
+    /** Search's "Most people played" row, picked in the Studio. Absent in older copies. */
+    mostPlayed?: { kind: 'meditation' | 'story' | 'program'; id: string }[];
   };
 }
 
@@ -190,6 +192,13 @@ function forThisBuild(next: Content): Content {
     home: {
       recommended: (next.home?.recommended ?? []).filter((pick) => sessionIds.has(pick.id)),
       today: (next.home?.today ?? []).filter((pick) => sessionIds.has(pick.id)),
+      mostPlayed: (next.home?.mostPlayed ?? []).filter((pick) =>
+        pick.kind === 'meditation'
+          ? sessionIds.has(pick.id)
+          : pick.kind === 'story'
+            ? routable.stories.has(pick.id)
+            : routable.programs.has(pick.id),
+      ),
     },
   };
 }
