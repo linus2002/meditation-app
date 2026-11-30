@@ -1,39 +1,38 @@
 'use client';
 
 import * as React from 'react';
-import Image, { type StaticImageData } from 'next/image';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Pause, Play } from 'lucide-react';
 
+import type { BrowseItem } from '@/lib/search-browse';
 import { cn } from '@/lib/utils';
-
-export interface HeroSlide {
-  key: string;
-  href: string;
-  image: StaticImageData;
-  /** CSS object-position, for artwork whose subject is off-centre. */
-  focus?: string;
-  /** The small line above the title, e.g. "Sleep story". */
-  eyebrow: string;
-  title: string;
-  /**
-   * Whether to set the title over the artwork. Off for artwork that already
-   * has the title printed on it, so it isn't shown twice.
-   */
-  showTitle: boolean;
-}
 
 const AUTOPLAY_MS = 5000;
 
 /**
+ * Whether focus arrived from the keyboard. `:focus-visible` is missing from
+ * older browsers (iOS before 15.4), where asking for it throws; there,
+ * any focus counts, which only means the slider holds still a little more.
+ */
+function isKeyboardFocus(element: Element): boolean {
+  try {
+    return element.matches(':focus-visible');
+  } catch {
+    return true;
+  }
+}
+
+/**
  * The full-width slider at the top of search: big artwork, a small line and a
  * large title over its foot, and dots underneath. It swipes like any rail and
- * moves on by itself every few seconds, but never while it is out of view or
- * the app is in the background, never once someone has touched or focused it,
- * and never at all when the device asks for reduced motion. The button beside
- * the dots pauses and resumes it.
+ * moves on by itself every few seconds. A touch or swipe restarts the wait
+ * rather than stopping it; it holds still while keyboard focus is inside it,
+ * while it is out of view or the app is in the background, and never moves at
+ * all when the device asks for reduced motion. The button beside the dots is
+ * the one way to pause it for good, so it only ever shows what the reader chose.
  */
-export function SearchHero({ slides }: { slides: HeroSlide[] }) {
+export function SearchHero({ slides }: { slides: BrowseItem[] }) {
   const sectionRef = React.useRef<HTMLElement>(null);
   const trackRef = React.useRef<HTMLDivElement>(null);
   const [active, setActive] = React.useState(0);
@@ -42,6 +41,9 @@ export function SearchHero({ slides }: { slides: HeroSlide[] }) {
   const [reducedMotion, setReducedMotion] = React.useState(false);
   const [onScreen, setOnScreen] = React.useState(true);
   const [appVisible, setAppVisible] = React.useState(true);
+  const [focusInside, setFocusInside] = React.useState(false);
+  /** Bumped by a touch, which restarts the countdown to the next slide. */
+  const [nudge, setNudge] = React.useState(0);
 
   React.useEffect(() => {
     setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -79,7 +81,8 @@ export function SearchHero({ slides }: { slides: HeroSlide[] }) {
     track?.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
   }, []);
 
-  const playing = !paused && !reducedMotion && onScreen && appVisible && slides.length > 1;
+  const playing =
+    !paused && !reducedMotion && onScreen && appVisible && !focusInside && slides.length > 1;
 
   React.useEffect(() => {
     if (!playing) return;
@@ -87,20 +90,25 @@ export function SearchHero({ slides }: { slides: HeroSlide[] }) {
       goTo((activeRef.current + 1) % slides.length);
     }, AUTOPLAY_MS);
     return () => window.clearInterval(timer);
-  }, [playing, slides.length, goTo]);
+  }, [playing, slides.length, goTo, nudge]);
 
   if (!slides.length) return null;
 
-  const stop = () => setPaused(true);
+  const restartWait = () => setNudge((value) => value + 1);
 
   return (
     <section ref={sectionRef} aria-roledescription="carousel" aria-label="Featured">
       <div
         ref={trackRef}
         onScroll={onScroll}
-        onPointerDown={stop}
-        onTouchStart={stop}
-        onFocus={stop}
+        onPointerDown={restartWait}
+        onFocus={(event) => {
+          // Keyboard focus holds it still; a tap's focus is already covered by the pointer.
+          if (isKeyboardFocus(event.target)) setFocusInside(true);
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusInside(false);
+        }}
         className="rail flex snap-x snap-mandatory overflow-x-auto"
       >
         {slides.map((slide, index) => (
@@ -115,11 +123,11 @@ export function SearchHero({ slides }: { slides: HeroSlide[] }) {
               src={slide.image}
               alt=""
               fill
-              sizes="100vw"
+              // The app is never wider than 430px, so wider screens needn't fetch more.
+              sizes="(max-width: 430px) 100vw, 430px"
               placeholder="blur"
               priority={index === 0}
               className="object-cover"
-              style={slide.focus ? { objectPosition: slide.focus } : undefined}
             />
             {/* Keeps the phone's clock and battery icons, and the search bar, readable on bright art. */}
             <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent" />
@@ -152,7 +160,7 @@ export function SearchHero({ slides }: { slides: HeroSlide[] }) {
                 key={slide.key}
                 type="button"
                 onClick={() => {
-                  stop();
+                  restartWait();
                   goTo(index);
                 }}
                 aria-label={`Show slide ${index + 1} of ${slides.length}`}

@@ -32,6 +32,12 @@ function ensureEntry(): void {
 function onPop(event: PopStateEvent): void {
   if (ownPops > 0) {
     ownPops -= 1;
+    // A guard put up again while that pop was on its way found the old entry
+    // still on top and added none; the pop has just taken it away. Put one
+    // back, so the next Back is still the guard's.
+    window.setTimeout(() => {
+      if (guards.length > 0) ensureEntry();
+    }, 0);
     return;
   }
   const state = event.state as Record<string, unknown> | null;
