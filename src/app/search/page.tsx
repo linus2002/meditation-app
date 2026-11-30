@@ -9,6 +9,7 @@ import { SearchResults } from '@/components/search/search-results';
 import { useLightSystemIcons } from '@/components/layout/system-bars';
 import { categories } from '@/data/categories';
 import { useBack } from '@/hooks/use-back';
+import { useBackGuard } from '@/hooks/use-back-guard';
 import { searchLibrary } from '@/lib/search';
 import { buildBrowse } from '@/lib/search-browse';
 import { cn } from '@/lib/utils';
@@ -26,6 +27,11 @@ export default function SearchPage() {
   const goBack = useBack();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [query, setQuery] = React.useState('');
+
+  // With a search typed, Back (the arrow, Android's button, a swipe) clears it
+  // first; the next Back leaves. Set up before the address is written below,
+  // so the entry Back returns to is the bare /search, not the old words.
+  useBackGuard(Boolean(query), () => setQuery(''));
 
   // The words live in the address (/search?q=...), so coming back from a
   // result finds the same search rather than an empty box.
@@ -63,8 +69,9 @@ export default function SearchPage() {
         {/* Same glass as the bar, so the two read as one control strip. */}
         <button
           type="button"
-          onClick={goBack}
-          aria-label="Go back"
+          // Same as the system Back: clears a typed search first, then leaves.
+          onClick={query ? () => setQuery('') : goBack}
+          aria-label={query ? 'Clear search' : 'Go back'}
           className={cn(
             'pointer-events-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
             trimmed

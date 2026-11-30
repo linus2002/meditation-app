@@ -11,6 +11,19 @@ import { cn } from '@/lib/utils';
 const AUTOPLAY_MS = 5000;
 
 /**
+ * Whether focus arrived from the keyboard. `:focus-visible` is missing from
+ * older browsers (iOS before 15.4), where asking for it throws; there,
+ * any focus counts, which only means the slider holds still a little more.
+ */
+function isKeyboardFocus(element: Element): boolean {
+  try {
+    return element.matches(':focus-visible');
+  } catch {
+    return true;
+  }
+}
+
+/**
  * The full-width slider at the top of search: big artwork, a small line and a
  * large title over its foot, and dots underneath. It swipes like any rail and
  * moves on by itself every few seconds. A touch or swipe restarts the wait
@@ -91,7 +104,7 @@ export function SearchHero({ slides }: { slides: BrowseItem[] }) {
         onPointerDown={restartWait}
         onFocus={(event) => {
           // Keyboard focus holds it still; a tap's focus is already covered by the pointer.
-          if (event.target.matches(':focus-visible')) setFocusInside(true);
+          if (isKeyboardFocus(event.target)) setFocusInside(true);
         }}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusInside(false);
@@ -110,7 +123,8 @@ export function SearchHero({ slides }: { slides: BrowseItem[] }) {
               src={slide.image}
               alt=""
               fill
-              sizes="100vw"
+              // The app is never wider than 430px, so wider screens needn't fetch more.
+              sizes="(max-width: 430px) 100vw, 430px"
               placeholder="blur"
               priority={index === 0}
               className="object-cover"
