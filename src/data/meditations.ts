@@ -70,6 +70,14 @@ export function getMeditation(id: string): Meditation | undefined {
   return allSessions.find((item) => item.id === id);
 }
 
+/**
+ * Music to listen, rest or sleep to (Quiet Hours), rather than a guided
+ * practice: the player shows no breathing countdown and plays no breath cues.
+ */
+export function isMusicSession(meditation: Pick<Meditation, 'category'>): boolean {
+  return meditation.category === 'quiet-hours';
+}
+
 export function getMeditationsByCategory(slug: string): Meditation[] {
   return meditations.filter((item) => item.category === slug);
 }

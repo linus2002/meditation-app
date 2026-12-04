@@ -228,7 +228,10 @@
     "Small habits for less stress": "कम stress के लिए छोटी आदतें",
     "Help me build a night routine": "मुझे रात का routine बनाने में मदद कीजिए",
     "Calming sounds": "सुकून भरी आवाज़ें",
-    "Gentle yoga": "हल्का yoga"
+    "Gentle yoga": "हल्का yoga",
+    "Quiet Hours is Serenity’s music: five hour-long tracks to listen to, rest with, or fall asleep to.\n\n• To settle: Inner Stillness or Riverside Stillness.\n• To fall asleep: Deep Sleep Stream.\n• For deep calm: Alpha Calm, or Alpha Calm by the River.\n\nThey’re about 70 MB each, so on mobile data it’s worth downloading one on Wi-Fi first. Pick one:": "Quiet Hours, Serenity का संगीत है: एक-एक घंटे के पाँच ट्रैक, सुनने, आराम करने या सोने के लिए।\n\n• मन शांत करने के लिए: Inner Stillness या Riverside Stillness.\n• सोने के लिए: Deep Sleep Stream.\n• गहरी शांति के लिए: Alpha Calm, या Alpha Calm by the River.\n\nहर एक लगभग 70 MB का है, इसलिए मोबाइल डेटा पर हों तो पहले Wi-Fi पर डाउनलोड कर लेना अच्छा है। एक चुनिए:",
+    "All of Quiet Hours": "Quiet Hours के सभी ट्रैक",
+    "Calm music": "सुकून भरा संगीत"
   },
   "keywords": {
     "overwhelmed": [
@@ -1367,8 +1370,6 @@
       "आवाज़ें",
       "बारिश की आवाज़",
       "समंदर की आवाज़",
-      "संगीत",
-      "गाना चलाओ",
       "कुछ सुनाओ",
       "aawaz",
       "awaaz",
@@ -1376,9 +1377,6 @@
       "baarish ki awaaz",
       "barish ki aawaz",
       "samandar ki awaaz",
-      "sangeet",
-      "gaana chalao",
-      "music chalao",
       "kuch sunao"
     ],
     "yoga": [
@@ -1397,6 +1395,18 @@
       "gardan akdi",
       "peeth mein akdan",
       "kamar akdi"
+    ],
+    "music": [
+      "संगीत",
+      "गाना चलाओ",
+      "sangeet",
+      "gaana chalao",
+      "music chalao",
+      "शांत संगीत",
+      "नींद का संगीत",
+      "shant sangeet",
+      "neend ka sangeet",
+      "सुकून भरा संगीत"
     ]
   },
   "replies": {}

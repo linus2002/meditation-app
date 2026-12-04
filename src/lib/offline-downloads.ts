@@ -1,5 +1,7 @@
 'use client';
 
+import { nativeCacheAvailable, nativeStatus, removeNative, saveNative } from '@/lib/native-downloads';
+
 /**
  * Saving a session to the device.
  *
@@ -25,18 +27,24 @@ export interface DownloadsStatus {
 }
 
 /**
- * `bundled` is the native case: a Capacitor build ships its pages and code
- * inside the app, so there is nothing to save. Artwork streams from Sanity and
- * is kept by the WebView's HTTP cache once seen; offline before that, each
- * image shows its blur preview.
+ * `bundled` is a native build whose WebView has no Cache Storage, so nothing
+ * can be saved. Normally the native app is `available` too: its pages and code
+ * ship inside it, and saving keeps the session's recording on the phone
+ * (lib/native-downloads). Artwork streams from Sanity and is kept by the
+ * WebView's HTTP cache once seen; offline before that, each image shows its
+ * blur preview.
  */
 export type DownloadsSupport = 'available' | 'bundled' | 'unavailable';
 
-/** How long to wait on the worker. Saving pulls over the network; the rest is local. */
-const PIN_TIMEOUT_MS = 90 * 1000;
+/**
+ * How long to wait on the worker. Saving pulls over the network, and an
+ * hour-long recording is about 72 MB: a few minutes on a slow connection.
+ * The rest is local.
+ */
+const PIN_TIMEOUT_MS = 15 * 60 * 1000;
 const QUERY_TIMEOUT_MS = 10 * 1000;
 
-function isNativeShell(): boolean {
+export function isNativeShell(): boolean {
   if (typeof window === 'undefined') return false;
   const bridge = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } })
     .Capacitor;
@@ -45,7 +53,7 @@ function isNativeShell(): boolean {
 
 export function downloadsSupport(): DownloadsSupport {
   if (typeof window === 'undefined') return 'unavailable';
-  if (isNativeShell()) return 'bundled';
+  if (isNativeShell()) return nativeCacheAvailable() ? 'available' : 'bundled';
   if (!('serviceWorker' in navigator) || !('caches' in window)) return 'unavailable';
   return 'available';
 }
@@ -137,14 +145,17 @@ export function artworkOnPage(sources: string[]): string[] {
 /** `media`: the recording and artwork addresses the session needs beyond its page. */
 export async function saveSession(id: string, media: string[] = []): Promise<void> {
   await requestPersistentStorage();
+  if (isNativeShell()) return saveNative(id, media);
   await ask({ type: 'pin', id, route: `/player/${id}`, media }, PIN_TIMEOUT_MS);
 }
 
 export async function removeSession(id: string): Promise<void> {
+  if (isNativeShell()) return removeNative(id);
   await ask({ type: 'unpin', id }, QUERY_TIMEOUT_MS);
 }
 
 export async function readStatus(): Promise<DownloadsStatus> {
+  if (isNativeShell()) return nativeStatus();
   const result = await ask<DownloadsStatus>({ type: 'pinned-status' }, QUERY_TIMEOUT_MS);
   return { sessions: result.sessions ?? [], bytes: result.bytes ?? 0 };
 }

@@ -279,18 +279,20 @@ export function enrichReply(reply: KapwaReply, message: string): KapwaReply {
   }
 
   // Any other reply: when a length was asked for, swap sessions that run
-  // well over it for ones of the same kind that fit.
+  // well over it for ones of the same kind that fit, and leave out any with
+  // nothing shorter of its kind (an hour of Quiet Hours music for someone
+  // with five minutes).
   const minutes = length.minutes;
   if (!minutes) return reply;
   const used = reply.actions.flatMap((action) => (action.type === 'session' ? [action.id] : []));
-  const actions = reply.actions.map((action) => {
-    if (action.type !== 'session') return action;
+  const actions = reply.actions.flatMap((action) => {
+    if (action.type !== 'session') return [action];
     const session = getMeditation(action.id);
-    if (!session || sessionMinutes(session) <= minutes + 1) return action;
+    if (!session || sessionMinutes(session) <= minutes + 1) return [action];
     const [swap] = suggestSessions({ categories: [session.category], minutes, exclude: used, count: 1 });
-    if (!swap || sessionMinutes(swap) > minutes + 1) return action;
+    if (!swap || sessionMinutes(swap) > minutes + 1) return [];
     used.push(swap.id);
-    return sessionAction(swap);
+    return [sessionAction(swap)];
   });
   return { ...reply, actions: dedupe(actions) };
 }

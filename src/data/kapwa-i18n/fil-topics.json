@@ -228,7 +228,10 @@
     "Small habits for less stress": "Maliliit na habit para sa mas kaunting stress",
     "Help me build a night routine": "Tulungan mo akong bumuo ng routine sa gabi",
     "Calming sounds": "Mga nakakakalmang tunog",
-    "Gentle yoga": "Banayad na yoga"
+    "Gentle yoga": "Banayad na yoga",
+    "Quiet Hours is Serenity’s music: five hour-long tracks to listen to, rest with, or fall asleep to.\n\n• To settle: Inner Stillness or Riverside Stillness.\n• To fall asleep: Deep Sleep Stream.\n• For deep calm: Alpha Calm, or Alpha Calm by the River.\n\nThey’re about 70 MB each, so on mobile data it’s worth downloading one on Wi-Fi first. Pick one:": "Ang Quiet Hours ang musika ng Serenity: limang track na tig-iisang oras, para pakinggan, pagpahingahan, o tulugan.\n\n• Para kumalma: Inner Stillness o Riverside Stillness.\n• Para makatulog: Deep Sleep Stream.\n• Para sa malalim na kapayapaan: Alpha Calm, o Alpha Calm by the River.\n\nMga 70 MB ang bawat isa, kaya kung mobile data ang gamit mo, mas mabuting i-download muna ito habang naka-Wi-Fi. Pumili ka:",
+    "All of Quiet Hours": "Lahat ng Quiet Hours",
+    "Calm music": "Kalmadong musika"
   },
   "keywords": {
     "overwhelmed": [
@@ -1109,12 +1112,8 @@
       "ulan",
       "tunog ng dagat",
       "alon",
-      "tugtog",
-      "musika",
-      "kanta",
       "pakinggan",
-      "may mapakinggan",
-      "patugtugin"
+      "may mapakinggan"
     ],
     "yoga": [
       "yoga",
@@ -1130,6 +1129,16 @@
       "ngalay ang leeg",
       "matigas ang leeg",
       "buong araw nakaupo"
+    ],
+    "music": [
+      "musika",
+      "tugtog",
+      "kanta",
+      "patugtugin",
+      "tahimik na musika",
+      "musika para matulog",
+      "pampatulog na musika",
+      "kalmadong musika"
     ]
   },
   "replies": {}

@@ -103,7 +103,7 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
       { id: 'morning', label: 'In the morning', description: 'To start the day clear', tags: ['item:morning-clarity', 'item:better-mornings', 'item:morning-flow', 'item:sun-salutation'] },
       { id: 'midday', label: 'During the day', description: 'A reset between tasks', tags: ['item:midday-reset', 'item:desk-stretch', 'item:afternoon-energy'] },
       { id: 'evening', label: 'In the evening', description: 'To unwind after work', tags: ['item:evening-gratitude', 'item:evening-unwind', 'topic:relaxation'] },
-      { id: 'bed', label: 'Right before bed', description: 'To drift off to sleep', tags: ['topic:sleep', 'item:night-wind-down', 'item:bedtime-yoga'] },
+      { id: 'bed', label: 'Right before bed', description: 'To drift off to sleep', tags: ['topic:sleep', 'item:night-wind-down', 'item:bedtime-yoga', 'item:quiet-hours-deep-sleep-stream'] },
     ],
   },
   {
@@ -116,6 +116,7 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
       { id: 'stories', label: 'Sleep and calm stories', description: 'Gentle tales read aloud', tags: ['format:story', 'format:story'] },
       { id: 'yoga', label: 'Gentle yoga', description: 'Slow movement, pose by pose', tags: ['format:yoga', 'format:yoga'] },
       { id: 'breathing', label: 'Breathing exercises', description: 'Short and simple, anywhere', tags: ['topic:breathing', 'topic:breathing'] },
+      { id: 'music', label: 'Calm music', description: 'Hour-long tracks to rest or sleep to', tags: ['topic:quiet-hours', 'topic:quiet-hours'] },
     ],
   },
   {

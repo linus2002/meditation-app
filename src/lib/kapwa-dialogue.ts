@@ -365,6 +365,7 @@ export const TOPIC_LABELS: Record<string, string> = {
   'small-habits': 'Small habits for less stress',
   'night-routine': 'Help me build a night routine',
   sounds: 'Calming sounds',
+  music: 'Calm music',
   yoga: 'Gentle yoga',
 };
 

@@ -20,7 +20,9 @@ import { useListened } from '@/hooks/use-listened';
 import { useSessionRecorder } from '@/hooks/use-session-recorder';
 import { usePlayer } from '@/hooks/use-player';
 import { useSessionTrack } from '@/hooks/use-session-track';
-import { suggestNext } from '@/data/meditations';
+import { useDownloads } from '@/hooks/use-downloads';
+import { useSavedRecording } from '@/hooks/use-saved-recording';
+import { isMusicSession, suggestNext } from '@/data/meditations';
 import { recommended } from '@/data/recommended';
 import { MIN_RECORDED_SECONDS } from '@/data/stats';
 import { formatClock, formatMinutesLabel } from '@/lib/format';
@@ -132,6 +134,11 @@ export function PlayerView({
   });
   listened.follow(player.elapsed, player.isPlaying && trackState !== 'loading');
   const breath = useBreath(meditation.breathPattern, player.elapsed);
+  // Music (Quiet Hours): no pacer. The orb only glows slowly, once every 12 s.
+  const music = isMusicSession(meditation);
+  const orbState = music
+    ? { ...breath, expansion: 0.5 + 0.18 * Math.sin((2 * Math.PI * player.elapsed) / 12) }
+    : breath;
 
   const { isPlaying, toggle: toggleTransport } = player;
   const { prime } = audio;
@@ -141,8 +148,11 @@ export function PlayerView({
     if (isPlaying) player.pause();
   });
 
-  // A session with a recording plays it, following the session clock.
-  const { start: startTrack } = useSessionTrack(meditation.track, {
+  // A session with a recording plays it, following the session clock: in the
+  // app, from the copy saved on the phone when there is one.
+  const { isSaved } = useDownloads();
+  const trackSrc = useSavedRecording(meditation.track, isSaved(meditation.id));
+  const { start: startTrack } = useSessionTrack(trackSrc, {
     isPlaying,
     elapsed: player.elapsed,
     onInterrupted: player.pause,
@@ -330,7 +340,7 @@ export function PlayerView({
   const phaseLabel = breath.phase.label;
 
   React.useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || music) return;
 
     const direction = phaseLabel.toLowerCase().includes('in')
       ? 'in'
@@ -344,7 +354,7 @@ export function PlayerView({
       navigator.vibrate(direction === 'in' ? 18 : 30);
     }
     // Keyed on the phase index so each phase fires exactly once.
-  }, [phaseIndex, isPlaying, cuesOn, hapticsOn, breathCue, phaseLabel]);
+  }, [phaseIndex, isPlaying, music, cuesOn, hapticsOn, breathCue, phaseLabel]);
 
   const cycleLabels = meditation.breathPattern.map((phase) => `${phase.label} ${phase.seconds}`);
 
@@ -452,8 +462,9 @@ export function PlayerView({
         <>
       <div className="relative flex flex-1 flex-col items-center justify-end px-6 pb-[clamp(16px,3vh,28px)] pt-[clamp(8px,2vh,20px)]">
         <BreathingOrb
-          breath={breath}
+          breath={orbState}
           isPlaying={player.isPlaying}
+          playingLabel={music ? 'Listening' : undefined}
           className="h-[min(46vw,24vh,180px)] w-[min(46vw,24vh,180px)]"
         />
 
@@ -482,13 +493,19 @@ export function PlayerView({
 
         <p className="mt-3 text-center text-label leading-relaxed text-ink-faint">
           {/* Without a recording, playback is breath cues over ambience. */}
-          {hasTrack
-            ? 'Guided audio, breath-paced'
-            : ambientOn
-              ? 'Breath-paced, with ambient sound'
-              : 'Breath-paced'}
-          <br />
-          {cycleLabels.join(' · ')}
+          {music ? (
+            'Music · listen, rest or drift off'
+          ) : (
+            <>
+              {hasTrack
+                ? 'Guided audio, breath-paced'
+                : ambientOn
+                  ? 'Breath-paced, with ambient sound'
+                  : 'Breath-paced'}
+              <br />
+              {cycleLabels.join(' · ')}
+            </>
+          )}
         </p>
       </div>
 

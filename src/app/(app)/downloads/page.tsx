@@ -146,7 +146,8 @@ export default function DownloadsPage() {
             underneath are made on your device and need nothing.
           </p>
           <p className="mt-2.5 px-1 text-label leading-relaxed text-ink-faint">
-            Most of a download is its recording, a few megabytes each. Downloads survive app
+            Most of a download is its recording: a few megabytes for most sessions, about 70 MB
+            for an hour-long Quiet Hours track, so download those on Wi-Fi. Downloads survive app
             updates, and stay until you remove them.
           </p>
         </div>

@@ -159,6 +159,8 @@ const AS_TYPED: [string, string][] = [
   ['night routine', 'night-routine'],
   ['rain sounds', 'sounds'],
   ['play something relaxing', 'sounds'],
+  ['play some calm music', 'music'],
+  ['musika para matulog', 'music'],
   ['yoga for my back', 'yoga'],
   ['stretching', 'yoga'],
   ['my boss is so annoying', 'pressure-burnout'],

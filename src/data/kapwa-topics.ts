@@ -274,7 +274,7 @@ export const kapwaTopics: KapwaIntent[] = [
     replies: [
       'Let’s help your body get ready for sleep. Sleep isn’t something you can force; it’s something you make room for.\n\nTonight, try:\n1. Dim the lights and put your phone face down, or keep Serenity on with the screen low.\n2. Lie down and let the bed take your weight. Unclench your jaw, drop your shoulders.\n3. Breathe in for 4, hold for 7, out for 8. Do it four times.\n4. If thoughts come, let them pass like cars outside the window. No need to follow them.\n5. If you’re still awake after about 20 minutes, get up and do something calm in low light, then try again.\n\nPick one of these and let it play as you drift:',
     ],
-    actions: [med('sleep-mastery-drifting-off'), story('night-ferry'), yoga('bedtime-yoga'), sound('rain')],
+    actions: [med('sleep-mastery-drifting-off'), med('quiet-hours-deep-sleep-stream'), story('night-ferry'), yoga('bedtime-yoga'), sound('rain')],
     suggestions: ['Why does my mind get so active at night?', 'Tell me a calming story', 'Guide me through a body relaxation'],
   }),
   topic({
@@ -897,13 +897,30 @@ export const kapwaTopics: KapwaIntent[] = [
     id: 'sounds',
     keywords: [
       'sound', 'sounds', 'soundscape', 'soundscapes', 'rain sounds', 'ocean sounds', 'nature sounds', 'white noise',
-      'brown noise', 'noise', 'music', 'relaxing music', 'calm music', 'ambient', 'background sound', 'play something',
+      'brown noise', 'noise', 'ambient', 'background sound', 'play something',
       'something calming to listen to', 'something to listen to', 'listen to something',
     ],
     replies: [
       'Sound can do a lot when words feel like too much. Serenity has sixteen soundscapes, like rain, ocean, forest, a crackling fire, a brook and brown noise, and you can layer them into your own mix in the Sleep tab.\n\nSome ideas:\n• To fall asleep: rain or ocean, with the sleep timer so it fades out on its own.\n• To focus: brown noise or a brook, kept low.\n• To calm down: a slow heartbeat or a singing bowl.\n• To feel cosy: the fireplace with a little wind.\n\nTap one to open it in Sleep:',
     ],
     actions: [sound('rain'), sound('ocean'), sound('brown'), sound('fireplace'), page('/sleep', 'Open Sleep')],
+    suggestions: ['Help me fall asleep tonight', 'Help me focus', 'Tell me a calming story'],
+  }),
+  topic({
+    id: 'music',
+    keywords: [
+      'music', 'relaxing music', 'calm music', 'calming music', 'soothing music', 'meditation music', 'sleep music',
+      'music to sleep', 'music for sleep', 'play some music', 'play music', 'quiet hours', '432 hz', 'ambient music',
+    ],
+    replies: [
+      "Quiet Hours is Serenity’s music: five hour-long tracks to listen to, rest with, or fall asleep to.\n\n• To settle: Inner Stillness or Riverside Stillness.\n• To fall asleep: Deep Sleep Stream.\n• For deep calm: Alpha Calm, or Alpha Calm by the River.\n\nThey’re about 70 MB each, so on mobile data it’s worth downloading one on Wi-Fi first. Pick one:",
+    ],
+    actions: [
+      med('quiet-hours-inner-stillness'),
+      med('quiet-hours-deep-sleep-stream'),
+      med('quiet-hours-alpha-calm'),
+      page('/meditations?category=quiet-hours', "All of Quiet Hours"),
+    ],
     suggestions: ['Help me fall asleep tonight', 'Help me focus', 'Tell me a calming story'],
   }),
   topic({
