@@ -191,6 +191,7 @@ function favouriteCategory(sessions: SessionRecord[]): CategorySlug | null {
 
 const CATEGORY_WORDS: Record<CategorySlug, string> = {
   focus: 'focus', sleep: 'sleep', anxiety: 'calming anxiety', happiness: 'kindness and gratitude', relaxation: 'relaxation', breathing: 'breathing',
+  'quiet-hours': 'quiet music',
 };
 
 const categoryWords = (category: CategorySlug) => t(CATEGORY_WORDS[category]);

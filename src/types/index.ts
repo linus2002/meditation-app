@@ -24,7 +24,8 @@ export type CategorySlug =
   | 'anxiety'
   | 'happiness'
   | 'relaxation'
-  | 'breathing';
+  | 'breathing'
+  | 'quiet-hours';
 
 export interface Category {
   slug: CategorySlug;

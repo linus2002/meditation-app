@@ -42,3 +42,6 @@ media-backup/
 
 # Claude plugin working data (a local SQLite database), not part of the app.
 .claude/data/
+
+# Local previews and encoded audio from the content scripts
+.content-preview/

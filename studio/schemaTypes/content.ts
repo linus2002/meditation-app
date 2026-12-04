@@ -229,7 +229,7 @@ export const category = defineType({
   name: 'category',
   title: 'Category',
   type: 'document',
-  description: 'The six moods sessions are filed under. The set is fixed by the app.',
+  description: 'The categories sessions are filed under. The set is fixed by the app.',
   fields: [
     defineField({
       name: 'slug',

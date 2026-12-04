@@ -55,6 +55,7 @@ const CATEGORY_GRADIENTS: Record<CategorySlug, string> = {
   happiness: 'linear-gradient(90deg, #ffe596 0%, #ffb8cb 100%)',
   relaxation: 'linear-gradient(90deg, #ffbbbc 0%, #ccb8ff 100%)',
   breathing: 'linear-gradient(90deg, #c4a9ff 0%, #ffaaaa 100%)',
+  'quiet-hours': 'linear-gradient(90deg, #c9b8ff 0%, #9fc8ff 100%)',
 };
 
 

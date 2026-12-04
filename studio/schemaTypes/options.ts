@@ -12,6 +12,7 @@ export const CATEGORIES = [
   { title: 'Happiness', value: 'happiness' },
   { title: 'Relaxation', value: 'relaxation' },
   { title: 'Breathing', value: 'breathing' },
+  { title: 'Quiet Hours', value: 'quiet-hours' },
 ];
 
 /** `DeckTone` in src/types: the colour treatment on cards. */
