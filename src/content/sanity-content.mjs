@@ -63,6 +63,9 @@ export const CONTENT_QUERY = `{
   },
   "inspirations": *[_type == "inspiration" && ${PUBLISHED}] | order(order asc) { "id": key, text, tags },
   "reflectionPrompts": *[_type == "reflectionPrompt" && ${PUBLISHED}] | order(order asc) { "id": key, question },
+  "studioSoundscapes": *[_type == "studioSoundscape" && defined(slug.current) && ${PUBLISHED}] | order(order asc) {
+    "id": slug.current, title, description, "sounds": sounds[]{ sound, volume }, music, mode, minutes
+  },
   "home": *[_id == "homePage"][0] {
     "recommended": recommended[]{ "id": meditation->slug.current, collection, "image": image${IMG} },
     "today": today[]{ "id": meditation->slug.current, rating },
@@ -121,6 +124,7 @@ export function shapeContent(result, pulledAt = new Date().toISOString()) {
     deckCards: withImages(result.deckCards, ['image']),
     inspirations: result.inspirations ?? [],
     reflectionPrompts: result.reflectionPrompts ?? [],
+    studioSoundscapes: result.studioSoundscapes ?? [],
     home: {
       recommended: withImages(result.home?.recommended, ['image']),
       today: result.home?.today ?? [],

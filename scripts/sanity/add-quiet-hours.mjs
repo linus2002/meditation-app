@@ -3,8 +3,13 @@
  * each with its recording and artwork, the category itself (listed first on
  * the Meditations tab), and the five at the front of Home → Recommended.
  *
- * Run with: node scripts/sanity/add-quiet-hours.mjs [--dry-run]
+ * Run with: node scripts/sanity/add-quiet-hours.mjs [--dry-run] [--only=6-10]
  * Then `npm run content:pull` to bring it into the app.
+ *
+ * `--only=6-10` adds just those sessions (counted from 1, in the order below)
+ * and leaves everything else as it is: the earlier sessions and any Studio
+ * edits to them, the category's art, and Home → Recommended. Only the
+ * category's session count is brought up to date.
  *
  * Reads the originals from audio-originals/quiet-hours/ (kept out of git and
  * out of public/, so none of it ships inside the APK). The recordings are
@@ -34,9 +39,16 @@ const SOURCE = path.join(ROOT, 'audio-originals/quiet-hours');
 const WORK = path.join(ROOT, '.content-preview/quiet-hours');
 const DRY_RUN = process.argv.includes('--dry-run');
 const BITRATE = '160k';
+/** `--only=6-10`: just those sessions, leaving the rest of Quiet Hours untouched. */
+const ONLY = (() => {
+  const match = process.argv.find((arg) => arg.startsWith('--only='))?.match(/^--only=(\d+)(?:-(\d+))?$/);
+  if (!match) return null;
+  const from = Number(match[1]);
+  return { from, to: Number(match[2] ?? from) };
+})();
 const COLLECTION = 'Quiet Hours';
 
-/** The five sessions, in the order they are listed. */
+/** The sessions, in the order they are listed. */
 const SESSIONS = [
   {
     id: 'quiet-hours-inner-stillness',
@@ -99,7 +111,68 @@ const SESSIONS = [
     imageAlt: 'Green mountains at first light above a quiet river',
     soundscape: 'stream',
   },
+  // Added 2026-12-07, with `--only=6-10`.
+  {
+    id: 'quiet-hours-himalayan-bowls',
+    focusX: 896,
+    title: 'Himalayan Bowls',
+    audio: 'Himalayan Bowls.mp3',
+    thumbnail: '06 - Himalayan Bowls - thumbnail 1280x720.png',
+    subtitle: 'Meditation music · Singing bowls',
+    description: 'An hour of singing bowls ringing out and fading, to rest in between the tones.',
+    imageAlt: 'A full moon over snowy mountain peaks at dusk, reflected in a still lake',
+    soundscape: 'bowl',
+  },
+  {
+    id: 'quiet-hours-manifest-light',
+    focusX: 640,
+    title: 'Manifest Light',
+    audio: 'Manifest Light.mp3',
+    thumbnail: '07 - Manifest Light - thumbnail 1280x720.png',
+    subtitle: 'Meditation music · 432 Hz',
+    description: 'Bright, warm 432 Hz music for an hour of setting an intention and letting it settle.',
+    imageAlt: 'A glowing sun rising over pink mountains, reflected in a lake',
+    soundscape: 'pad',
+  },
+  {
+    id: 'quiet-hours-focus-flow',
+    focusX: 410,
+    title: 'Focus Flow',
+    audio: 'Focus Flow.mp3',
+    thumbnail: '08 - Focus Flow - thumbnail 1280x720.png',
+    subtitle: 'Study music · Focus piano',
+    description: 'Steady, gentle piano for an hour of study or deep work.',
+    imageAlt: 'A pale sun over blue mountains and a calm lake',
+    soundscape: 'pad',
+  },
+  {
+    id: 'quiet-hours-quiet-mind',
+    focusX: 794,
+    title: 'Quiet Mind',
+    audio: 'Quiet Mind.mp3',
+    thumbnail: '09 - Quiet Mind - thumbnail 1280x720.png',
+    subtitle: 'Relaxing piano · Unwind',
+    description: 'Soft, unhurried piano for an hour of letting a busy mind slow down.',
+    imageAlt: 'A soft sunset glow over lilac hills and a still lake',
+    soundscape: 'pad',
+  },
+  {
+    id: 'quiet-hours-mountain-flute',
+    focusX: 922,
+    title: 'Mountain Flute',
+    audio: 'Mountain Flute.mp3',
+    thumbnail: '10 - Mountain Flute - thumbnail 1280x720.png',
+    subtitle: 'Meditation music · Flute and bowls',
+    description: 'Gentle flute and singing bowls for an hour among the mountains.',
+    imageAlt: 'A full moon over pale green mountain peaks, reflected in a lake',
+    soundscape: 'wind',
+  },
 ];
+
+/** The sessions this run works on: all of them, or the `--only` range. */
+const SELECTED = SESSIONS.map((session, index) => ({ session, index })).filter(
+  ({ index }) => !ONLY || (index + 1 >= ONLY.from && index + 1 <= ONLY.to),
+);
 
 /** Reads one value from .env.local without printing anything. */
 function envValue(name) {
@@ -204,7 +277,8 @@ const imageRef = (asset) => ({ _type: 'image', asset: { _type: 'reference', _ref
 
 async function main() {
   mkdirSync(WORK, { recursive: true });
-  for (const session of SESSIONS) {
+  if (SELECTED.length === 0) throw new Error('--only matches no sessions.');
+  for (const { session } of SELECTED) {
     for (const name of [session.audio, session.thumbnail]) {
       if (!existsSync(path.join(SOURCE, name))) throw new Error(`missing ${path.join('audio-originals/quiet-hours', name)}`);
     }
@@ -220,7 +294,7 @@ async function main() {
     withRetry(label, () => client.assets.upload(kind, buffer, options));
 
   const banners = [];
-  for (const [index, session] of SESSIONS.entries()) {
+  for (const { session, index } of SELECTED) {
     const label = `[${index + 1}/${SESSIONS.length}] ${session.title}`;
     const source = path.join(SOURCE, session.audio);
     const thumbnail = path.join(SOURCE, session.thumbnail);
@@ -294,6 +368,17 @@ async function main() {
       }),
     );
     console.log(`${label}: saved`);
+  }
+
+  if (ONLY) {
+    // Just these sessions: the category keeps its art and order; only its count changes.
+    if (DRY_RUN) {
+      console.log(`Dry run: previews in ${path.relative(ROOT, WORK)}`);
+      return;
+    }
+    await withRetry('category', () => client.patch('category-quiet-hours').set({ sessionCount: SESSIONS.length }).commit());
+    console.log(`Category: ${SESSIONS.length} sessions. Home → Recommended left as it was.`);
+    return;
   }
 
   const tile = await categoryTile(path.join(SOURCE, SESSIONS[0].thumbnail));

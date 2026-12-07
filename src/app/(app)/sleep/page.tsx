@@ -112,7 +112,9 @@ export default function SleepPage() {
       </div>
 
       <div className="mt-6 px-5">
-        <SectionTitle>Sleep Sounds</SectionTitle>
+        <SectionTitle actionHref="/sound-studio" actionLabel="Make your own">
+          Sleep Sounds
+        </SectionTitle>
         <div className="mt-3">
           <SleepMixer />
         </div>

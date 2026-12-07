@@ -50,6 +50,9 @@ import { converse, type DialogueMemory, type DialogueTurn } from '@/lib/kapwa-di
 import { getPractice, practiceAsk, practiceLabel } from '@/lib/kapwa-knowledge';
 import type { KapwaProfile, PersonalConsent } from '@/lib/kapwa-profile';
 import { canRun } from '@/lib/kapwa-runner';
+import { suggestSoundscape } from '@/lib/sound-studio-assistant';
+import { emptyDraft } from '@/lib/sound-studio';
+import { useSoundStudio } from '@/providers/sound-studio-provider';
 import { HELP_DRAFT_KEY } from '@/lib/support';
 import { currentStreak } from '@/lib/session-stats';
 import { supportTrackEnabled } from '@/lib/support-track';
@@ -561,7 +564,7 @@ export function KapwaChat() {
       </div>
 
       <ol aria-live="polite" className="mt-5 space-y-3 px-4">
-        {messages.map((message) =>
+        {messages.map((message, index) =>
           message.from === 'kapwa' ? (
             <li key={message.id} className="flex items-end gap-2 pr-8">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface">
@@ -578,6 +581,8 @@ export function KapwaChat() {
                       <ActionLink
                         key={actionKey(action)}
                         action={action}
+                        // What the reader asked, for a soundscape built from their words.
+                        asked={messages.slice(0, index).reverse().find((item) => item.from === 'you')?.text ?? ''}
                         lang={lang}
                         onAsk={send}
                         onRun={(id) => setRunning(id)}
@@ -711,6 +716,7 @@ function chipsFor(messages: ChatMessage[]): string[] {
 function actionKey(action: KapwaAction): string {
   if (action.type === 'page') return action.href;
   if (action.type === 'call') return `tel:${action.line.dial}`;
+  if (action.type === 'studio') return 'studio';
   return `${action.type}:${action.id}`;
 }
 
@@ -720,11 +726,14 @@ function actionKey(action: KapwaAction): string {
  */
 function ActionLink({
   action,
+  asked,
   lang,
   onAsk,
   onRun,
 }: {
   action: KapwaAction;
+  /** The reader's message this reply answers. */
+  asked: string;
   lang: KapwaLanguage;
   /** Asks Kapwa in English, showing the reader's own words. */
   onAsk: (text: string, shown: string) => void;
@@ -780,6 +789,10 @@ function ActionLink({
         </span>
       </a>
     );
+  }
+
+  if (action.type === 'studio') {
+    return <StudioAction asked={asked} lang={lang} className={className} />;
   }
 
   if (action.type === 'page') {
@@ -843,4 +856,43 @@ function actionTarget(
   if (!meta) return null;
   // The Sleep tab's mixer is where every sound is played.
   return { href: '/sleep', label: tr(lang, '{name} sound', { name: tr(lang, meta.name) }), kind: tr(lang, 'Sound'), Icon: AudioLines };
+}
+
+/**
+ * A soundscape built from the reader's own words, the way Sound Studio's
+ * "Describe it" does (on the phone, no outside service), loaded and opened
+ * in the mixer to hear and change. Words it can't read open Sound Studio.
+ */
+function StudioAction({ asked, lang, className }: { asked: string; lang: KapwaLanguage; className: string }) {
+  const router = useRouter();
+  const { loadDraft } = useSoundStudio();
+  const suggestion = React.useMemo(() => suggestSoundscape(asked), [asked]);
+  if (!suggestion.understood) {
+    return (
+      <Link href="/sound-studio" className={cn(className, 'flex items-center gap-1.5')}>
+        <AudioLines className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+        {tr(lang, 'Make one in Sound Studio')}
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        loadDraft({
+          ...emptyDraft(),
+          name: suggestion.name,
+          description: asked.trim().slice(0, 140),
+          layers: suggestion.layers,
+          settings: suggestion.settings,
+        });
+        router.push('/soundscape-mixer');
+      }}
+      className={cn(className, 'flex items-center gap-1.5')}
+    >
+      <AudioLines className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+      {tr(lang, 'Hear it in Sound Studio')}
+      <span className="sr-only">: {suggestion.name}</span>
+    </button>
+  );
 }

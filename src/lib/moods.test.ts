@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { sessionForMood } from '@/components/home/mood-checkin';
+import { sessionForMood } from '@/components/mood/mood-suggestion';
 import { isMoodScore, moodLabel, moodLevels } from '@/data/moods';
 import { checkinOn, moodOfDay, moodShift, validMoods, withMood } from '@/lib/moods';
 import type { MoodEntry } from '@/types';

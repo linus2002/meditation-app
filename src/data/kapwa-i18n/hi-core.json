@@ -578,7 +578,9 @@
     "Step {step} of {steps} · {seconds} s": "चरण {step}/{steps} · {seconds} सेकंड",
     "Resume": "जारी रखें",
     "Pause": "रोकें",
-    "Stop": "बंद करें"
+    "Stop": "बंद करें",
+    "Hear it in Sound Studio": "Sound Studio में सुनिए",
+    "Make one in Sound Studio": "Sound Studio में एक बनाइए"
   },
   "keywords": {
     "support": [

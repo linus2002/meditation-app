@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/shared/skeleton';
 import { getMeditation } from '@/data/meditations';
 import { moodLabel } from '@/data/moods';
 import { UNGUIDED_ID } from '@/data/timer';
+import { studioSessionTitle } from '@/hooks/use-soundscapes';
 import { useToday } from '@/hooks/use-today';
 import { fromDateKey } from '@/lib/date';
 import {
@@ -30,6 +31,8 @@ const MOOD_COLOURS = ['', '#7C6FD6', '#5B8FE0', '#1D9FDA', '#3FB27F', '#61A644']
 
 function sessionTitle(id: string): string {
   if (id === UNGUIDED_ID) return 'the unguided timer';
+  const studio = studioSessionTitle(id);
+  if (studio) return studio;
   return getMeditation(id)?.title ?? 'a session';
 }
 

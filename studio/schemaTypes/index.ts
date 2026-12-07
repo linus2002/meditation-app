@@ -10,6 +10,7 @@ import {
   yogaSession,
 } from './content';
 import { meditation } from './meditation';
+import { studioSoundscape } from './soundscape';
 
 export const schemaTypes = [
   homePage,
@@ -22,4 +23,5 @@ export const schemaTypes = [
   deckCard,
   inspiration,
   reflectionPrompt,
+  studioSoundscape,
 ];

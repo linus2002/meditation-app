@@ -229,9 +229,12 @@
     "Help me build a night routine": "Tulungan mo akong bumuo ng routine sa gabi",
     "Calming sounds": "Mga nakakakalmang tunog",
     "Gentle yoga": "Banayad na yoga",
-    "Quiet Hours is Serenity’s music: five hour-long tracks to listen to, rest with, or fall asleep to.\n\n• To settle: Inner Stillness or Riverside Stillness.\n• To fall asleep: Deep Sleep Stream.\n• For deep calm: Alpha Calm, or Alpha Calm by the River.\n\nThey’re about 70 MB each, so on mobile data it’s worth downloading one on Wi-Fi first. Pick one:": "Ang Quiet Hours ang musika ng Serenity: limang track na tig-iisang oras, para pakinggan, pagpahingahan, o tulugan.\n\n• Para kumalma: Inner Stillness o Riverside Stillness.\n• Para makatulog: Deep Sleep Stream.\n• Para sa malalim na kapayapaan: Alpha Calm, o Alpha Calm by the River.\n\nMga 70 MB ang bawat isa, kaya kung mobile data ang gamit mo, mas mabuting i-download muna ito habang naka-Wi-Fi. Pumili ka:",
+    "Quiet Hours is Serenity’s music: ten hour-long tracks to listen to, rest with, or fall asleep to.\n\n• To settle: Inner Stillness, Riverside Stillness or Himalayan Bowls.\n• To fall asleep: Deep Sleep Stream.\n• For deep calm: Alpha Calm, or Alpha Calm by the River.\n• To focus or study: Focus Flow.\n• For a busy mind: Quiet Mind.\n• For something brighter: Manifest Light or Mountain Flute.\n\nThey’re about 70 MB each, so on mobile data it’s worth downloading one on Wi-Fi first. Pick one:": "Ang Quiet Hours ang musika ng Serenity: sampung track na tig-iisang oras, para pakinggan, pagpahingahan, o tulugan.\n\n• Para kumalma: Inner Stillness, Riverside Stillness o Himalayan Bowls.\n• Para makatulog: Deep Sleep Stream.\n• Para sa malalim na kapayapaan: Alpha Calm, o Alpha Calm by the River.\n• Para mag-focus o mag-aral: Focus Flow.\n• Para sa isip na maraming iniisip: Quiet Mind.\n• Para sa mas maliwanag na tunog: Manifest Light o Mountain Flute.\n\nMga 70 MB ang bawat isa, kaya kung mobile data ang gamit mo, mas mabuting i-download muna ito habang naka-Wi-Fi. Pumili ka:",
     "All of Quiet Hours": "Lahat ng Quiet Hours",
-    "Calm music": "Kalmadong musika"
+    "Calm music": "Kalmadong musika",
+    "I can build one from what you said. Tap below to hear it in Sound Studio, where you can change any sound, the music and the length before you begin. Or open Sound Studio to make your own from scratch.": "Makagagawa ako ng isa mula sa sinabi mo. I-tap sa ibaba para marinig ito sa Sound Studio, kung saan mababago mo ang anumang tunog, ang musika at ang haba bago ka magsimula. O buksan ang Sound Studio para gumawa ng sarili mo mula sa simula.",
+    "Open Sound Studio": "Buksan ang Sound Studio",
+    "Make me a soundscape": "Gawan mo ako ng soundscape"
   },
   "keywords": {
     "overwhelmed": [
@@ -1139,6 +1142,12 @@
       "musika para matulog",
       "pampatulog na musika",
       "kalmadong musika"
+    ],
+    "soundscape-builder": [
+      "gawan mo ako ng soundscape",
+      "gumawa ng soundscape",
+      "sariling musika",
+      "gawan mo ako ng musika"
     ]
   },
   "replies": {}

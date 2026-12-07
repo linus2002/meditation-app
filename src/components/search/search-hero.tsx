@@ -3,7 +3,6 @@
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Pause, Play } from 'lucide-react';
 
 import type { BrowseItem } from '@/lib/search-browse';
 import { cn } from '@/lib/utils';
@@ -29,15 +28,13 @@ function isKeyboardFocus(element: Element): boolean {
  * moves on by itself every few seconds. A touch or swipe restarts the wait
  * rather than stopping it; it holds still while keyboard focus is inside it,
  * while it is out of view or the app is in the background, and never moves at
- * all when the device asks for reduced motion. The button beside the dots is
- * the one way to pause it for good, so it only ever shows what the reader chose.
+ * all when the device asks for reduced motion.
  */
 export function SearchHero({ slides }: { slides: BrowseItem[] }) {
   const sectionRef = React.useRef<HTMLElement>(null);
   const trackRef = React.useRef<HTMLDivElement>(null);
   const [active, setActive] = React.useState(0);
   const activeRef = React.useRef(0);
-  const [paused, setPaused] = React.useState(false);
   const [reducedMotion, setReducedMotion] = React.useState(false);
   const [onScreen, setOnScreen] = React.useState(true);
   const [appVisible, setAppVisible] = React.useState(true);
@@ -82,7 +79,7 @@ export function SearchHero({ slides }: { slides: BrowseItem[] }) {
   }, []);
 
   const playing =
-    !paused && !reducedMotion && onScreen && appVisible && !focusInside && slides.length > 1;
+    !reducedMotion && onScreen && appVisible && !focusInside && slides.length > 1;
 
   React.useEffect(() => {
     if (!playing) return;
@@ -177,21 +174,6 @@ export function SearchHero({ slides }: { slides: BrowseItem[] }) {
               </button>
             ))}
           </div>
-
-          {reducedMotion ? null : (
-            <button
-              type="button"
-              onClick={() => setPaused((value) => !value)}
-              aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
-              className="absolute right-4 flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-            >
-              {paused ? (
-                <Play className="h-4 w-4" strokeWidth={2} />
-              ) : (
-                <Pause className="h-4 w-4" strokeWidth={2} />
-              )}
-            </button>
-          )}
         </div>
       ) : null}
     </section>

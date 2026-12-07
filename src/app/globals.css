@@ -200,6 +200,20 @@
       inset 0 1px 0 rgb(255 255 255 / 0.12),
       0 10px 26px -12px rgb(0 0 0 / 0.6);
   }
+  /*
+   * Light mode keeps buttons flat: no drop shadow under the solid pills, or
+   * under any button given the pill shadow. Only the shadow goes, so the
+   * keyboard focus ring (also a box-shadow) still shows. Toasts, sheets and
+   * the slider knob keep theirs.
+   */
+  [data-theme='light'] .play-button,
+  [data-theme='light'] .solid-button {
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
+  }
+  [data-theme='light'] :is(button, a, [role='button']).shadow-pill {
+    --tw-shadow: 0 0 #0000;
+    --tw-shadow-colored: 0 0 #0000;
+  }
   /* Thin, dark scrollbars so horizontal rails read as part of the surface. */
   .rail {
     scrollbar-width: none;
@@ -544,4 +558,83 @@ html[data-splash] .launch-splash {
   z-index: 2147483000;
   background: #000;
   cursor: pointer;
+}
+
+@layer components {
+  /*
+   * Sound Studio's Explore cards: soft, blurred colour fields behind a white
+   * title, a white figure and a thin rule, after the reference cards the design
+   * was taken from. The same in light and dark.
+   */
+  /* 1. Violet into peach */
+  .card-aurora {
+    background:
+      radial-gradient(45% 30% at 18% 46%, rgba(130, 178, 246, 0.95) 0%, rgba(130, 178, 246, 0) 100%),
+      radial-gradient(55% 32% at 62% 58%, rgba(244, 120, 150, 0.95) 0%, rgba(244, 120, 150, 0) 100%),
+      radial-gradient(60% 30% at 8% 96%, #F4B48A 0%, rgba(244, 180, 138, 0) 100%),
+      radial-gradient(55% 30% at 100% 96%, #8C4FDC 0%, rgba(140, 79, 220, 0) 100%),
+      radial-gradient(70% 36% at 80% 22%, #B54ED6 0%, rgba(181, 78, 214, 0) 100%),
+      linear-gradient(180deg, #4B4BE2 0%, #6A55E6 22%, #A452D6 45%, #D66AA6 68%, #E98E8E 85%, #B061C8 100%);
+  }
+  /* 2. Pink and indigo around a red glow */
+  .card-ember {
+    background:
+      radial-gradient(40% 26% at 92% 56%, rgba(206, 199, 220, 0.95) 0%, rgba(206, 199, 220, 0) 100%),
+      radial-gradient(60% 34% at 45% 50%, #E9474C 0%, rgba(233, 71, 76, 0.7) 45%, rgba(233, 71, 76, 0) 100%),
+      radial-gradient(55% 30% at 0% 6%, #EC4A8E 0%, rgba(236, 74, 142, 0) 100%),
+      radial-gradient(60% 34% at 100% 6%, #262A96 0%, rgba(38, 42, 150, 0) 100%),
+      radial-gradient(70% 30% at 30% 100%, #5B2BA6 0%, rgba(91, 43, 166, 0) 100%),
+      linear-gradient(180deg, #C2427E 0%, #D8455F 30%, #E24D52 50%, #B8467C 74%, #4F2E9E 100%);
+  }
+  /* 3. Lilac with a blue glow */
+  .card-lilac {
+    background:
+      radial-gradient(42% 26% at 46% 44%, rgba(247, 222, 240, 0.95) 0%, rgba(247, 222, 240, 0) 100%),
+      radial-gradient(48% 30% at 92% 74%, #3E70F2 0%, rgba(62, 112, 242, 0.6) 45%, rgba(62, 112, 242, 0) 100%),
+      radial-gradient(45% 30% at 0% 60%, rgba(236, 168, 226, 0.9) 0%, rgba(236, 168, 226, 0) 100%),
+      radial-gradient(70% 26% at 40% 100%, #6A4BE2 0%, rgba(106, 75, 226, 0) 100%),
+      linear-gradient(180deg, #A877EA 0%, #C39AF0 25%, #E3BEEE 45%, #C9A6EE 65%, #8C6DE8 85%, #6B4FE0 100%);
+  }
+}
+
+@layer components {
+  /*
+   * Serenity Rooms' sphere (components/rooms/room-circle.tsx): dark within, a
+   * soft light at its rim, a little grain, after the reference the room was
+   * designed from.
+   */
+  .room-sphere {
+    position: relative;
+    background: radial-gradient(circle closest-side at 50% 50%, #050505 0%, #0a0a0a 55%, #171717 72%, #3a3a3a 84%, #9a9a9a 93%, #f4f4f4 98.5%, rgba(255, 255, 255, 0.85) 100%);
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.16);
+  }
+  .room-sphere::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: screen;
+    opacity: 0.08;
+  }
+}
+
+/* The sphere breathes while a session plays; the dots sway. Both stop for reduced motion (motion-safe). */
+@keyframes room-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+@keyframes room-sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
 }

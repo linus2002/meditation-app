@@ -1,5 +1,5 @@
 {
-  "pulledAt": "2026-12-04T15:23:09.866Z",
+  "pulledAt": "2026-12-07T06:29:14.211Z",
   "meditations": [
     {
       "breathPattern": [
@@ -218,6 +218,174 @@
           "seconds": 4
         },
         {
+          "label": "Breathe out",
+          "seconds": 6
+        }
+      ],
+      "category": "quiet-hours",
+      "cover": {
+        "src": "https://cdn.sanity.io/images/jn0rojao/production/684985e521c009e8c6d5e6ff4dd0b090b9640739-1200x1200.jpg?w=1080&fit=max&fm=webp&q=80",
+        "width": 1200,
+        "height": 1200,
+        "blurDataURL": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAUABQDASIAAhEBAxEB/8QAGQABAQADAQAAAAAAAAAAAAAAAAcCBAUI/8QAIxAAAQMEAQQDAAAAAAAAAAAAAQACAwQFBhIREyExURRBcf/EABYBAQEBAAAAAAAAAAAAAAAAAAECBP/EABkRAAIDAQAAAAAAAAAAAAAAAAABAhETIf/aAAwDAQACEQMRAD8Allkx0VD2gjyu/lODG108T3OY7qM3Gp54VJtOER00W3ymmT618LYrcWlqQ0VEzekPJBWyTi3w0ZHmuotZbK4cIr3W4lZHzku1aQOOz0RcSMyUtyS7M7NrpgPQcs58ovL49XV8xHrZEQXbOc69XAkk1Lyf1ERAWz//2Q=="
+      },
+      "coverFocus": "50% 50%",
+      "description": "An hour of singing bowls ringing out and fading, to rest in between the tones.",
+      "durationMinutes": 60,
+      "id": "quiet-hours-himalayan-bowls",
+      "image": {
+        "src": "https://cdn.sanity.io/images/jn0rojao/production/8195e3fea7372a19a85cbb54b82fc6b9e1f8c74b-1200x1200.jpg?w=1080&fit=max&fm=webp&q=80",
+        "width": 1200,
+        "height": 1200,
+        "blurDataURL": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAUABQDASIAAhEBAxEB/8QAGQABAAMBAQAAAAAAAAAAAAAAAAQFBgcI/8QAIhAAAQQBBAIDAAAAAAAAAAAAAgABAwQRBQYTISIxQUNx/8QAGAEAAgMAAAAAAAAAAAAAAAAAAQIAAwT/xAAZEQEAAwEBAAAAAAAAAAAAAAAAAQIRURL/2gAMAwEAAhEDEQA/APN0emWi74ix+LT6JtjULdWYo4ugHL56V3S3nKVZ4rB02br6md1aV982YICGK1TYcdNwstexiyK165fb0yzFYMDiJiZ/WEWuubwuzWCOQ6pE/wA8bIl2A8x1hx9qQD+DoiJUcvboiII//9k="
+      },
+      "imageAlt": "A full moon over snowy mountain peaks at dusk, reflected in a still lake",
+      "inLibrary": true,
+      "isDailyGoal": false,
+      "isSleep": false,
+      "narrator": "Serenity Music",
+      "recording": {
+        "duration": 3600,
+        "src": "https://cdn.sanity.io/files/jn0rojao/production/ba63257592877120d70bbde81c639beaa3800059.mp3"
+      },
+      "soundscape": "bowl",
+      "subtitle": "Meditation music · Singing bowls",
+      "title": "Himalayan Bowls",
+      "tone": "relaxation"
+    },
+    {
+      "breathPattern": [
+        {
+          "label": "Breathe in",
+          "seconds": 4
+        },
+        {
+          "label": "Breathe out",
+          "seconds": 6
+        }
+      ],
+      "category": "quiet-hours",
+      "cover": {
+        "src": "https://cdn.sanity.io/images/jn0rojao/production/3bcce165ac51a8c98e402a14992bc8f5d48d82c7-1200x1200.jpg?w=1080&fit=max&fm=webp&q=80",
+        "width": 1200,
+        "height": 1200,
+        "blurDataURL": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAUABQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAIHAwQIBf/EACQQAAEEAQIGAwAAAAAAAAAAAAEAAgMFBAYRBxMhM0GREhVh/8QAGAEAAwEBAAAAAAAAAAAAAAAAAAIEAQP/xAAdEQACAQQDAAAAAAAAAAAAAAAAARECAxRRBBIh/9oADAMBAAIRAxEAPwDWqdCPmA2jPpeplcO5GR78o+ldGHY0FfD8nZEJI8N6qMur6R7S14c4HyGqp8q2mlBXjOfEznTJ0W5szhyz6RXbkW1HLK5/Ld1/ETZVrR1wWc9/c5pb3VhlvbAdBO4BEWQgdT2QF5Ybd9yIiIQvarZ//9k="
+      },
+      "coverFocus": "50% 50%",
+      "description": "Bright, warm 432 Hz music for an hour of setting an intention and letting it settle.",
+      "durationMinutes": 60,
+      "id": "quiet-hours-manifest-light",
+      "image": {
+        "src": "https://cdn.sanity.io/images/jn0rojao/production/2ebfa6979d95e953335d7e893a4b7ae8f8732933-1200x1200.jpg?w=1080&fit=max&fm=webp&q=80",
+        "width": 1200,
+        "height": 1200,
+        "blurDataURL": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAUABQDASIAAhEBAxEB/8QAGQABAAMBAQAAAAAAAAAAAAAAAAUGBwME/8QAIxAAAQQBAwQDAAAAAAAAAAAAAgABAwQFBgcREyFBUSMxYf/EABgBAAIDAAAAAAAAAAAAAAAAAAAEAQID/8QAGBEBAAMBAAAAAAAAAAAAAAAAAAETUQP/2gAMAwEAAhEDEQA/AMk0vpXJ35xaCsZcv6Vt1Ft9nalJjlqEw8ely0zuDfpgIQ24IHby0bcqYyO42XMC6uVGQfRN2Tdk4Yp5ayOzhbscxCUJM7fiKyXtX2p7BGRwu7+WBEWTitXPVQrP8jL2W3fpsiKYZo1/tERAf//Z"
+      },
+      "imageAlt": "A glowing sun rising over pink mountains, reflected in a lake",
+      "inLibrary": true,
+      "isDailyGoal": false,
+      "isSleep": false,
+      "narrator": "Serenity Music",
+      "recording": {
+        "duration": 3600,
+        "src": "https://cdn.sanity.io/files/jn0rojao/production/00051a216b7cac231ac204d0592fa4ea56c1a789.mp3"
+      },
+      "soundscape": "pad",
+      "subtitle": "Meditation music · 432 Hz",
+      "title": "Manifest Light",
+      "tone": "relaxation"
+    },
+    {
+      "breathPattern": [
+        {
+          "label": "Breathe in",
+          "seconds": 4
+        },
+        {
+          "label": "Breathe out",
+          "seconds": 6
+        }
+      ],
+      "category": "quiet-hours",
+      "cover": {
+        "src": "https://cdn.sanity.io/images/jn0rojao/production/79956cad86f9feb03773948309f2bbbe2ae3428f-1200x1200.jpg?w=1080&fit=max&fm=webp&q=80",
+        "width": 1200,
+        "height": 1200,
+        "blurDataURL": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAUABQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAYHAwQFCP/EACUQAAEDBAECBwAAAAAAAAAAAAEAAgMEBQYREhMhFBUxQVOBkf/EABcBAAMBAAAAAAAAAAAAAAAAAAIDBQT/xAAZEQADAQEBAAAAAAAAAAAAAAAAAQIREiL/2gAMAwEAAhEDEQA/AIZaMQfUEaYT9LvvwGVkXIxH8VvYrRWqlezxE0YKkF6u1kbF0oh1Ha9WDsq/UzSnCR1TTZ5slxBzXkcEVxTChlkLgCN+2kTvAvuylKTI7owANqXaW4zILk7u6oJKIsSbHNIzefXD5kREWsHEf//Z"
+      },
+      "coverFocus": "50% 50%",
+      "description": "Steady, gentle piano for an hour of study or deep work.",
+      "durationMinutes": 60,
+      "id": "quiet-hours-focus-flow",
+      "image": {
+        "src": "https://cdn.sanity.io/images/jn0rojao/production/8b83dac486e87f515cd8d566e9b1cc55d242dc30-1200x1200.jpg?w=1080&fit=max&fm=webp&q=80",
+        "width": 1200,
+        "height": 1200,
+        "blurDataURL": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAUABQDASIAAhEBAxEB/8QAGQABAAMBAQAAAAAAAAAAAAAAAAMGBwQF/8QAIRAAAQQCAgIDAAAAAAAAAAAAAgABAwQFBhFhEiEHMWL/xAAYAQACAwAAAAAAAAAAAAAAAAACBQABA//EABoRAAIDAQEAAAAAAAAAAAAAAAACERIhASL/2gAMAwEAAhEDEQA/AMz13Tsvk2cqtUjZm5+lDltTycBkMld2dulZ9c+RcjUjKOC1DCLtw/iHClu79OQk5WIDPsE0V1jRY15wzWTE24ycSiJnbpF7lva55ZyLmL3+UQXUP0Veq7+SWHf2iLMPpzcoiKFn/9k="
+      },
+      "imageAlt": "A pale sun over blue mountains and a calm lake",
+      "inLibrary": true,
+      "isDailyGoal": false,
+      "isSleep": false,
+      "narrator": "Serenity Music",
+      "recording": {
+        "duration": 3600,
+        "src": "https://cdn.sanity.io/files/jn0rojao/production/be527c14a99867f8c3ddd55ef2fd67d665195b27.mp3"
+      },
+      "soundscape": "pad",
+      "subtitle": "Study music · Focus piano",
+      "title": "Focus Flow",
+      "tone": "relaxation"
+    },
+    {
+      "breathPattern": [
+        {
+          "label": "Breathe in",
+          "seconds": 4
+        },
+        {
+          "label": "Breathe out",
+          "seconds": 6
+        }
+      ],
+      "category": "quiet-hours",
+      "cover": {
+        "src": "https://cdn.sanity.io/images/jn0rojao/production/86925c4ddc8bb6d64df2a755fdfd53208b50756a-1200x1200.jpg?w=1080&fit=max&fm=webp&q=80",
+        "width": 1200,
+        "height": 1200,
+        "blurDataURL": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAUABQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAMIAgUGB//EACQQAAEDBAEDBQAAAAAAAAAAAAEAAgMEBQYREhMhcSNhYnKR/8QAFgEBAQEAAAAAAAAAAAAAAAAAAQQA/8QAGxEAAwACAwAAAAAAAAAAAAAAAAERAgMSExT/2gAMAwEAAhEDEQA/AOLp8Re8dmFZVOHSMaT0z+KxNkx2g0DJNCB9gtnWWCzzQubHPAXD5BV9mBQ9STjKkzY05shHAorAV2MUYqXgSRa8hEc8B87PLYrvWxN0ydwB9yo33iu3vru35KImBSJ99uHI+u5ERBqz/9k="
+      },
+      "coverFocus": "50% 50%",
+      "description": "Soft, unhurried piano for an hour of letting a busy mind slow down.",
+      "durationMinutes": 60,
+      "id": "quiet-hours-quiet-mind",
+      "image": {
+        "src": "https://cdn.sanity.io/images/jn0rojao/production/78da96b988a63e7211384a33d42ff568d31276a2-1200x1200.jpg?w=1080&fit=max&fm=webp&q=80",
+        "width": 1200,
+        "height": 1200,
+        "blurDataURL": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAUABQDASIAAhEBAxEB/8QAGAABAQEBAQAAAAAAAAAAAAAAAAYEBwX/xAAoEAABBAEBBQkAAAAAAAAAAAACAAEDBAUGBxESEzEUISIkMkFRYYH/xAAYAQACAwAAAAAAAAAAAAAAAAABAgADBP/EABkRAQEAAwEAAAAAAAAAAAAAAAASAQJRYf/aAAwDAQACEQMRAD8A4hQwN6wbcuEn/FRHorMdjeVqhuG7ruXoYXW5wiw+XB/ngVQe0zIR0HijvVnDd6XjbvWqlsadchnw9uKUgOEmJvpFV29anNORnHWJ39+BEleBGvUFE/iZa5HflIibBGN+qIiCP//Z"
+      },
+      "imageAlt": "A soft sunset glow over lilac hills and a still lake",
+      "inLibrary": true,
+      "isDailyGoal": false,
+      "isSleep": false,
+      "narrator": "Serenity Music",
+      "recording": {
+        "duration": 3600,
+        "src": "https://cdn.sanity.io/files/jn0rojao/production/a403bcf2cc2f52444b5134aae586213789a9423a.mp3"
+      },
+      "soundscape": "pad",
+      "subtitle": "Relaxing piano · Unwind",
+      "title": "Quiet Mind",
+      "tone": "relaxation"
+    },
+    {
+      "breathPattern": [
+        {
+          "label": "Breathe in",
+          "seconds": 4
+        },
+        {
           "label": "Hold",
           "seconds": 4
         },
@@ -258,6 +426,48 @@
       "soundscape": "bowl",
       "subtitle": "Your daily sit",
       "title": "Settle and Soften",
+      "tone": "relaxation"
+    },
+    {
+      "breathPattern": [
+        {
+          "label": "Breathe in",
+          "seconds": 4
+        },
+        {
+          "label": "Breathe out",
+          "seconds": 6
+        }
+      ],
+      "category": "quiet-hours",
+      "cover": {
+        "src": "https://cdn.sanity.io/images/jn0rojao/production/685c4278fde03afec94460744a8703714fc4bbe1-1200x1200.jpg?w=1080&fit=max&fm=webp&q=80",
+        "width": 1200,
+        "height": 1200,
+        "blurDataURL": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAUABQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUHAwQGCP/EACEQAAEEAwACAwEAAAAAAAAAAAEAAgMEBQYREjEyQVGR/8QAGAEBAAMBAAAAAAAAAAAAAAAAAgABAwT/xAAbEQACAgMBAAAAAAAAAAAAAAAAAgESESExUf/aAAwDAQACEQMRAD8A5PEakbBA8Pa3s/oUtGBrpIy3yHQrZwevSQ8cWgc/VJ53EyXa4a9wPBwdTl9nCrtjh5Xs4NzJnN56RXFd1CU2H/H+ortArt4RTdqy0UYLLJBKxHdM21juWvZ+wiImUEFa2jKyTOc6ySSiIoM//9k="
+      },
+      "coverFocus": "50% 50%",
+      "description": "Gentle flute and singing bowls for an hour among the mountains.",
+      "durationMinutes": 60,
+      "id": "quiet-hours-mountain-flute",
+      "image": {
+        "src": "https://cdn.sanity.io/images/jn0rojao/production/355db181736fb2a018dccf749b1fdeabb1200953-1200x1200.jpg?w=1080&fit=max&fm=webp&q=80",
+        "width": 1200,
+        "height": 1200,
+        "blurDataURL": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAUABQDASIAAhEBAxEB/8QAGAABAAMBAAAAAAAAAAAAAAAAAAQFBgf/xAAjEAABBAEDBAMAAAAAAAAAAAABAAIDBBEFBiEHIjJREhQx/8QAGAEAAgMAAAAAAAAAAAAAAAAAAAECAwT/xAAYEQEAAwEAAAAAAAAAAAAAAAAAAQIREv/aAAwDAQACEQMRAD8A4NV0S7N3MhcR7wtXouztUuQSGGDPxbkq6251CfUpmB7KIYRjuiyVcVupD6sb/rOqNyPwRqzpkmba5Ve0i3DafG+IhwPPCLQ6rvOe1dfKW1efTER0ltmEb5BTIz2lEQaK/wAiiIkb/9k="
+      },
+      "imageAlt": "A full moon over pale green mountain peaks, reflected in a lake",
+      "inLibrary": true,
+      "isDailyGoal": false,
+      "isSleep": false,
+      "narrator": "Serenity Music",
+      "recording": {
+        "duration": 3600,
+        "src": "https://cdn.sanity.io/files/jn0rojao/production/40c69e29228165c6ac289cc7453e34b1fd17f7ca.mp3"
+      },
+      "soundscape": "wind",
+      "subtitle": "Meditation music · Flute and bowls",
+      "title": "Mountain Flute",
       "tone": "relaxation"
     },
     {
@@ -6723,7 +6933,7 @@
         "blurDataURL": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAUABQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAYHAgMFCP/EACAQAAICAwACAwEAAAAAAAAAAAECAAMEBREGEiFScYH/xAAXAQADAQAAAAAAAAAAAAAAAAAAAQIF/8QAGREBAQADAQAAAAAAAAAAAAAAAAECERMS/9oADAMBAAIRAxEAPwCntZ4615ACmdLL8Ssqq9ihH8k504xMCxTcwbnzwSWb7d6ndUU1YtCYzVp6k/YzZ44q8PPV2lK2EesSzMrTI1zEOnP2IuOJ8qhxyriOlz2YnNvQdWwiIkW0NL7DJLdNrRERbof/2Q=="
       },
       "name": "Quiet Hours",
-      "sessionCount": 5,
+      "sessionCount": 10,
       "slug": "quiet-hours",
       "tone": "relaxation"
     },
@@ -7325,6 +7535,7 @@
       "question": "What did today ask of you, and what did you give it?"
     }
   ],
+  "studioSoundscapes": [],
   "home": {
     "recommended": [
       {

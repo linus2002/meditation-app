@@ -118,7 +118,9 @@ function dedupe(actions: KapwaAction[]): KapwaAction[] {
         ? action.href
         : action.type === 'call'
           ? action.line.dial
-          : `${action.type}:${action.id}`;
+          : action.type === 'studio'
+            ? 'studio'
+            : `${action.type}:${action.id}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

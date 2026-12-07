@@ -29,6 +29,8 @@ const MEMBER_ROUTES = [
   '/mixes',
   '/calendar',
   '/mix-play',
+  '/soundscape-mixer',
+  '/soundscape-player',
 ];
 
 export function isMemberRoute(pathname: string): boolean {

@@ -229,9 +229,12 @@
     "Help me build a night routine": "मुझे रात का routine बनाने में मदद कीजिए",
     "Calming sounds": "सुकून भरी आवाज़ें",
     "Gentle yoga": "हल्का yoga",
-    "Quiet Hours is Serenity’s music: five hour-long tracks to listen to, rest with, or fall asleep to.\n\n• To settle: Inner Stillness or Riverside Stillness.\n• To fall asleep: Deep Sleep Stream.\n• For deep calm: Alpha Calm, or Alpha Calm by the River.\n\nThey’re about 70 MB each, so on mobile data it’s worth downloading one on Wi-Fi first. Pick one:": "Quiet Hours, Serenity का संगीत है: एक-एक घंटे के पाँच ट्रैक, सुनने, आराम करने या सोने के लिए।\n\n• मन शांत करने के लिए: Inner Stillness या Riverside Stillness.\n• सोने के लिए: Deep Sleep Stream.\n• गहरी शांति के लिए: Alpha Calm, या Alpha Calm by the River.\n\nहर एक लगभग 70 MB का है, इसलिए मोबाइल डेटा पर हों तो पहले Wi-Fi पर डाउनलोड कर लेना अच्छा है। एक चुनिए:",
+    "Quiet Hours is Serenity’s music: ten hour-long tracks to listen to, rest with, or fall asleep to.\n\n• To settle: Inner Stillness, Riverside Stillness or Himalayan Bowls.\n• To fall asleep: Deep Sleep Stream.\n• For deep calm: Alpha Calm, or Alpha Calm by the River.\n• To focus or study: Focus Flow.\n• For a busy mind: Quiet Mind.\n• For something brighter: Manifest Light or Mountain Flute.\n\nThey’re about 70 MB each, so on mobile data it’s worth downloading one on Wi-Fi first. Pick one:": "Quiet Hours, Serenity का संगीत है: एक-एक घंटे के दस ट्रैक, सुनने, आराम करने या सोने के लिए।\n\n• मन शांत करने के लिए: Inner Stillness, Riverside Stillness या Himalayan Bowls.\n• सोने के लिए: Deep Sleep Stream.\n• गहरी शांति के लिए: Alpha Calm, या Alpha Calm by the River.\n• ध्यान लगाने या पढ़ाई के लिए: Focus Flow.\n• भागते हुए मन के लिए: Quiet Mind.\n• कुछ उजला सुनने के लिए: Manifest Light या Mountain Flute.\n\nहर एक लगभग 70 MB का है, इसलिए मोबाइल डेटा पर हों तो पहले Wi-Fi पर डाउनलोड कर लेना अच्छा है। एक चुनिए:",
     "All of Quiet Hours": "Quiet Hours के सभी ट्रैक",
-    "Calm music": "सुकून भरा संगीत"
+    "Calm music": "सुकून भरा संगीत",
+    "I can build one from what you said. Tap below to hear it in Sound Studio, where you can change any sound, the music and the length before you begin. Or open Sound Studio to make your own from scratch.": "आपने जो कहा, उससे मैं एक साउंडस्केप बना सकता हूं। इसे Sound Studio में सुनने के लिए नीचे टैप कीजिए, जहां शुरू करने से पहले आप कोई भी आवाज़, संगीत और लंबाई बदल सकते हैं। या शुरू से अपना खुद का बनाने के लिए Sound Studio खोलिए।",
+    "Open Sound Studio": "Sound Studio खोलिए",
+    "Make me a soundscape": "मेरे लिए एक साउंडस्केप बनाइए"
   },
   "keywords": {
     "overwhelmed": [
@@ -1407,6 +1410,11 @@
       "shant sangeet",
       "neend ka sangeet",
       "सुकून भरा संगीत"
+    ],
+    "soundscape-builder": [
+      "साउंडस्केप बनाओ",
+      "मेरे लिए संगीत बनाओ",
+      "अपना संगीत"
     ]
   },
   "replies": {}

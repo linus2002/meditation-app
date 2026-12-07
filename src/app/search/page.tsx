@@ -87,18 +87,18 @@ export default function SearchPage() {
           // Named apart from the field's own clear button, which only empties the field.
           aria-label={query ? 'Back to browsing' : 'Go back'}
           className={cn(
-            'pointer-events-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
+            'pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
             trimmed
               ? 'border border-overlay/[0.12] bg-overlay/[0.04] text-ink hover:bg-overlay/[0.08]'
               : 'border border-white/15 bg-black/65 text-white backdrop-blur-md hover:bg-black/75',
           )}
         >
-          <ChevronLeft className="h-[22px] w-[22px]" strokeWidth={1.9} />
+          <ChevronLeft className="h-5 w-5" strokeWidth={1.9} />
         </button>
 
         <div
           className={cn(
-            'pointer-events-auto flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full px-4',
+            'pointer-events-auto flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3.5',
             trimmed
               ? 'border border-overlay/[0.12] bg-overlay/[0.04] focus-within:border-overlay/30'
               : // Keyboard focus shows on the glass too, not only once there is text.
@@ -106,7 +106,7 @@ export default function SearchPage() {
           )}
         >
           <Search
-            className={cn('h-[18px] w-[18px] shrink-0', trimmed ? 'text-ink-muted' : 'text-white')}
+            className={cn('h-4 w-4 shrink-0', trimmed ? 'text-ink-muted' : 'text-white')}
             strokeWidth={1.9}
           />
           <input
@@ -118,7 +118,7 @@ export default function SearchPage() {
             aria-label="Search the library"
             enterKeyHint="search"
             className={cn(
-              'h-full w-full bg-transparent text-body-sm outline-none [&::-webkit-search-cancel-button]:hidden',
+              'h-full w-full bg-transparent text-caption outline-none [&::-webkit-search-cancel-button]:hidden',
               trimmed ? 'text-ink placeholder:text-ink-faint' : 'text-white placeholder:text-white/70',
             )}
           />
@@ -144,8 +144,8 @@ export default function SearchPage() {
           <SearchResults query={trimmed} results={results} />
         </div>
       ) : (
-        // Pulled up by the header's height so the slider starts at the very top.
-        <div className="mt-[calc(-1*(var(--header-gap)+47px))]">
+        // Pulled up by the header's height (its top gap, the 40px bar and its padding) so the slider starts at the very top.
+        <div className="mt-[calc(-1*(var(--header-gap)+39px))]">
           <Browse onSuggest={fill} />
         </div>
       )}

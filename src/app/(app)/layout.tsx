@@ -1,4 +1,6 @@
 import { BottomNav } from '@/components/layout/bottom-nav';
+import { DailyMoodPrompt } from '@/components/mood/daily-mood-prompt';
+import { StudioMiniPlayer } from '@/components/sound-studio/mini-player';
 
 /**
  * Every destination reachable from the bottom bar shares this shell.
@@ -16,7 +18,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           last lines of a page (Kapwa's safety note, for one) sit under it. */}
       {/* A column, so a chat screen can fill it and keep its message box at the foot. */}
       <div className="flex flex-1 flex-col pb-7">{children}</div>
+      {/* A soundscape playing from Sound Studio, reachable from every tab. */}
+      <StudioMiniPlayer />
       <BottomNav />
+      {/* Once a day, the mood question opens over whichever tab the app lands on. */}
+      <DailyMoodPrompt />
     </div>
   );
 }

@@ -907,13 +907,26 @@ export const kapwaTopics: KapwaIntent[] = [
     suggestions: ['Help me fall asleep tonight', 'Help me focus', 'Tell me a calming story'],
   }),
   topic({
+    id: 'soundscape-builder',
+    keywords: [
+      'make me a soundscape', 'make a soundscape', 'create a soundscape', 'build a soundscape', 'build me a soundscape',
+      'design a soundscape', 'custom soundscape', 'my own soundscape', 'sound studio', 'make me some music',
+      'make my own music', 'compose music', 'compose me music', 'compose some music', 'create my own music', 'mix sounds for me',
+    ],
+    replies: [
+      'I can build one from what you said. Tap below to hear it in Sound Studio, where you can change any sound, the music and the length before you begin. Or open Sound Studio to make your own from scratch.',
+    ],
+    actions: [{ type: 'studio' }, page('/sound-studio', 'Open Sound Studio')],
+    suggestions: ['Help me fall asleep tonight', 'Help me focus', 'Tell me a calming story'],
+  }),
+  topic({
     id: 'music',
     keywords: [
       'music', 'relaxing music', 'calm music', 'calming music', 'soothing music', 'meditation music', 'sleep music',
       'music to sleep', 'music for sleep', 'play some music', 'play music', 'quiet hours', '432 hz', 'ambient music',
     ],
     replies: [
-      "Quiet Hours is Serenity’s music: five hour-long tracks to listen to, rest with, or fall asleep to.\n\n• To settle: Inner Stillness or Riverside Stillness.\n• To fall asleep: Deep Sleep Stream.\n• For deep calm: Alpha Calm, or Alpha Calm by the River.\n\nThey’re about 70 MB each, so on mobile data it’s worth downloading one on Wi-Fi first. Pick one:",
+      "Quiet Hours is Serenity’s music: ten hour-long tracks to listen to, rest with, or fall asleep to.\n\n• To settle: Inner Stillness, Riverside Stillness or Himalayan Bowls.\n• To fall asleep: Deep Sleep Stream.\n• For deep calm: Alpha Calm, or Alpha Calm by the River.\n• To focus or study: Focus Flow.\n• For a busy mind: Quiet Mind.\n• For something brighter: Manifest Light or Mountain Flute.\n\nThey’re about 70 MB each, so on mobile data it’s worth downloading one on Wi-Fi first. Pick one:",
     ],
     actions: [
       med('quiet-hours-inner-stillness'),

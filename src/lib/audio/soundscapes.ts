@@ -58,7 +58,7 @@ export interface SoundscapeHandle {
   stop: (fadeSeconds?: number) => void;
 }
 
-interface BuildContext {
+export interface BuildContext {
   ctx: AudioContext;
   destination: AudioNode;
   buffers: Record<NoiseColor, AudioBuffer>;
@@ -69,7 +69,7 @@ interface BuildContext {
  * schedules anything due in the next second against the audio clock, which
  * keeps event timing sample-accurate even when the main thread is busy.
  */
-function createScheduler(
+export function createScheduler(
   ctx: AudioContext,
   emit: (when: number) => void,
   nextGap: () => number,
@@ -88,7 +88,7 @@ function createScheduler(
 }
 
 /** Wires up the standard fade-out-then-teardown behaviour for a scape. */
-function finish(
+export function finish(
   ctx: AudioContext,
   output: GainNode,
   targetGain: number,
@@ -127,7 +127,7 @@ function finish(
 }
 
 /** Adds a detuned oscillator pair, which beats slowly and sounds alive. */
-function oscPair(
+export function oscPair(
   ctx: AudioContext,
   destination: AudioNode,
   {
@@ -440,7 +440,7 @@ function buildChimes({ ctx, destination }: BuildContext): SoundscapeHandle {
  * A short burst of filtered noise: a crackle, a pop or a roll of thunder,
  * depending on the filter and how long it takes to die away.
  */
-function noiseBurst(
+export function noiseBurst(
   ctx: AudioContext,
   destination: AudioNode,
   buffer: AudioBuffer,
@@ -492,7 +492,7 @@ function noiseBurst(
 }
 
 /** Filtered, looping noise at a fixed level: the bed most scapes start from. */
-function noiseBed(
+export function noiseBed(
   ctx: AudioContext,
   destination: AudioNode,
   buffer: AudioBuffer,

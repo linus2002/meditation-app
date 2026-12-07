@@ -578,7 +578,9 @@
     "{count} story": "{count} kuwento",
     "{count} stories": "{count} kuwento",
     "You’ve saved {sessions} and {stories}. Here are some:": "Nakapag-save ka ng {sessions} at {stories}. Heto ang ilan:",
-    "You’ve saved {sessions}. Here are some:": "Nakapag-save ka ng {sessions}. Heto ang ilan:"
+    "You’ve saved {sessions}. Here are some:": "Nakapag-save ka ng {sessions}. Heto ang ilan:",
+    "Hear it in Sound Studio": "Pakinggan sa Sound Studio",
+    "Make one in Sound Studio": "Gumawa ng isa sa Sound Studio"
   },
   "keywords": {
     "support": [

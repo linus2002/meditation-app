@@ -11,6 +11,8 @@ import {
   TimerReset,
   CalendarDays,
   ListMusic,
+  SlidersHorizontal,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -52,6 +54,18 @@ export const appShortcuts: Shortcut[] = [
     label: 'Calendar',
     description: 'Schedule sessions for a date and time, with a reminder when it’s time',
     icon: CalendarDays,
+  },
+  {
+    href: '/rooms',
+    label: 'Rooms',
+    description: 'Meditate live with friends or your group, from anywhere',
+    icon: Users,
+  },
+  {
+    href: '/sound-studio',
+    label: 'Sound Studio',
+    description: 'Layer nature, ambient and music sounds into your own soundscape',
+    icon: SlidersHorizontal,
   },
   {
     href: '/mixes',

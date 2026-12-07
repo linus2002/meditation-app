@@ -1,3 +1,4 @@
+import { createRooms, type RoomsEnv } from './rooms.js';
 import { createSupport, type SupportEnv } from './support.js';
 
 /**
@@ -8,8 +9,10 @@ import { createSupport, type SupportEnv } from './support.js';
  * In this order, so a failure part-way never leaves the sign-in gone while
  * other data remains reachable only through it:
  *   1. their support conversations (Neon);
- *   2. their analytics profile and events (PostHog), when the key allows it;
- *   3. the Supabase account, which takes their synced sittings, places,
+ *   2. their room attendance, and their name on rooms they hosted (the rooms
+ *      Neon database, when it is set up);
+ *   3. their analytics profile and events (PostHog), when the key allows it;
+ *   4. the Supabase account, which takes their synced sittings, places,
  *      ratings and likes with it (every table references auth.users with
  *      `on delete cascade`).
  *
@@ -19,6 +22,7 @@ import { createSupport, type SupportEnv } from './support.js';
  */
 
 export type AccountEnv = SupportEnv &
+  RoomsEnv &
   Partial<Record<'POSTHOG_PERSONAL_API_KEY' | 'POSTHOG_PROJECT_ID' | 'POSTHOG_APP_HOST', string>>;
 
 export const ACCOUNT_ENV_NAMES = ['POSTHOG_PERSONAL_API_KEY', 'POSTHOG_PROJECT_ID', 'POSTHOG_APP_HOST'] as const;
@@ -42,8 +46,10 @@ function json(status: number, body: unknown): Response {
   });
 }
 
-export function createAccountDeletion(env: AccountEnv, overrides: { sql?: Sql; fetch?: typeof fetch } = {}) {
+export function createAccountDeletion(env: AccountEnv, overrides: { sql?: Sql; roomsSql?: Sql; fetch?: typeof fetch } = {}) {
   const support = createSupport(env, { sql: overrides.sql, fetch: overrides.fetch });
+  // Room history is in its own database; tests pass `roomsSql` to stand in for it.
+  const rooms = createRooms(env, { sql: overrides.roomsSql, fetch: overrides.fetch });
   const http = overrides.fetch ?? fetch;
   const supabaseUrl = env.SUPABASE_URL?.replace(/\/$/, '');
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
@@ -91,6 +97,7 @@ export function createAccountDeletion(env: AccountEnv, overrides: { sql?: Sql; f
       if (!user) return json(401, { error: 'Sign in again to delete your account.' });
 
       await support.eraseUser(user.id);
+      await rooms.eraseUser(user.id);
 
       let analytics: Analytics;
       try {

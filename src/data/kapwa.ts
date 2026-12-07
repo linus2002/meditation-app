@@ -31,6 +31,8 @@ export type KapwaAction =
   /** Starts a practice as a timed, guided run in the chat (lib/kapwa-runner). */
   | { type: 'run'; id: string }
   | { type: 'page'; href: string; label: string }
+  /** A soundscape built in Sound Studio from what the reader just said. */
+  | { type: 'studio' }
   | { type: 'call'; line: SafetyLine };
 
 export interface KapwaIntent {

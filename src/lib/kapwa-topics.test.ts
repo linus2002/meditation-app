@@ -160,6 +160,7 @@ const AS_TYPED: [string, string][] = [
   ['rain sounds', 'sounds'],
   ['play something relaxing', 'sounds'],
   ['play some calm music', 'music'],
+  ['make me a soundscape with rain and soft piano', 'soundscape-builder'],
   ['musika para matulog', 'music'],
   ['yoga for my back', 'yoga'],
   ['stretching', 'yoga'],

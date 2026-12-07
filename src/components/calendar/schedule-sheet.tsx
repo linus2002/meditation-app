@@ -12,7 +12,7 @@ import { formatMinutesLabel } from '@/lib/format';
 import { occurrenceAt, repeatLabel, type ScheduleKind, type ScheduleRepeat } from '@/lib/schedule';
 import { cn } from '@/lib/utils';
 
-const KINDS: ScheduleKind[] = ['meditation', 'story', 'yoga'];
+const KINDS: ScheduleKind[] = ['meditation', 'story', 'yoga', 'soundscape'];
 
 const pill = (on: boolean) =>
   cn(
@@ -104,7 +104,7 @@ export function ScheduleSheet({
         </SheetDescription>
 
         <form onSubmit={save} className="mt-5">
-          <div role="tablist" aria-label="What to schedule" className="flex gap-2">
+          <div role="tablist" aria-label="What to schedule" className="rail -mx-5 flex gap-2 overflow-x-auto px-5">
             {KINDS.map((value) => (
               <button
                 key={value}

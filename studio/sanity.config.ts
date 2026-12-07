@@ -4,6 +4,7 @@ import { visionTool } from '@sanity/vision';
 
 import { schemaTypes } from './schemaTypes';
 import { analyticsTool } from './tools/analytics';
+import { roomsTool } from './tools/rooms';
 import { supportTool } from './tools/support';
 
 /** The home screen's curated rows live in one fixed document. */
@@ -43,6 +44,7 @@ export default defineConfig({
             ordered(S, 'yogaSession', 'Yoga'),
             ordered(S, 'story', 'Stories'),
             ordered(S, 'homeVideo', 'Videos'),
+            ordered(S, 'studioSoundscape', 'Sound Studio soundscapes'),
             S.divider(),
             ordered(S, 'category', 'Categories'),
             ordered(S, 'deckCard', 'Home shortcuts'),
@@ -55,7 +57,7 @@ export default defineConfig({
 
   // Analytics (a shared PostHog dashboard) and Support (concerns raised in the
   // app, kept in Neon) tabs beside the content.
-  tools: (prev) => [...prev, analyticsTool, supportTool],
+  tools: (prev) => [...prev, analyticsTool, supportTool, roomsTool],
 
   schema: {
     types: schemaTypes,

@@ -123,6 +123,25 @@ export interface ContentDeckCard {
   image: ContentImage;
 }
 
+/** A Sound Studio soundscape put together in the Studio: settings only, the app makes the sound. */
+export interface ContentStudioSoundscape {
+  id: string;
+  title: string;
+  description: string;
+  sounds?: { sound: string; volume: number }[];
+  music?: {
+    enabled?: boolean;
+    volume?: number;
+    style?: string;
+    key?: string;
+    tuning?: number;
+    lead?: string;
+    brainwave?: string;
+  };
+  mode?: string;
+  minutes?: number;
+}
+
 export interface Content {
   /** When this copy was fetched from Sanity (ISO time); missing on very old builds. */
   pulledAt?: string;
@@ -135,6 +154,8 @@ export interface Content {
   deckCards: ContentDeckCard[];
   inspirations: { id: string; text: string; tags: string[] }[];
   reflectionPrompts: { id: string; question: string }[];
+  /** Sound Studio soundscapes from the Serenity team. Absent in older copies. */
+  studioSoundscapes?: ContentStudioSoundscape[];
   home: {
     recommended: { id: string; collection: string; image?: ContentImage }[];
     today: { id: string; rating: number }[];

@@ -4,7 +4,7 @@ import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { BookOpen, ChevronRight, Timer } from 'lucide-react';
+import { BookOpen, ChevronRight, SlidersHorizontal, Timer } from 'lucide-react';
 
 import { ScreenHeader } from '@/components/layout/screen-header';
 import { SearchBarLink } from '@/components/search/search-bar-link';
@@ -95,6 +95,24 @@ export function DiscoverView() {
             </span>
             <span className="mt-0.5 block text-label leading-tight text-ink-muted">
               Your own length, bells at the start and end
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint" strokeWidth={1.8} />
+        </Link>
+
+        <Link
+          href="/sound-studio"
+          className="group mb-4 flex items-center gap-3.5 rounded-tile bg-surface p-4 transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-action-pill">
+            <SlidersHorizontal className="h-5 w-5 text-white" strokeWidth={1.8} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-body-sm font-semibold leading-tight text-ink">
+              Sound Studio
+            </span>
+            <span className="mt-0.5 block text-label leading-tight text-ink-muted">
+              Mix nature, ambience and music into your own soundscape
             </span>
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint" strokeWidth={1.8} />

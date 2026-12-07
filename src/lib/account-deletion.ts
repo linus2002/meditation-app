@@ -1,5 +1,6 @@
 import { personalAccountId, AUTH_STORAGE_KEY } from '@/lib/account-scope';
 import { getSupabase } from '@/lib/supabase/client';
+import { deleteAccountClips } from '@/lib/voice-clips';
 
 /**
  * Deleting the signed-in account: on the server (Studio's /api/account, which
@@ -31,6 +32,8 @@ function eraseLocal(userId: string): void {
     const keys = Object.keys(window.localStorage);
     for (const key of localKeysOf(keys, userId)) window.localStorage.removeItem(key);
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    // Sound Studio's voice recordings live in IndexedDB, not localStorage.
+    deleteAccountClips(userId);
   } catch {
     // Storage is blocked: there is nothing kept to erase.
   }

@@ -25,7 +25,7 @@ export interface NarrationState {
 }
 
 /** Prefers a calm, local, English voice where the device offers a choice. */
-function pickVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+export function pickVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   if (voices.length === 0) return null;
   const english = voices.filter((voice) => voice.lang.toLowerCase().startsWith('en'));
   const pool = english.length > 0 ? english : voices;

@@ -89,6 +89,8 @@ describe('notifications', () => {
   it('opens the right screen for each kind', () => {
     expect(scheduleUrl(base)).toBe('/player/morning-clarity');
     expect(scheduleUrl({ kind: 'story', itemId: 'lighthouse' })).toBe('/stories/lighthouse');
+    expect(scheduleUrl({ kind: 'soundscape', itemId: 'sc-1' })).toBe('/soundscape-mixer?id=sc-1');
+    expect(scheduleUrl({ kind: 'soundscape', itemId: 'daily' })).toBe('/soundscape-mixer?daily=1');
     expect(scheduleUrl({ kind: 'yoga', itemId: 'desk-stretch' })).toBe('/yoga/desk-stretch');
   });
 });

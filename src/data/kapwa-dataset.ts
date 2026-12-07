@@ -354,6 +354,10 @@ export const dataset: Example[] = [
     ['play some music', 'calm music', 'meditation music'],
     ['some soothing music please'],
     ['quiet hours']),
+  ...set('soundscape-builder',
+    ['make me a soundscape', 'create a soundscape with rain and piano', 'i want to compose my own music', 'build me a soundscape for sleep'],
+    ['can you make me a soundscape with ocean waves'],
+    []),
   // Asking for sleep help with music: the sleep reply (which offers Deep Sleep Stream) is as right as the music one.
   ...set(['music', 'sleep-tonight'], ['music to help me sleep'], [], []),
   ...set('yoga',

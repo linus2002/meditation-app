@@ -16,6 +16,7 @@ import { SystemBars } from '@/components/layout/system-bars';
 import { LAUNCH_SPLASH_SCRIPT } from '@/lib/launch-splash';
 import { AppProvider } from '@/providers/app-provider';
 import { AudioProvider } from '@/providers/audio-provider';
+import { SoundStudioProvider } from '@/providers/sound-studio-provider';
 
 import './globals.css';
 
@@ -99,13 +100,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-canvas font-sans text-ink antialiased">
         <AppProvider>
           <AudioProvider>
-            <UndoProvider>
-              <StageGate>
-                <AccountGate>
-                  <LiveContent>{children}</LiveContent>
-                </AccountGate>
-              </StageGate>
-            </UndoProvider>
+            {/* Above every screen, so a soundscape plays on as the reader moves around. */}
+            <SoundStudioProvider>
+              <UndoProvider>
+                <StageGate>
+                  <AccountGate>
+                    <LiveContent>{children}</LiveContent>
+                  </AccountGate>
+                </StageGate>
+              </UndoProvider>
+            </SoundStudioProvider>
             <NavigationTracker />
             <HardwareBack />
             <SystemBars />

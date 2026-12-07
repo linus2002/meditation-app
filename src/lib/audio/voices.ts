@@ -70,9 +70,14 @@ export function strikeBell(
 export function breathTone(
   ctx: BaseAudioContext,
   destination: AudioNode,
-  { frequency, gain = 0.06, duration = 1 }: { frequency: number; gain?: number; duration?: number },
+  {
+    frequency,
+    gain = 0.06,
+    duration = 1,
+    when,
+  }: { frequency: number; gain?: number; duration?: number; when?: number },
 ): void {
-  const start = ctx.currentTime;
+  const start = when ?? ctx.currentTime;
 
   const osc = ctx.createOscillator();
   osc.type = 'sine';

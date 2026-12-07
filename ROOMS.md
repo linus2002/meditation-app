@@ -1,0 +1,38 @@
+# Serenity Rooms
+
+Meditating together, live: one person opens a room, shares its code or link, and leads a session that everyone hears at the same moment. Members only.
+
+## How it works
+
+| Part | Where | What it holds |
+| --- | --- | --- |
+| The live room | Supabase Realtime channel `room:<CODE>` | Nothing stored. **Presence** says who is here; **broadcast** carries the host's session (start, pause, resume, stop, end) and the chat. |
+| The sound | Each phone | Every phone plays the session from its own copy (`useSessionTrack`), held to the room's shared clock. No audio travels between phones. |
+| The history | The Studio's server, `/api/rooms`, in its own Neon database | Each room (code, name, host, session played, times) and who attended (name, joined, left). |
+| Browsing it | The Studio's **Rooms** tab (`/rooms-api`) | Read-only, for members of the Sanity project. |
+
+- **Codes:** `K7QM-4XPA`, eight characters from 32 that can't be confused (no I, O, 0 or 1). About a trillion possibilities, from secure random numbers.
+- **Host:** the person who opened the room leads while they're there; otherwise whoever has been in longest. Every phone works this out from the same presence list, so no vote is needed (`pickHost`).
+- **Shared clock:** the host sends the session's times on its own clock along with the time it sent them. Each phone shifts them onto its own clock as they arrive (`fromHost`), so phones whose clocks disagree still play the same second. The host repeats the state every 15 seconds for anyone who missed a message. Starting has a 1.5-second lead-in.
+- **Sessions:** any library session with a recording, or a silent sit (5, 10 or 20 minutes).
+- **Sound without a tap:** iPhones only let sound start from a tap on that phone. When a phone refuses, the room shows **Tap to listen**.
+- **Recording:** each person records only their own attendance, under their sign-in, when they join and when they leave (including closing the page). Only the person who opened a room records its session and its end. The server limits a person to 12 new rooms an hour, and attendance to rooms opened in the last 24 hours.
+- **Account deletion** removes the person's attendance, and their name from rooms they hosted. Other people's attendance stays.
+
+Code: `src/lib/rooms.ts` (rules, tested), `src/hooks/use-room.ts` (the live room), `src/lib/rooms-api.ts`, `src/components/rooms/`, pages `/rooms` and `/room?code=`. Server: `studio/api/_lib/rooms.ts` (tested in `studio-tests/rooms.test.ts`), `studio/api/rooms.ts`, `studio/api/rooms-admin.ts`, `studio/tools/rooms.tsx`, `studio/roomsProxy.ts`.
+
+## Setup
+
+1. **Rooms database.** In Vercel, open the Studio project → **Storage** → create or connect a **Neon** database (e.g. `serenity-rooms`). Set the environment variable prefix to **`ROOMS`**, so it adds `ROOMS_DATABASE_URL` and leaves support's `DATABASE_URL` alone. Connect it to Production, Preview and Development, then redeploy the Studio. The tables are created on first use. For `sanity dev`, put `ROOMS_DATABASE_URL` in `studio/.env.local`.
+2. **Supabase Realtime** must be on (Project Settings → Realtime). Nothing else is needed: rooms use no tables there.
+3. **Optional:** `NEXT_PUBLIC_ROOMS_API` points the app at a different rooms server. By default it uses the Studio's, next to `/api/support`. `NEXT_PUBLIC_SITE_URL` makes invitation links from the phone app point at the website.
+
+Without step 1, rooms still work; they just aren't recorded, and the Rooms tab says the database isn't set up.
+
+## Limits
+
+- **Connections:** Supabase's free plan allows about 200 Realtime connections at once across the app. One person in a room is one connection.
+- **Privacy:** anyone with the code or link can join, so links shouldn't be posted publicly. There's no lock, waiting room or removing people yet.
+- **Not built:** voice or video. The room plays a shared session; people don't hear each other.
+- **Ending:** a room ends for everyone when the host taps **End for everyone**. If the opener just leaves, it carries on with a new host, and the history shows it as not ended.
+- **Privacy notice:** the app's privacy notice should mention that room attendance (name, times) is recorded.

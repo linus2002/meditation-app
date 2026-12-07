@@ -9,7 +9,10 @@ import { LATE_DELIVERY_LIMIT_MS, parseTime } from '@/lib/reminders';
  * without waiting for the clock.
  */
 
-export type ScheduleKind = 'meditation' | 'story' | 'yoga';
+export type ScheduleKind = 'meditation' | 'story' | 'yoga' | 'soundscape';
+
+/** The schedulable id of Sound Studio's soundscape of the day. */
+export const DAILY_SOUNDSCAPE_ID = 'daily';
 export type ScheduleRepeat = 'once' | 'daily' | 'weekdays' | 'weekly';
 
 export interface ScheduledSession {
@@ -30,6 +33,9 @@ export const MAX_SCHEDULES = 50;
 export function scheduleUrl(entry: Pick<ScheduledSession, 'kind' | 'itemId'>): string {
   if (entry.kind === 'story') return `/stories/${entry.itemId}`;
   if (entry.kind === 'yoga') return `/yoga/${entry.itemId}`;
+  if (entry.kind === 'soundscape') {
+    return entry.itemId === DAILY_SOUNDSCAPE_ID ? '/soundscape-mixer?daily=1' : `/soundscape-mixer?id=${entry.itemId}`;
+  }
   return `/player/${entry.itemId}`;
 }
 
@@ -159,7 +165,7 @@ export function parseSchedules(raw: string | null): ScheduledSession[] {
   try {
     const data = JSON.parse(raw) as unknown;
     if (!Array.isArray(data)) return [];
-    const kinds: ScheduleKind[] = ['meditation', 'story', 'yoga'];
+    const kinds: ScheduleKind[] = ['meditation', 'story', 'yoga', 'soundscape'];
     const repeats: ScheduleRepeat[] = ['once', 'daily', 'weekdays', 'weekly'];
     return data.filter((value): value is ScheduledSession => {
       const entry = value as Partial<ScheduledSession> | null;

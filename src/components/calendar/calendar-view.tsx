@@ -26,6 +26,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useApp } from '@/providers/app-provider';
 import { useToday } from '@/hooks/use-today';
+import { studioSessionTitle } from '@/hooks/use-soundscapes';
 import { readStoryFinishes, type StoryFinishes } from '@/lib/story-finishes';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -264,6 +265,7 @@ export function CalendarView() {
                 const title =
                   getMeditation(record.meditationId)?.title ??
                   getYogaSession(record.meditationId)?.title ??
+                  studioSessionTitle(record.meditationId) ??
                   'Unguided sit';
                 return (
                   <li key={record.id} className="flex items-center gap-2.5 text-caption text-ink-soft">
