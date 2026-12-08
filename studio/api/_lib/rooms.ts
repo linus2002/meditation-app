@@ -12,7 +12,9 @@ import { neon } from '@neondatabase/serverless';
  *   - api/rooms.ts        the app. Each request carries the person's Supabase
  *                         sign-in, checked with Supabase. People record only
  *                         their own attendance; only a room's host records the
- *                         room, its session and its end.
+ *                         room, its session and its end. Attendance is
+ *                         self-reported by each phone, so it is taken only
+ *                         while the room is open (see attendanceOpen).
  *   - api/rooms-admin.ts  the Studio's Rooms tab, for members of the Sanity
  *                         project only.
  *
@@ -70,6 +72,25 @@ const SESSION_ID = /^[a-z0-9][a-z0-9:-]{0,79}$/;
 export const ROOMS_PER_HOUR = 12;
 /** How long after opening a room attendance can still be recorded for it. */
 const ATTEND_WINDOW_HOURS = 24;
+/** How long after a room ends people can still record attendance (a late "left" from a closing phone). */
+export const ATTEND_AFTER_END_MS = 10 * 60_000;
+/** How long a checked sign-in is remembered, and how many at most. */
+const SIGN_IN_CACHE_MS = 60_000;
+export const SIGN_IN_CACHE_MAX = 500;
+
+/**
+ * Whether a person may record attendance for a room now. Attendance is
+ * self-reported (each phone says when it joined and left; nothing on the
+ * server sees who was really in the live room), so it is only taken while the
+ * room is open: not ended, or ended in the last 10 minutes so a closing
+ * phone's "left" still counts. The room's host may always record theirs.
+ */
+export function attendanceOpen(room: { host_id: string | null; ended_at: Date | string | null }, userId: string, now: number): boolean {
+  if (room.host_id !== null && room.host_id === userId) return true;
+  if (room.ended_at === null || room.ended_at === undefined) return true;
+  const ended = new Date(room.ended_at).getTime();
+  return Number.isFinite(ended) && now - ended <= ATTEND_AFTER_END_MS;
+}
 
 function text(value: unknown, max: number): string | null {
   if (typeof value !== 'string') return null;
@@ -130,11 +151,19 @@ export function createRooms(env: RoomsEnv, overrides: { sql?: Sql; fetch?: typeo
     return ready;
   }
 
+  /** Sign-ins checked in the last minute, oldest first (a Map keeps insertion order). */
   const known = new Map<string, { at: number; user: RoomsUser }>();
+  function forgetStale(at: number) {
+    for (const [token, entry] of known) {
+      if (at - entry.at < SIGN_IN_CACHE_MS) break;
+      known.delete(token);
+    }
+  }
   /** Who a Supabase access token belongs to, or null for no account, or an anonymous one. */
   async function whoIs(accessToken: string): Promise<RoomsUser | null> {
+    forgetStale(now());
     const hit = known.get(accessToken);
-    if (hit && now() - hit.at < 60_000) return hit.user;
+    if (hit) return hit.user;
     if (!supabaseUrl || !serviceKey) throw new Error('not-configured');
     const res = await http(`${supabaseUrl}/auth/v1/user`, {
       headers: { apikey: serviceKey, Authorization: `Bearer ${accessToken}` },
@@ -144,6 +173,13 @@ export function createRooms(env: RoomsEnv, overrides: { sql?: Sql; fetch?: typeo
     const data = (await res.json()) as { id?: string; email?: string; is_anonymous?: boolean };
     if (!data.id || data.is_anonymous || !data.email) return null;
     const user = { id: data.id };
+    known.delete(accessToken);
+    // Full: the oldest goes first.
+    while (known.size >= SIGN_IN_CACHE_MAX) {
+      const oldest = known.keys().next().value;
+      if (oldest === undefined) break;
+      known.delete(oldest);
+    }
     known.set(accessToken, { at: now(), user });
     return user;
   }
@@ -180,9 +216,12 @@ export function createRooms(env: RoomsEnv, overrides: { sql?: Sql; fetch?: typeo
     if (payload.action === 'attend') {
       const name = text(payload.name, 32) ?? 'Someone';
       const [open] = await db`
-        select code from rooms
+        select code, host_id, ended_at from rooms
         where code = ${room} and created_at > now() - make_interval(hours => ${ATTEND_WINDOW_HOURS}::int)`;
       if (!open) return fail(404, 'That room isn’t open.');
+      if (!attendanceOpen({ host_id: open.host_id ?? null, ended_at: open.ended_at ?? null }, user.id, at)) {
+        return fail(409, 'That room has ended.');
+      }
       const joined = when(payload.joinedAt, at);
       const left = payload.leftAt === undefined ? null : when(payload.leftAt, at);
       // One row a person: the earliest join and the latest leave across rejoins.
@@ -274,5 +313,5 @@ export function createRooms(env: RoomsEnv, overrides: { sql?: Sql; fetch?: typeo
     }
   }
 
-  return { whoIs, forUser, forAdmin, eraseUser, safely, configured: Boolean(sql) };
+  return { whoIs, forUser, forAdmin, eraseUser, safely, configured: Boolean(sql), cachedSignIns: () => known.size };
 }

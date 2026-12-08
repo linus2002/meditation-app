@@ -7,7 +7,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { createRooms, ROOMS_PER_HOUR } from '../studio/api/_lib/rooms';
+import { ATTEND_AFTER_END_MS, attendanceOpen, createRooms, ROOMS_PER_HOUR, SIGN_IN_CACHE_MAX } from '../studio/api/_lib/rooms';
 
 interface Room {
   code: string;
@@ -52,10 +52,10 @@ function fakeSql(strings: TemplateStringsArray, ...values: unknown[]): Promise<R
       const room = rooms.find((r) => r.code === values[0]);
       return room ? [{ host_id: room.host_id }] : [];
     }
-    if (q.includes('select code from rooms where code')) {
+    if (q.includes('select code, host_id, ended_at from rooms where code')) {
       const [code, hours] = values as [string, number];
       const room = rooms.find((r) => r.code === code && r.created_at.getTime() > clock - hours * 3_600_000);
-      return room ? [{ code }] : [];
+      return room ? [{ code, host_id: room.host_id, ended_at: room.ended_at }] : [];
     }
     if (q.includes('insert into room_attendees')) {
       const [code, user_id, display_name, joined_at, left_at] = values as [string, string, string, Date, Date | null];
@@ -167,6 +167,24 @@ describe('attendance', () => {
     expect((await service().forUser(guest, { action: 'attend', code: CODE, name: 'Sam' })).status).toBe(404);
   });
 
+  it('only while the room is open, or just after it ended; the host any time', async () => {
+    const s = service();
+    await s.forUser(host, { action: 'close', code: CODE });
+    clock = NOW + ATTEND_AFTER_END_MS - 1000;
+    expect((await s.forUser(guest, { action: 'attend', code: CODE, name: 'Sam', joinedAt: NOW, leftAt: clock })).status).toBe(200);
+    clock = NOW + ATTEND_AFTER_END_MS + 1000;
+    expect((await s.forUser(guest, { action: 'attend', code: CODE, name: 'Sam', joinedAt: clock })).status).toBe(409);
+    expect((await s.forUser(host, { action: 'attend', code: CODE, name: 'Jade', joinedAt: NOW, leftAt: clock })).status).toBe(200);
+  });
+
+  it('works out whether a room is open for attendance', () => {
+    expect(attendanceOpen({ host_id: 'h', ended_at: null }, 'x', NOW)).toBe(true);
+    expect(attendanceOpen({ host_id: 'h', ended_at: new Date(NOW - ATTEND_AFTER_END_MS) }, 'x', NOW)).toBe(true);
+    expect(attendanceOpen({ host_id: 'h', ended_at: new Date(NOW - ATTEND_AFTER_END_MS - 1) }, 'x', NOW)).toBe(false);
+    expect(attendanceOpen({ host_id: 'h', ended_at: new Date(0).toISOString() }, 'h', NOW)).toBe(true);
+    expect(attendanceOpen({ host_id: null, ended_at: new Date(0) }, 'x', NOW)).toBe(false);
+  });
+
   it('uses the server’s time for times that are far off', async () => {
     await service().forUser(guest, { action: 'attend', code: CODE, name: 'Sam', joinedAt: 0 });
     expect(attendees[0].joined_at.getTime()).toBe(NOW);
@@ -220,4 +238,38 @@ describe('deleting an account', () => {
 it('answers plainly when the rooms database isn’t connected', async () => {
   const reply = await createRooms({}).safely(async () => ({ status: 200, body: {} }));
   expect(reply.status).toBe(503);
+});
+
+describe('checking sign-ins', () => {
+  const supabase = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service' };
+  let calls: number;
+  const fakeFetch = (async (_url: string, init?: RequestInit) => {
+    calls++;
+    const token = String((init?.headers as Record<string, string>).Authorization).replace('Bearer ', '');
+    return new Response(JSON.stringify({ id: `user-${token}`, email: `${token}@example.com` }), { status: 200 });
+  }) as unknown as typeof fetch;
+
+  beforeEach(() => {
+    calls = 0;
+  });
+
+  it('remembers a sign-in for a minute, then asks Supabase again', async () => {
+    const s = createRooms(supabase, { sql: fakeSql, fetch: fakeFetch, now: () => clock });
+    expect(await s.whoIs('a')).toEqual({ id: 'user-a' });
+    clock = NOW + 30_000;
+    await s.whoIs('a');
+    expect(calls).toBe(1);
+    clock = NOW + 61_000;
+    await s.whoIs('a');
+    expect(calls).toBe(2);
+  });
+
+  it('forgets stale sign-ins and never holds more than the cap', async () => {
+    const s = createRooms(supabase, { sql: fakeSql, fetch: fakeFetch, now: () => clock });
+    for (let i = 0; i < SIGN_IN_CACHE_MAX + 20; i++) await s.whoIs(`t${i}`);
+    expect(s.cachedSignIns()).toBe(SIGN_IN_CACHE_MAX);
+    clock = NOW + 61_000;
+    await s.whoIs('fresh');
+    expect(s.cachedSignIns()).toBe(1);
+  });
 });

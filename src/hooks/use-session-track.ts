@@ -4,6 +4,13 @@ import * as React from 'react';
 
 /** How far the recording may wander from the session clock before it is pulled back. */
 const DRIFT_SECONDS = 1.5;
+/** This close to the recording's end (or past it), a finished recording isn't started again. */
+const END_MARGIN_SECONDS = 0.75;
+
+/** Whether the clock is at (or past) the end of the recording, so playing it again would only blip. */
+function atEnd(audio: HTMLAudioElement, elapsed: number): boolean {
+  return Number.isFinite(audio.duration) && audio.duration > 0 && elapsed >= audio.duration - END_MARGIN_SECONDS;
+}
 
 /**
  * Plays a session's recorded track through a plain audio element, following
@@ -138,6 +145,8 @@ export function useSessionTrack(
     const audio = audioRef.current;
     if (!audio) return;
     if (isPlaying) {
+      // Finished, with the clock at the end too: nothing left to play.
+      if (audio.ended && atEnd(audio, elapsedRef.current)) return;
       if (Math.abs(audio.currentTime - elapsedRef.current) > DRIFT_SECONDS) {
         audio.currentTime = elapsedRef.current;
       }
@@ -155,6 +164,8 @@ export function useSessionTrack(
     if (!audio) return;
     // Read before seeking: moving the playhead clears `ended`.
     const finished = audio.ended;
+    // Ended, and the clock is at the end as well: leave it be until the clock goes round.
+    if (finished && atEnd(audio, elapsed)) return;
     if (!stalledRef.current && Math.abs(audio.currentTime - elapsed) > DRIFT_SECONDS) {
       audio.currentTime = elapsed;
     }

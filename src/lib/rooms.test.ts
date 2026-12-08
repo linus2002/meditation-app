@@ -1,9 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  acceptClosed,
+  acceptPlayback,
+  chatFromMember,
+  cleanRoomTitle,
   fromHost,
+  honourCreator,
   initials,
+  inviteOrigin,
   isNewer,
+  MAX_TITLE_LENGTH,
+  nextVersion,
+  readMember,
+  readPlaybackMessage,
+  seenVersion,
   newRoomCode,
   parseRoomInput,
   pausePlayback,
@@ -14,6 +25,7 @@ import {
   roomLink,
   startPlayback,
   uniqueMembers,
+  type PlaybackMessage,
   type RoomMember,
 } from '@/lib/rooms';
 
@@ -90,7 +102,7 @@ describe('the shared session', () => {
     const hostNow = 1_000_000;
     const playback = resumePlayback(pausePlayback(startPlayback(session, hostNow - 101_500, null), hostNow), hostNow);
     // The phone's clock reads 40 s behind the host's; the message takes 200 ms.
-    const local = fromHost({ playback, sentAt: hostNow, version: playback.version }, hostNow - 40_000 + 200)!;
+    const local = fromHost({ playback, sentAt: hostNow, version: playback.version, from: 'host' }, hostNow - 40_000 + 200)!;
     expect(playbackElapsed(local, hostNow - 40_000 + 200)).toBeCloseTo(100, 5);
   });
 
@@ -105,4 +117,106 @@ it('makes initials for a person’s circle', () => {
   expect(initials('Jade Cruz')).toBe('JC');
   expect(initials('sam')).toBe('S');
   expect(initials('  ')).toBe('?');
+});
+
+describe('invitations', () => {
+  it('point at the website when there is one, else the web app; the phone app shares only the code', () => {
+    expect(inviteOrigin({ siteUrl: 'https://serenity.app', native: true, origin: 'https://localhost' })).toBe('https://serenity.app');
+    expect(inviteOrigin({ siteUrl: undefined, native: false, origin: 'https://web.serenity.app' })).toBe('https://web.serenity.app');
+    expect(inviteOrigin({ siteUrl: '', native: true, origin: 'https://localhost' })).toBeNull();
+  });
+});
+
+describe('room names', () => {
+  it('keep up to 48 characters, as the name field and the server do', () => {
+    const long = 'A'.repeat(60);
+    expect(cleanRoomTitle(long)).toHaveLength(MAX_TITLE_LENGTH);
+    expect(MAX_TITLE_LENGTH).toBe(48);
+    expect(cleanRoomTitle('  Morning   sit with friends and family, by the sea  ')).toBe('Morning sit with friends and family, by the sea');
+  });
+});
+
+describe('trusting other phones', () => {
+  const member = (userId: string, joinedAt: number, creator = false): RoomMember => ({ userId, name: userId, joinedAt, creator });
+  const message = (from: string, version: number): PlaybackMessage => ({ playback: null, sentAt: 0, version, from });
+
+  it('follows only the host once it holds the room’s state', () => {
+    const state = { hostId: 'host', hasState: true, appliedVersion: 4 };
+    expect(acceptPlayback(message('host', 5), state)).toBe(true);
+    expect(acceptPlayback(message('stranger', 9), state)).toBe(false);
+    expect(acceptPlayback(message('host', 4), state)).toBe(false);
+    expect(acceptPlayback(message('host', 5), { ...state, hostId: null })).toBe(false);
+  });
+
+  it('takes the newest state from anyone while catching up, so a returning host learns where the room is', () => {
+    const state = { hostId: 'me', hasState: false, appliedVersion: -1 };
+    expect(acceptPlayback(message('old-host', 0), state)).toBe(true);
+    expect(acceptPlayback(message('old-host', 7), { ...state, appliedVersion: 7 })).toBe(false);
+  });
+
+  it('closes the room only when the host says so', () => {
+    expect(acceptClosed({ from: 'host' }, 'host')).toBe(true);
+    expect(acceptClosed({ from: 'stranger' }, 'host')).toBe(false);
+    expect(acceptClosed({}, 'host')).toBe(false);
+    expect(acceptClosed({ from: 'host' }, null)).toBe(false);
+  });
+
+  it('never lets the version go backwards: a new host goes past everything seen, from anyone', () => {
+    let seen = 0;
+    for (const payload of [{ version: 3 }, { version: 12 }, { version: 5 }, { version: 'x' }, { version: 2 ** 60 }, null]) {
+      seen = seenVersion(seen, payload);
+    }
+    expect(seen).toBe(12);
+    expect(nextVersion(seen, 4)).toBe(13);
+    expect(nextVersion(2, 9)).toBe(10);
+  });
+
+  it('refuses playback messages that aren’t well formed', () => {
+    const playback = { sessionId: 'box', title: 'Box', durationSeconds: 600, startedAt: 1, pausedAt: null, version: 2 };
+    expect(readPlaybackMessage({ playback, sentAt: 1, version: 2, from: 'host' })?.playback?.sessionId).toBe('box');
+    expect(readPlaybackMessage({ playback: null, sentAt: 1, version: 2, from: 'host' })).toEqual({ playback: null, sentAt: 1, version: 2, from: 'host' });
+    expect(readPlaybackMessage({ playback, sentAt: 1, version: 2 })).toBeNull();
+    expect(readPlaybackMessage({ playback, sentAt: 1, version: -1, from: 'host' })).toBeNull();
+    expect(readPlaybackMessage({ playback, sentAt: 1, version: 2 ** 60, from: 'host' })).toBeNull();
+    expect(readPlaybackMessage({ playback: { ...playback, durationSeconds: 'long' }, sentAt: 1, version: 2, from: 'host' })).toBeNull();
+    expect(readPlaybackMessage('hello')).toBeNull();
+  });
+
+  it('shows chat only from people in the room, under the name the room sees', () => {
+    const members = [member('jade', 1)];
+    const at = 1_000;
+    expect(chatFromMember({ id: 'm1', userId: 'jade', name: 'The Host', text: ' hi  there ' }, members, at)).toEqual({
+      id: 'm1',
+      userId: 'jade',
+      name: 'jade',
+      text: 'hi there',
+      at,
+    });
+    expect(chatFromMember({ id: 'm2', userId: 'ghost', name: 'Jade', text: 'hi' }, members, at)).toBeNull();
+    expect(chatFromMember({ id: 'm3', userId: 'jade', text: '   ' }, members, at)).toBeNull();
+  });
+
+  it('believes only the first person it saw claim to have opened the room', () => {
+    const first = honourCreator([member('opener', 5, true), member('b', 1)], null);
+    expect(first.trusted).toBe('opener');
+    expect(pickHost(first.members)).toBe('opener');
+    const later = honourCreator([member('opener', 5, true), member('b', 1), member('faker', 9, true)], first.trusted);
+    expect(later.members.find((m) => m.userId === 'faker')?.creator).toBe(false);
+    expect(pickHost(later.members)).toBe('opener');
+    // With the opener away, the claim still isn't honoured: the longest-present leads.
+    const away = honourCreator([member('b', 1), member('faker', 9, true)], first.trusted);
+    expect(pickHost(away.members)).toBe('b');
+  });
+
+  it('reads presence entries defensively', () => {
+    expect(readMember({ userId: 'a', name: '  Jade   Cruz ', joinedAt: 3, creator: true, title: 'T'.repeat(60) })).toEqual({
+      userId: 'a',
+      name: 'Jade Cruz',
+      joinedAt: 3,
+      creator: true,
+      title: 'T'.repeat(48),
+    });
+    expect(readMember({ name: 'nobody' })).toBeNull();
+    expect(readMember({ userId: 'b', creator: 'yes' })?.creator).toBe(false);
+  });
 });

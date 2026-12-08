@@ -14,11 +14,13 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 import { meditations } from '@/data/meditations';
 import { currentPath, loginHref, useAccountStatus } from '@/hooks/use-account';
 import { useBack } from '@/hooks/use-back';
+import { useBackgroundHold } from '@/hooks/use-background-hold';
 import { useRoom, type RoomSession } from '@/hooks/use-room';
 import { useSessionTrack } from '@/hooks/use-session-track';
 import { currentUserId } from '@/lib/rooms-api';
 import {
   cleanDisplayName,
+  currentInviteOrigin,
   initials,
   MAX_CHAT_LENGTH,
   parseRoomInput,
@@ -26,8 +28,11 @@ import {
   roomLink,
   type RoomPlayback,
 } from '@/lib/rooms';
+import { unlockAudio } from '@/lib/unlock-audio';
 import { cn } from '@/lib/utils';
 import { useApp } from '@/providers/app-provider';
+import { useAudio } from '@/providers/audio-provider';
+import { useSoundStudio } from '@/providers/sound-studio-provider';
 
 /** A quiet sit with no recording, for rooms that just want to be still together. */
 const SILENT_SITS: RoomSession[] = [5, 10, 20].map((minutes) => ({
@@ -109,7 +114,12 @@ export function RoomView() {
     );
   }
 
-  if (!joined || !userId) {
+  // Signed in on this phone, but Supabase has no live sign-in to join with.
+  if (userId === null) {
+    return <SignInExpired code={code} />;
+  }
+
+  if (!joined) {
     const clean = cleanDisplayName(name);
     return (
       <div className="pb-6">
@@ -117,7 +127,10 @@ export function RoomView() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            if (clean && userId && (!opener.creator || session)) setJoined(true);
+            if (!clean || (opener.creator && !session)) return;
+            // This tap is the phone's permission to play the room's sound later.
+            unlockAudio();
+            setJoined(true);
           }}
           className="mx-5 mt-6"
         >
@@ -142,7 +155,7 @@ export function RoomView() {
               <SessionPicker selectedId={session?.id} onPick={setSession} />
             </div>
           ) : null}
-          <GradientButton type="submit" disabled={!clean || !userId || (opener.creator && !session)} className="mt-4 h-12 w-full">
+          <GradientButton type="submit" disabled={!clean || (opener.creator && !session)} className="mt-4 h-12 w-full">
             {opener.creator ? 'Open the room' : 'Join'}
           </GradientButton>
         </form>
@@ -159,6 +172,23 @@ export function RoomView() {
       title={opener.title}
       firstSession={opener.creator ? session : null}
     />
+  );
+}
+
+/** The app thinks this person is signed in, but there's no live sign-in to join a room with. */
+function SignInExpired({ code }: { code: string }) {
+  return (
+    <div className="pb-6">
+      <ScreenHeader eyebrow={`Room ${code}`} title="Sign in again" fallbackHref="/rooms" />
+      <p role="alert" className="mx-auto mt-6 max-w-[320px] px-5 text-center text-body-sm leading-relaxed text-ink-muted">
+        Your sign-in has expired — sign in again to join rooms.
+      </p>
+      <div className="mt-5 px-5">
+        <GradientButton asChild className="h-12 w-full">
+          <Link href={loginHref(currentPath())}>Sign in</Link>
+        </GradientButton>
+      </div>
+    </div>
   );
 }
 
@@ -187,36 +217,39 @@ function LiveRoom({
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const [peopleOpen, setPeopleOpen] = React.useState(false);
   const [seen, setSeen] = React.useState(0);
-  const unread = chatOpen ? 0 : room.messages.length - seen;
+  // A running count, so the badge keeps counting once the chat holds its last 100.
+  const unread = chatOpen ? 0 : room.messageCount - seen;
 
   React.useEffect(() => {
-    if (chatOpen) setSeen(room.messages.length);
-  }, [chatOpen, room.messages.length]);
+    if (chatOpen) setSeen(room.messageCount);
+  }, [chatOpen, room.messageCount]);
 
-  // The session the opener chose with their name starts once the room is live,
-  // after a beat for anything already playing there to arrive first.
+  // The native app keeps running with the screen off while the room is live, as the player does.
+  useBackgroundHold(room.status === 'live');
+
+  // The session the opener chose with their name starts once the room is live
+  // and this phone has caught up with it (anything already playing there wins).
   const pendingRef = React.useRef(firstSession);
-  const { status, isHost, playback, start } = room;
+  const { status, isHost, ready, playback, start } = room;
   React.useEffect(() => {
-    if (status !== 'live' || !isHost || !pendingRef.current) return undefined;
-    const timer = window.setTimeout(() => {
-      const session = pendingRef.current;
-      pendingRef.current = null;
-      if (session && !playback) start(session);
-    }, 800);
-    return () => window.clearTimeout(timer);
-  }, [status, isHost, playback, start]);
+    if (status !== 'live' || !isHost || !ready || !pendingRef.current) return;
+    const session = pendingRef.current;
+    pendingRef.current = null;
+    if (!playback) start(session);
+  }, [status, isHost, ready, playback, start]);
 
   const share = async () => {
-    const link = roomLink(code, process.env.NEXT_PUBLIC_SITE_URL || window.location.origin);
+    // The phone app's own address opens nothing for anyone else: without a website, share the code alone.
+    const origin = currentInviteOrigin();
+    const link = origin ? roomLink(code, origin) : null;
     const text = `Join my meditation room on Serenity. Code ${code}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: room.title ?? 'Meditation room', text, url: link });
+        await navigator.share({ title: room.title ?? 'Meditation room', text, ...(link ? { url: link } : {}) });
         return;
       }
-      await navigator.clipboard.writeText(`${text}: ${link}`);
-      setNotice('Link copied');
+      await navigator.clipboard.writeText(link ? `${text}: ${link}` : text);
+      setNotice(link ? 'Link copied' : 'Code copied');
     } catch {
       setNotice(`Room code ${code}`);
     }
@@ -448,7 +481,10 @@ function SessionControls({
     elapsed,
     // The phone wouldn't start sound without a tap of its own (iPhones, mostly).
     onFailed: () => setNeedsTap(true),
+    // A call, another app or the system took the sound: a tap brings it back.
+    onInterrupted: () => setNeedsTap(true),
   });
+  useQuietOtherSound(playing, playback.version);
 
   const tap = needsTap && playing && track;
   const silent = !track && !finished;
@@ -495,6 +531,26 @@ function SessionControls({
       </ControlsRow>
     </section>
   );
+}
+
+/**
+ * While the room's session plays, nothing else of the app's should: Sound
+ * Studio's mix and the audio engine's soundscape and music stop when it starts
+ * (or resumes). Only once per change, so the person can start them again.
+ */
+function useQuietOtherSound(playing: boolean, version: number) {
+  const studio = useSoundStudio();
+  const audio = useAudio();
+  const latest = React.useRef({ studio, audio });
+  latest.current = { studio, audio };
+  React.useEffect(() => {
+    if (!playing) return;
+    const { studio: mixer, audio: engine } = latest.current;
+    if (mixer.status === 'running' || mixer.status === 'paused' || mixer.status === 'previewing') mixer.stopAll();
+    else if (mixer.auditioning) mixer.stopAudition();
+    if (engine.playing) engine.stop(0.6);
+    engine.stopMusic(0.6);
+  }, [playing, version]);
 }
 
 /** Who is here on the left, the host's session controls on the right. */

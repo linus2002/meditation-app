@@ -1,14 +1,15 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { LogIn, Users } from 'lucide-react';
 
 import { ScreenHeader } from '@/components/layout/screen-header';
 import { GradientButton } from '@/components/shared/gradient-button';
-import { useRequireAccount } from '@/hooks/use-account';
+import { currentPath, loginHref, useRequireAccount } from '@/hooks/use-account';
 import { currentUserId, recordRoom } from '@/lib/rooms-api';
-import { cleanDisplayName, newRoomCode, parseRoomInput } from '@/lib/rooms';
+import { cleanDisplayName, cleanRoomTitle, newRoomCode, parseRoomInput } from '@/lib/rooms';
 import { useApp } from '@/providers/app-provider';
 
 /** Marks this tab's user as the one who opened a room, for the room screen to read. */
@@ -29,18 +30,21 @@ export function RoomsHome() {
   const [joinInput, setJoinInput] = React.useState('');
   const [joinError, setJoinError] = React.useState<string | null>(null);
   const [starting, setStarting] = React.useState(false);
+  /** Signed in as far as the app knows, but Supabase has no live sign-in to open a room with. */
+  const [expired, setExpired] = React.useState(false);
 
   const start = async () => {
     if (!requireAccount()) return;
     setStarting(true);
+    setExpired(false);
     const userId = await currentUserId();
     if (!userId) {
       setStarting(false);
-      requireAccount();
+      setExpired(true);
       return;
     }
     const code = newRoomCode();
-    const roomTitle = cleanDisplayName(title) || 'Meditation room';
+    const roomTitle = cleanRoomTitle(title) || 'Meditation room';
     try {
       window.sessionStorage.setItem(creatorKey(code), JSON.stringify({ userId, title: roomTitle }));
     } catch {
@@ -64,7 +68,7 @@ export function RoomsHome() {
 
   return (
     <div className="pb-6">
-      <ScreenHeader eyebrow="Meditate together" title="Rooms" fallbackHref="/discover" />
+      <ScreenHeader eyebrow="Meditate together" title="Rooms" fallbackHref="/home" />
       <p className="mx-auto mt-3 max-w-[330px] px-5 text-center text-caption leading-relaxed text-ink-muted">
         Sit with friends, family or your group, wherever each of you is. One person leads; everyone hears the same session at the same moment.
       </p>
@@ -94,6 +98,14 @@ export function RoomsHome() {
         <GradientButton onClick={() => void start()} disabled={starting} className="mt-4 h-12 w-full">
           {starting ? 'Opening…' : 'Start a room'}
         </GradientButton>
+        {expired ? (
+          <p role="alert" className="mt-2 text-label leading-snug text-destructive">
+            Your sign-in has expired —{' '}
+            <Link href={loginHref(currentPath())} className="font-medium underline underline-offset-2">
+              sign in again
+            </Link>
+          </p>
+        ) : null}
       </section>
 
       <section aria-labelledby="join-room" className="mx-5 mt-3 rounded-tile bg-surface p-4">

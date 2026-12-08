@@ -47,6 +47,29 @@ export function roomLink(code: string, origin: string): string {
   return `${origin.replace(/\/$/, '')}/room?code=${encodeURIComponent(code)}`;
 }
 
+/**
+ * Where an invitation should point: NEXT_PUBLIC_SITE_URL when set; otherwise
+ * the web app's own address. In the phone app without a site address there is
+ * none to give (its own address, https://localhost, opens nothing for anyone
+ * else), so null: share the code alone. Same rule as Sound Studio's share sheet.
+ */
+export function inviteOrigin({ siteUrl, native, origin }: { siteUrl?: string; native: boolean; origin: string | null }): string | null {
+  if (siteUrl) return siteUrl;
+  if (native) return null;
+  return origin;
+}
+
+/** inviteOrigin for this page: reads the environment, the window and the Capacitor bridge. */
+export function currentInviteOrigin(): string | null {
+  if (typeof window === 'undefined') return process.env.NEXT_PUBLIC_SITE_URL || null;
+  const bridge = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  return inviteOrigin({
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
+    native: Boolean(bridge?.isNativePlatform?.()),
+    origin: window.location.origin,
+  });
+}
+
 // ---- Who is here ----------------------------------------------------------
 
 /** What each phone tells the room about itself (Realtime presence). */
@@ -72,6 +95,49 @@ export function pickHost(members: readonly RoomMember[]): string | null {
     (a, b) => Number(b.creator) - Number(a.creator) || a.joinedAt - b.joinedAt || a.userId.localeCompare(b.userId),
   );
   return order[0].userId;
+}
+
+/**
+ * Presence claims are made by each phone about itself, so "I opened this
+ * room" can be claimed by anyone. A phone honours the claim only from the
+ * first person it saw make it for this room (or from itself, if it opened the
+ * room), and ignores later claimers: a latecomer can't take over a room by
+ * saying they opened it. `trusted` is that first person's id, kept by the
+ * caller for as long as it is in the room.
+ *
+ * What's left: a phone that arrives while the real opener is away believes the
+ * first claimer it sees. Only Realtime Authorization (private channels, see
+ * ROOMS.md) keeps strangers out altogether.
+ */
+export function honourCreator(
+  members: readonly RoomMember[],
+  trusted: string | null,
+): { members: RoomMember[]; trusted: string | null } {
+  let first = trusted;
+  if (first === null) {
+    const claimers = members.filter((member) => member.creator).sort((a, b) => a.joinedAt - b.joinedAt || a.userId.localeCompare(b.userId));
+    first = claimers[0]?.userId ?? null;
+  }
+  return {
+    members: members.map((member) => (member.creator && member.userId !== first ? { ...member, creator: false } : member)),
+    trusted: first,
+  };
+}
+
+/** A presence entry as it arrives from another phone, checked; null if it isn't one. */
+export function readMember(value: unknown): RoomMember | null {
+  if (!value || typeof value !== 'object') return null;
+  const entry = value as Record<string, unknown>;
+  if (typeof entry.userId !== 'string' || !entry.userId) return null;
+  const joinedAt = typeof entry.joinedAt === 'number' && Number.isFinite(entry.joinedAt) ? entry.joinedAt : Number.MAX_SAFE_INTEGER;
+  const title = typeof entry.title === 'string' ? cleanRoomTitle(entry.title) : '';
+  return {
+    userId: entry.userId,
+    name: (typeof entry.name === 'string' ? cleanDisplayName(entry.name) : '') || 'Someone',
+    joinedAt,
+    creator: entry.creator === true,
+    ...(title ? { title } : {}),
+  };
 }
 
 /** One entry a person, however many tabs or phones they have in the room. */
@@ -146,6 +212,90 @@ export interface PlaybackMessage {
   playback: RoomPlayback | null;
   sentAt: number;
   version: number;
+  /** Who sent it: phones only follow the host (see acceptPlayback). */
+  from: string;
+}
+
+/** Versions beyond this are refused, so nobody can push the room's counter past exact numbers. */
+const MAX_VERSION = 2 ** 40;
+
+function isVersion(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= MAX_VERSION;
+}
+
+function isTime(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+/** A playback message as it arrives, checked for shape; null if it isn't one. */
+export function readPlaybackMessage(value: unknown): PlaybackMessage | null {
+  if (!value || typeof value !== 'object') return null;
+  const message = value as Record<string, unknown>;
+  if (!isVersion(message.version) || !isTime(message.sentAt) || typeof message.from !== 'string' || !message.from) return null;
+  const raw = message.playback;
+  if (raw === null) return { playback: null, sentAt: message.sentAt, version: message.version, from: message.from };
+  if (!raw || typeof raw !== 'object') return null;
+  const p = raw as Record<string, unknown>;
+  if (
+    typeof p.sessionId !== 'string' ||
+    typeof p.title !== 'string' ||
+    !isTime(p.durationSeconds) ||
+    p.durationSeconds <= 0 ||
+    p.durationSeconds > 24 * 3600 ||
+    !isTime(p.startedAt) ||
+    !(p.pausedAt === null || isTime(p.pausedAt))
+  ) {
+    return null;
+  }
+  return {
+    playback: {
+      sessionId: p.sessionId.slice(0, 80),
+      title: p.title.slice(0, 120),
+      durationSeconds: p.durationSeconds,
+      startedAt: p.startedAt,
+      pausedAt: p.pausedAt as number | null,
+      version: message.version,
+    },
+    sentAt: message.sentAt,
+    version: message.version,
+    from: message.from,
+  };
+}
+
+/**
+ * Whether this phone follows a playback message. Only the host leads, so once
+ * a phone holds the room's state it takes changes from the host alone
+ * (`hostId`, worked out from presence). Before it has any state (just
+ * arrived, or just made host and catching up) it takes the newest from
+ * anyone, since whoever answers its hello may not be the host. Either way
+ * only something newer than what it already follows.
+ */
+export function acceptPlayback(
+  message: PlaybackMessage,
+  { hostId, hasState, appliedVersion }: { hostId: string | null; hasState: boolean; appliedVersion: number },
+): boolean {
+  if (message.version <= appliedVersion) return false;
+  return !hasState || (hostId !== null && message.from === hostId);
+}
+
+/** Whether a "room closed" message is the host's own; anyone else's is ignored. */
+export function acceptClosed(payload: unknown, hostId: string | null): boolean {
+  const from = payload && typeof payload === 'object' ? (payload as { from?: unknown }).from : undefined;
+  return hostId !== null && typeof from === 'string' && from === hostId;
+}
+
+/**
+ * The version a new host's change carries: past every version this phone has
+ * seen from anyone, so it can never go backwards, whoever led before.
+ */
+export function nextVersion(maxSeen: number, applied: number): number {
+  return Math.max(maxSeen, applied) + 1;
+}
+
+/** The highest version a message shows, for nextVersion; ignores anything malformed. */
+export function seenVersion(current: number, payload: unknown): number {
+  const version = payload && typeof payload === 'object' ? (payload as { version?: unknown }).version : undefined;
+  return isVersion(version) ? Math.max(current, version) : current;
 }
 
 /**
@@ -178,13 +328,39 @@ export interface ChatMessage {
   at: number;
 }
 
+/**
+ * A chat message as it arrives, trusted only as far as presence allows: it must
+ * come from someone in the room, and the name shown is the one their phone
+ * shows everyone (presence), not one written into the message. Null otherwise.
+ */
+export function chatFromMember(payload: unknown, members: readonly RoomMember[], receivedAt: number): ChatMessage | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const message = payload as Record<string, unknown>;
+  if (typeof message.userId !== 'string' || typeof message.text !== 'string') return null;
+  const sender = members.find((member) => member.userId === message.userId);
+  if (!sender) return null;
+  const text = cleanChat(message.text);
+  if (!text) return null;
+  const id = typeof message.id === 'string' && message.id.length <= 80 ? message.id : `${sender.userId}-${receivedAt}`;
+  return { id, userId: sender.userId, name: sender.name, text, at: receivedAt };
+}
+
 export function cleanChat(text: string): string | null {
   const cleaned = text.replace(/\s+/g, ' ').trim().slice(0, MAX_CHAT_LENGTH);
   return cleaned || null;
 }
 
+export const MAX_NAME_LENGTH = 32;
+/** The same as the room-name field and the server allow (studio/api/_lib/rooms.ts). */
+export const MAX_TITLE_LENGTH = 48;
+
 export function cleanDisplayName(name: string): string {
-  return name.replace(/\s+/g, ' ').trim().slice(0, 32);
+  return name.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_LENGTH);
+}
+
+/** A room's name, tidied: up to 48 characters, as typed and as the server keeps it. */
+export function cleanRoomTitle(title: string): string {
+  return title.replace(/\s+/g, ' ').trim().slice(0, MAX_TITLE_LENGTH);
 }
 
 /** Initials for a person's circle: "Jade Cruz" → "JC". */
