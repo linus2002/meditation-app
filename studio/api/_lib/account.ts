@@ -12,7 +12,8 @@ import { createSupport, type SupportEnv } from './support.js';
  *   2. their room attendance, and their name on rooms they hosted (the rooms
  *      Neon database, when it is set up);
  *   3. their analytics profile and events (PostHog), when the key allows it;
- *   4. the Supabase account, which takes their synced sittings, places,
+ *   4. their Kapwa message counts (kapwa_usage rows "user:<id>");
+ *   5. the Supabase account, which takes their synced sittings, places,
  *      ratings and likes with it (every table references auth.users with
  *      `on delete cascade`).
  *
@@ -106,6 +107,20 @@ export function createAccountDeletion(env: AccountEnv, overrides: { sql?: Sql; r
         analytics = 'manual';
       }
       if (analytics === 'manual') console.error('[account] analytics left to delete by hand for', user.id);
+
+      // Kapwa's hourly message counts are keyed "user:<id>" and don't reference
+      // auth.users, so deleting the account wouldn't take them along.
+      const usage = await http(
+        `${supabaseUrl}/rest/v1/kapwa_usage?subject=eq.${encodeURIComponent(`user:${user.id}`)}`,
+        {
+          method: 'DELETE',
+          headers: { apikey: serviceKey!, Authorization: `Bearer ${serviceKey}`, Prefer: 'return=minimal' },
+        },
+      );
+      // 404: the table was never made (Kapwa's AI isn't set up), so there is nothing to delete.
+      if (!usage.ok && usage.status !== 404) {
+        throw new Error(`Supabase answered ${usage.status} to the Kapwa usage deletion`);
+      }
 
       const removed = await http(`${supabaseUrl}/auth/v1/admin/users/${user.id}`, {
         method: 'DELETE',

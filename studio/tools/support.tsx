@@ -525,7 +525,13 @@ function SupportTool() {
                                   title="Open the full picture in a new tab"
                                 >
                                   <img
-                                    src={`${image.url}?w=480&fit=max&auto=format`}
+                                    src={
+                                      // Old pictures are Sanity assets, which can be resized; new ones
+                                      // are signed Storage addresses, which must be used as they are.
+                                      image.url.startsWith('https://cdn.sanity.io/')
+                                        ? `${image.url}?w=480&fit=max&auto=format`
+                                        : image.url
+                                    }
                                     alt={`Picture ${index + 1} sent by the user`}
                                     loading="lazy"
                                     style={{

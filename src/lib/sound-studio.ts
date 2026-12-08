@@ -145,10 +145,25 @@ export interface StudioStore {
    */
   /** Soundscapes deleted and listens dropped, by id, with when. */
   removed: { id: string; at: number }[];
-  /** When the favourite sounds were last changed; the later list wins. */
+  /**
+   * When the favourite sounds were last changed. Older app versions merge by
+   * it (the later list wins); this one uses `favoriteMarks`.
+   */
   favoritesChangedAt: number;
+  /**
+   * Each favourite sound's last add or remove, and when, so two phones merge
+   * per sound rather than one whole list replacing the other. Absent in
+   * studios saved by older versions; sounds without a mark merge as a union.
+   */
+  favoriteMarks?: FavoriteMark[];
   /** When Recently Played was last cleared; older listens stay cleared. */
   recentClearedAt: number;
+}
+
+export interface FavoriteMark {
+  id: string;
+  on: boolean;
+  at: number;
 }
 
 export const EMPTY_STORE: StudioStore = {
@@ -161,8 +176,26 @@ export const EMPTY_STORE: StudioStore = {
   recentClearedAt: 0,
 };
 export const MAX_RECENT = 20;
-/** Removals remembered for the backup, newest first. */
-export const MAX_REMOVED = 200;
+/**
+ * Removals remembered for the backup, newest first. Kept by age, so a phone
+ * that was away for months still learns what was deleted; the count is only a
+ * generous safety cap.
+ */
+export const MAX_REMOVED = 5000;
+export const REMOVED_TTL_MS = 180 * 24 * 60 * 60 * 1000;
+
+/** Removals younger than REMOVED_TTL_MS, one per id (the latest), newest first, within MAX_REMOVED. */
+export function pruneRemoved(removed: StudioStore['removed'], now: number): StudioStore['removed'] {
+  const byId = new Map<string, number>();
+  for (const { id, at } of removed) {
+    if (now - at > REMOVED_TTL_MS) continue;
+    byId.set(id, Math.max(at, byId.get(id) ?? -Infinity));
+  }
+  return [...byId.entries()]
+    .map(([id, at]) => ({ id, at }))
+    .sort((x, y) => y.at - x.at)
+    .slice(0, MAX_REMOVED);
+}
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -531,6 +564,15 @@ export function parseStore(raw: string | null): StudioStore {
       .slice(0, MAX_REMOVED);
     const stamp = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0);
 
+    const marks = new Map<string, FavoriteMark>();
+    for (const value of Array.isArray(data.favoriteMarks) ? data.favoriteMarks : []) {
+      const item = value as Partial<FavoriteMark> | null;
+      if (!item || typeof item.id !== 'string' || !getStudioSound(item.id)) continue;
+      if (typeof item.on !== 'boolean' || typeof item.at !== 'number' || !Number.isFinite(item.at)) continue;
+      const existing = marks.get(item.id);
+      if (!existing || item.at > existing.at) marks.set(item.id, { id: item.id, on: item.on, at: item.at });
+    }
+
     return {
       soundscapes,
       favoriteSounds: [...new Set(favoriteSounds)],
@@ -539,6 +581,8 @@ export function parseStore(raw: string | null): StudioStore {
       removed,
       favoritesChangedAt: stamp(data.favoritesChangedAt),
       recentClearedAt: stamp(data.recentClearedAt),
+      // Left out when there are none, as in studios from older versions.
+      ...(marks.size > 0 ? { favoriteMarks: [...marks.values()] } : {}),
     };
   } catch {
     return EMPTY_STORE;

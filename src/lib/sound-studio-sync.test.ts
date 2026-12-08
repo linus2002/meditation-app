@@ -9,14 +9,17 @@ import {
   emptyDraft,
   MAX_RECENT,
   parseStore,
+  REMOVED_TTL_MS,
   type RecentPlay,
   type Soundscape,
   type StudioStore,
 } from '@/lib/sound-studio';
-import { mergeStudioStores, sameStudio, syncStudio } from '@/lib/sound-studio-sync';
+import { isMissingTable, mergeFavorites, mergeStudioStores, resetStudioSync, sameStudio, syncStudio } from '@/lib/sound-studio-sync';
 
 // ---- A fake account: one backup row, with the version check the real update makes.
 let row: { data: unknown; version: number } | null = null;
+let readError: { code: string; message: string } | null = null;
+let reads = 0;
 let beforeWrite = () => {};
 const writes: number[] = [];
 
@@ -27,7 +30,11 @@ vi.mock('@/lib/supabase/client', () => ({
     from: () => ({
       select: () => ({
         eq: () => ({
-          maybeSingle: async () => ({ data: row ? structuredClone(row) : null, error: null }),
+          maybeSingle: async () => {
+            reads += 1;
+            if (readError) return { data: null, error: readError };
+            return { data: row ? structuredClone(row) : null, error: null };
+          },
         }),
       }),
       insert: async (value: { data: unknown; version: number }) => {
@@ -76,6 +83,8 @@ const play = (id: string, startedAt: number, extra: Partial<RecentPlay> = {}): R
 });
 
 const store = (extra: Partial<StudioStore>): StudioStore => ({ ...EMPTY_STORE, ...extra });
+/** A clock for merges whose removals carry small, made-up times. */
+const NOW = 100;
 
 describe('mergeStudioStores', () => {
   it('keeps soundscapes from both phones, the later edit of each', () => {
@@ -94,6 +103,7 @@ describe('mergeStudioStores', () => {
     const merged = mergeStudioStores(
       store({ soundscapes: [soundscape('a', 10)] }),
       store({ removed: [{ id: 'a', at: 15 }] }),
+      NOW,
     );
     expect(merged.soundscapes).toEqual([]);
     expect(merged.removed).toEqual([{ id: 'a', at: 15 }]);
@@ -103,27 +113,78 @@ describe('mergeStudioStores', () => {
     const merged = mergeStudioStores(
       store({ soundscapes: [soundscape('a', 20)] }),
       store({ removed: [{ id: 'a', at: 15 }] }),
+      NOW,
     );
     expect(merged.soundscapes.map((item) => item.id)).toEqual(['a']);
     expect(merged.removed).toEqual([]);
   });
 
-  it('takes the favourite sounds changed last, and both lists when neither has a date', () => {
+  it('joins favourite sounds from older versions, which carry no marks, whatever their dates', () => {
     expect(
       mergeStudioStores(
         store({ favoriteSounds: ['ocean'], favoritesChangedAt: 9 }),
         store({ favoriteSounds: ['ocean', 'forest'], favoritesChangedAt: 3 }),
       ).favoriteSounds,
-    ).toEqual(['ocean']);
+    ).toEqual(['ocean', 'forest']);
     expect(
       mergeStudioStores(store({ favoriteSounds: ['ocean'] }), store({ favoriteSounds: ['forest'] })).favoriteSounds,
     ).toEqual(['ocean', 'forest']);
+  });
+
+  it('merges favourite sounds per sound: one phone’s change never undoes another sound’s', () => {
+    // The phone removed "ocean" at 5; the tablet, with a clock far ahead, added "forest" at 900.
+    const phone = store({ favoriteSounds: ['forest-x'], favoriteMarks: [{ id: 'ocean', on: false, at: 5 }] });
+    const tablet = store({
+      favoriteSounds: ['ocean', 'forest'],
+      favoriteMarks: [
+        { id: 'ocean', on: true, at: 1 },
+        { id: 'forest', on: true, at: 900 },
+      ],
+    });
+    const merged = mergeFavorites(phone, tablet);
+    expect(merged.favoriteSounds.sort()).toEqual(['forest', 'forest-x']);
+    expect(merged.favoriteMarks).toContainEqual({ id: 'ocean', on: false, at: 5 });
+  });
+
+  it('adds a favourite back when it was re-added after the removal, and adding wins a tie', () => {
+    const a = store({ favoriteSounds: [], favoriteMarks: [{ id: 'ocean', on: false, at: 5 }] });
+    const b = store({ favoriteSounds: ['ocean'], favoriteMarks: [{ id: 'ocean', on: true, at: 7 }] });
+    expect(mergeFavorites(a, b).favoriteSounds).toEqual(['ocean']);
+    expect(mergeFavorites(b, a).favoriteSounds).toEqual(['ocean']);
+    const tie = store({ favoriteSounds: ['ocean'], favoriteMarks: [{ id: 'ocean', on: true, at: 5 }] });
+    expect(mergeFavorites(a, tie).favoriteSounds).toEqual(['ocean']);
+  });
+
+  it('keeps favourite marks through the account as JSON', () => {
+    const one = store({ favoriteSounds: ['ocean'], favoriteMarks: [{ id: 'ocean', on: true, at: 3 }, { id: 'forest', on: false, at: 4 }] });
+    const back = parseStore(JSON.stringify(one));
+    expect(back.favoriteMarks).toEqual(one.favoriteMarks);
+    expect(sameStudio(back, one)).toBe(true);
+  });
+
+  it('remembers deletions for months, not by count, so a long-away phone can’t bring them back', () => {
+    const now = 1_800_000_000_000;
+    const day = 24 * 60 * 60 * 1000;
+    // 500 removals in the last few days: more than the old cap of 200.
+    const many = Array.from({ length: 500 }, (_, i) => ({ id: `gone-${i}`, at: now - i * 60_000 }));
+    const deletedLongAgo = { id: 'old', at: now - 90 * day };
+    const merged = mergeStudioStores(
+      store({ soundscapes: [soundscape('old', now - 120 * day)] }),
+      store({ removed: [...many, deletedLongAgo] }),
+      now,
+    );
+    expect(merged.soundscapes).toEqual([]);
+    expect(merged.removed).toHaveLength(501);
+    // Older than REMOVED_TTL_MS: forgotten.
+    const expired = mergeStudioStores(store({}), store({ removed: [{ id: 'x', at: now - REMOVED_TTL_MS - 1 }] }), now);
+    expect(expired.removed).toEqual([]);
   });
 
   it('joins Recently Played, newest first, less what was cleared or dropped', () => {
     const merged = mergeStudioStores(
       store({ recent: [play('p3', 30), play('p1', 10)], recentClearedAt: 0 }),
       store({ recent: [play('p4', 40), play('p2', 20), play('p0', 5)], recentClearedAt: 8, removed: [{ id: 'p4', at: 41 }] }),
+      NOW,
     );
     expect(merged.recent.map((item) => item.id)).toEqual(['p3', 'p2', 'p1']);
   });
@@ -171,8 +232,33 @@ describe('mergeStudioStores', () => {
 describe('syncStudio', () => {
   beforeEach(() => {
     row = null;
+    readError = null;
+    reads = 0;
     writes.length = 0;
     beforeWrite = () => {};
+    resetStudioSync();
+  });
+
+  it('stops trying for the visit once the account says the table doesn’t exist', async () => {
+    readError = { code: 'PGRST205', message: "Could not find the table 'public.studio_backups' in the schema cache" };
+    expect(await syncStudio(() => store({ soundscapes: [soundscape('a', 10)] }), () => {})).toBe('skipped');
+    expect(await syncStudio(() => store({ soundscapes: [soundscape('a', 10)] }), () => {})).toBe('skipped');
+    expect(reads).toBe(1);
+  });
+
+  it('keeps trying after a passing failure', async () => {
+    readError = { code: '500', message: 'timeout' };
+    expect(await syncStudio(() => EMPTY_STORE, () => {})).toBe('failed');
+    expect(await syncStudio(() => EMPTY_STORE, () => {})).toBe('failed');
+    expect(reads).toBe(2);
+  });
+
+  it('knows a missing table by its code or message', () => {
+    expect(isMissingTable({ code: 'PGRST205' })).toBe(true);
+    expect(isMissingTable({ code: '42P01', message: 'relation "public.studio_backups" does not exist' })).toBe(true);
+    expect(isMissingTable({ message: 'relation "x" does not exist' })).toBe(true);
+    expect(isMissingTable({ code: '57014', message: 'canceling statement due to statement timeout' })).toBe(false);
+    expect(isMissingTable(null)).toBe(false);
   });
 
   it('creates the backup from this phone, then has nothing more to send', async () => {

@@ -13,18 +13,23 @@ export function parseLimit(raw: string | undefined, fallback: number): number {
  * The quotas one message is taken from: the sender's own, and everyone's
  * together (the ceiling on the whole bill).
  *
- * An anonymous account (the kind video likes create) costs nothing to make,
- * so a fresh one per message would mean a fresh quota per message. It counts
- * by address instead, as someone with no account does.
+ * Every caller has a Supabase account: a real one, or the anonymous kind the
+ * app makes for someone signed out. Counting by address is not used: the
+ * address a caller reports (the first x-forwarded-for value) is theirs to
+ * choose. An anonymous account costs nothing to make, so it gets a smaller
+ * allowance; Supabase Auth limits how many anonymous accounts one address
+ * can create an hour, and the global ceiling bounds the rest.
  */
-export function quotaSubjects({
-  userId,
-  anonymous,
-  ipHash,
-}: {
-  userId: string | null;
-  anonymous: boolean;
-  ipHash: string;
-}): string[] {
-  return [userId && !anonymous ? `user:${userId}` : `ip:${ipHash}`, 'global'];
+export function quotaSubjects({ userId, anonymous }: { userId: string; anonymous: boolean }): string[] {
+  return [anonymous ? `anon:${userId}` : `user:${userId}`, 'global'];
+}
+
+/**
+ * The app's context (its features and this reader's progress) as the model
+ * sees it: data in a user message between fixed tags, never instructions. Any
+ * tag-like text inside is removed so the data can't close the wrapper early.
+ */
+export function cleanContext(raw: unknown, max: number): string {
+  if (typeof raw !== 'string') return '';
+  return raw.replace(/<\/?\s*app_context\s*>/gi, '').slice(0, max).trim();
 }

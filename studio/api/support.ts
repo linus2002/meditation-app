@@ -36,9 +36,11 @@ async function respond(request: Request): Promise<Response> {
   if (!token) return json(401, { error: 'Sign in to contact support.' });
 
   const reply = await support.safely(async () => {
-    const user = await support.whoIs(token);
-    if (!user) return { status: 401, body: { error: 'Sign in with your email to contact support.' } };
     const payload = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    // Creating something (a conversation, a stored picture) always re-checks the sign-in.
+    const fresh = payload.action === 'create' || payload.action === 'upload';
+    const user = await support.whoIs(token, { fresh });
+    if (!user) return { status: 401, body: { error: 'Sign in with your email to contact support.' } };
     return support.forUser(user, payload);
   });
   return json(reply.status, reply.body);

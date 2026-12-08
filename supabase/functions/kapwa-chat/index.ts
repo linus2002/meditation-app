@@ -13,26 +13,35 @@
  *   OLLAMA_API_KEY      required, from ollama.com -> Settings -> Keys
  *   KAPWA_MODEL         optional, default gpt-oss:20b
  *   KAPWA_HOURLY_LIMIT  optional, messages per person per hour, default 30
+ *   KAPWA_ANON_HOURLY_LIMIT  optional, messages per hour for an anonymous
+ *                       account (someone signed out), default 10
  *   KAPWA_GLOBAL_HOURLY_LIMIT  optional, messages per hour from everyone together,
  *                       default 2000: a ceiling on the bill whoever is sending
  * SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
+ *
+ * Every request must carry a Supabase access token: a real account's, or the
+ * anonymous one the app makes for someone signed out. The quota is counted
+ * per account, never by the caller's address, which the first
+ * x-forwarded-for value lets the caller choose.
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-import { parseLimit, quotaSubjects } from '../_shared/kapwa-limits.ts';
+import { cleanContext, parseLimit, quotaSubjects } from '../_shared/kapwa-limits.ts';
 import { kapwaMessages } from '../_shared/kapwa-prompt.ts';
 
 const OLLAMA_URL = 'https://ollama.com/api/chat';
 const MODEL = Deno.env.get('KAPWA_MODEL') ?? 'gpt-oss:20b';
 // A typo in either must not mean "no limit".
 const HOURLY_LIMIT = parseLimit(Deno.env.get('KAPWA_HOURLY_LIMIT'), 30);
+const ANON_HOURLY_LIMIT = parseLimit(Deno.env.get('KAPWA_ANON_HOURLY_LIMIT'), 10);
 const GLOBAL_HOURLY_LIMIT = parseLimit(Deno.env.get('KAPWA_GLOBAL_HOURLY_LIMIT'), 2000);
 const MAX_TURNS = 12;
 const MAX_CHARS = 600;
-// The app's context is a list of sessions and features; this is room for it
-// and little else, since anything in it reaches the model as instructions do.
-const MAX_CONTEXT_CHARS = 8_000;
+// The app's context: features and the reader's lists. It reaches the model as
+// delimited data in a user message (kapwaMessages), and is kept short so
+// there is little room for anything else.
+const MAX_CONTEXT_CHARS = 2_000;
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -64,11 +73,6 @@ function cleanTurns(input: unknown): Turn[] | null {
   return turns.length > 0 && turns[turns.length - 1].role === 'user' ? turns : null;
 }
 
-async function sha256(value: string): Promise<string> {
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
@@ -84,10 +88,9 @@ Deno.serve(async (req) => {
   }
   const turns = cleanTurns(body.messages);
   if (!turns) return json(400, { error: 'bad_request' });
-  const appContext =
-    typeof body.context === 'string' ? body.context.slice(0, MAX_CONTEXT_CHARS) : '';
+  const appContext = cleanContext(body.context, MAX_CONTEXT_CHARS);
 
-  // Quota: per account when signed in, otherwise per (hashed) IP address.
+  // Quota: per account, real or anonymous. No account, no reply.
   const admin = createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
@@ -103,13 +106,11 @@ Deno.serve(async (req) => {
       anonymous = data.user.is_anonymous === true;
     }
   }
-  // NOTE: check in the deployed function's logs which header carries the
-  // caller's address; the first x-forwarded-for value can be set by the caller.
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
-  const [own, everyone] = quotaSubjects({ userId, anonymous, ipHash: await sha256(ip) });
+  if (!userId) return json(401, { error: 'sign_in_required' });
+  const [own, everyone] = quotaSubjects({ userId, anonymous });
 
   for (const [subject, limit] of [
-    [own, HOURLY_LIMIT],
+    [own, anonymous ? ANON_HOURLY_LIMIT : HOURLY_LIMIT],
     [everyone, GLOBAL_HOURLY_LIMIT],
   ] as const) {
     const { data: allowed, error: quotaError } = await admin.rpc('kapwa_take_quota', {

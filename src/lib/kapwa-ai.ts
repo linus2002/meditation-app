@@ -1,5 +1,6 @@
 import { kapwaMessages } from '../../supabase/functions/_shared/kapwa-prompt';
 
+import { isThisReader } from '@/lib/account-scope';
 import { safetyKind } from '@/lib/kapwa';
 import { getSupabase } from '@/lib/supabase/client';
 
@@ -133,9 +134,33 @@ async function localRequest(history: KapwaTurn[], context: string, signal: Abort
   });
 }
 
+/**
+ * The kapwa-chat function answers only a Supabase account, and counts its
+ * quota per account. Someone signed out is given an anonymous one, once per
+ * visit, as a first video like does. Never swaps out a member who is merely
+ * offline: their session is still stored, so it is used as it is.
+ */
+let anonymousSignIn: Promise<string | null> | null = null;
+
+async function accessToken(): Promise<string | null> {
+  const client = getSupabase();
+  if (!client) return null;
+  const { data } = await client.auth.getSession();
+  if (data.session) return data.session.access_token;
+  if (!isThisReader(undefined)) return null;
+  anonymousSignIn ??= client.auth
+    .signInAnonymously()
+    .then(({ data: signedIn, error }) => (error ? null : signedIn.session?.access_token ?? null))
+    .catch(() => null)
+    .then((token) => {
+      if (!token) anonymousSignIn = null; // try again with the next message
+      return token;
+    });
+  return anonymousSignIn;
+}
+
 async function cloudRequest(history: KapwaTurn[], context: string, signal: AbortSignal) {
-  const { data } = (await getSupabase()?.auth.getSession()) ?? { data: { session: null } };
-  const token = data.session?.access_token;
+  const token = await accessToken();
   return fetch(`${url}/functions/v1/kapwa-chat`, {
     method: 'POST',
     headers: {
