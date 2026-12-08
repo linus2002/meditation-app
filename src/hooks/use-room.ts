@@ -39,7 +39,7 @@ import { getSupabase } from '@/lib/supabase/client';
  * changes and "room closed" only from that host; chat shows the sender's name
  * from presence, and only from people in the room. With
  * NEXT_PUBLIC_ROOMS_PRIVATE=1 the channel is private too, so only signed-in
- * members can reach it at all (supabase/migrations/20261208000001_rooms_realtime.sql).
+ * members can reach it at all (supabase/migrations/20261208000006_rooms_realtime.sql).
  */
 
 export type RoomStatus = 'connecting' | 'live' | 'unavailable' | 'error' | 'ended';

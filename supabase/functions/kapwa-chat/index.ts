@@ -39,9 +39,9 @@ const GLOBAL_HOURLY_LIMIT = parseLimit(Deno.env.get('KAPWA_GLOBAL_HOURLY_LIMIT')
 const MAX_TURNS = 12;
 const MAX_CHARS = 600;
 // The app's context: features and the reader's lists. It reaches the model as
-// delimited data in a user message (kapwaMessages), and is kept short so
-// there is little room for anything else.
-const MAX_CONTEXT_CHARS = 2_000;
+// delimited data in a user message (kapwaMessages), never as instructions, so
+// it can be long enough to hold the reader's lists.
+const MAX_CONTEXT_CHARS = 8_000;
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
