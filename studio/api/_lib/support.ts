@@ -1,6 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 
-import { createSanityImages, decodeImage, IMAGE_LIMITS } from './support-images.js';
+import { createImageStore, createSanityImages, decodeImage, IMAGE_LIMITS } from './support-images.js';
 
 /**
  * Help & support: people raise a concern in the app, and the team answers it
@@ -22,11 +22,13 @@ import { createSanityImages, decodeImage, IMAGE_LIMITS } from './support-images.
  *                              the Vercel project's Storage tab sets it.
  *                              POSTGRES_URL is accepted too.
  *   SUPABASE_URL               the app's Supabase project address
- *   SUPABASE_SERVICE_ROLE_KEY  used only to ask Supabase who a sign-in belongs
- *                              to; already set for the Analytics tab.
- *   SANITY_API_WRITE_TOKEN     an Editor token for the Sanity project, used only
- *                              to store and delete pictures sent with a message
- *                              (support-images.ts). Without it, pictures are off.
+ *   SUPABASE_SERVICE_ROLE_KEY  used to ask Supabase who a sign-in belongs to,
+ *                              and to store pictures sent with a message in the
+ *                              private `support-images` Storage bucket
+ *                              (support-images.ts); already set for Analytics.
+ *   SANITY_API_WRITE_TOKEN     optional: only deletes pictures sent before they
+ *                              moved out of Sanity, until
+ *                              scripts/support-images-move.mjs has moved them.
  *
  * The tables are created on first use, so there is no migration to run.
  */
@@ -70,6 +72,10 @@ const LIMITS = {
   /** Messages one person may send in an hour, across their conversations. */
   messagesPerHour: 30,
 };
+
+/** How long a checked sign-in is trusted, and how many are remembered. */
+const WHO_IS_CACHE_MS = 60_000;
+const WHO_IS_CACHE_MAX = 500;
 
 /** How long after the last keystroke someone still shows as typing. */
 const TYPING_SECONDS = 6;
@@ -118,10 +124,13 @@ type Sql = (strings: TemplateStringsArray, ...values: unknown[]) => Promise<Reco
 
 export function createSupport(env: SupportEnv, overrides: { sql?: Sql; fetch?: typeof fetch } = {}) {
   const url = env.DATABASE_URL || env.POSTGRES_URL;
-  const images = createSanityImages(env.SANITY_API_WRITE_TOKEN, overrides.fetch);
   const sql: Sql | null = overrides.sql ?? (url ? (neon(url) as unknown as Sql) : null);
   const supabaseUrl = env.SUPABASE_URL?.replace(/\/$/, '');
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
+  const http = overrides.fetch ?? fetch;
+  // Pictures live in a private Supabase Storage bucket; old ones may still be in Sanity.
+  const images = createImageStore(supabaseUrl, serviceKey, http);
+  const legacyImages = createSanityImages(env.SANITY_API_WRITE_TOKEN, http);
 
   let ready: Promise<void> | null = null;
   /** Creates the tables once per process. Safe to run against an existing database. */
@@ -171,6 +180,11 @@ export function createSupport(env: SupportEnv, overrides: { sql?: Sql; fetch?: t
       )`;
       await sql`create index if not exists support_images_message on support_images (message_id)`;
       await sql`create index if not exists support_images_user on support_images (user_id, created_at desc)`;
+      // Pictures now live in the private Storage bucket: the row keeps the
+      // object's path, and asset_id / url are only set for old Sanity pictures.
+      await sql`alter table support_images add column if not exists storage_path text`;
+      await sql`alter table support_images alter column asset_id drop not null`;
+      await sql`alter table support_images alter column url drop not null`;
     };
     ready ??= (async () => {
       try {
@@ -195,12 +209,20 @@ export function createSupport(env: SupportEnv, overrides: { sql?: Sql; fetch?: t
   /**
    * Who a Supabase access token belongs to, or null if it is not a signed-in
    * account with an email (anonymous accounts can't raise concerns).
+   *
+   * `fresh` skips the cache: writes that create something (a conversation, a
+   * stored picture) always ask Supabase, so a sign-in revoked in the last
+   * minute can't add to the account.
    */
-  async function whoIs(accessToken: string): Promise<SupportUser | null> {
-    const hit = known.get(accessToken);
-    if (hit && Date.now() - hit.at < 60_000) return hit.user;
+  async function whoIs(accessToken: string, { fresh = false }: { fresh?: boolean } = {}): Promise<SupportUser | null> {
+    const now = Date.now();
+    for (const [token, entry] of known) {
+      if (now - entry.at >= WHO_IS_CACHE_MS) known.delete(token);
+    }
+    const hit = fresh ? undefined : known.get(accessToken);
+    if (hit) return hit.user;
     if (!supabaseUrl || !serviceKey) throw new Error('not-configured');
-    const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    const res = await http(`${supabaseUrl}/auth/v1/user`, {
       headers: { apikey: serviceKey, Authorization: `Bearer ${accessToken}` },
     });
     if (res.status === 401 || res.status === 403) return null;
@@ -208,8 +230,42 @@ export function createSupport(env: SupportEnv, overrides: { sql?: Sql; fetch?: t
     const data = (await res.json()) as { id?: string; email?: string; is_anonymous?: boolean };
     if (!data.id || data.is_anonymous || !data.email) return null;
     const user = { id: data.id, email: data.email };
+    known.delete(accessToken);
     known.set(accessToken, { at: Date.now(), user });
+    // Oldest first in a Map: drop from the front past the cap.
+    while (known.size > WHO_IS_CACHE_MAX) known.delete(known.keys().next().value as string);
     return user;
+  }
+
+  /**
+   * Gives each picture in these messages an address the reader can open: a
+   * fresh signed address for one in the private bucket, the old public one
+   * for a picture still in Sanity. The bucket path itself never leaves here.
+   */
+  async function withPictureAddresses<T extends Record<string, any>>(messages: T[]): Promise<T[]> {
+    type Picture = { url?: string | null; path?: string | null; width?: number; height?: number };
+    const paths = messages.flatMap((m) => ((m.images ?? []) as Picture[]).map((i) => i.path).filter((p): p is string => !!p));
+    let signed = new Map<string, string>();
+    if (paths.length > 0) {
+      try {
+        signed = await images.sign(paths);
+      } catch (error) {
+        console.error('[support] could not sign pictures:', error instanceof Error ? error.message : error);
+      }
+    }
+    return messages.map((m) => ({
+      ...m,
+      images: ((m.images ?? []) as Picture[])
+        .map((i) => ({ url: i.path ? signed.get(i.path) ?? null : i.url ?? null, width: i.width ?? 0, height: i.height ?? 0 }))
+        .filter((i) => !!i.url),
+    }));
+  }
+
+  /** Deletes stored pictures wherever they are: the bucket, or Sanity for old ones. */
+  async function removePictures(rows: Record<string, any>[]): Promise<void> {
+    await images.remove(rows.map((row) => row.storage_path).filter(Boolean));
+    // A row part-way through the move script can have both.
+    await legacyImages.remove(rows.filter((row) => row.asset_id).map((row) => row.asset_id));
   }
 
   /**
@@ -225,21 +281,21 @@ export function createSupport(env: SupportEnv, overrides: { sql?: Sql; fetch?: t
     }
     const [message] = await db`
       select id, sender, admin_name, body, created_at,
-        coalesce((select json_agg(json_build_object('url', i.url, 'width', i.width, 'height', i.height) order by i.created_at)
+        coalesce((select json_agg(json_build_object('url', i.url, 'path', i.storage_path, 'width', i.width, 'height', i.height) order by i.created_at)
           from support_images i where i.message_id = support_messages.id), '[]'::json) as images
       from support_messages where id = ${messageId}`;
-    return message;
+    return message ? (await withPictureAddresses([message]))[0] : message;
   }
 
-  /** Pictures someone picked but never sent, cleared from Sanity and the table. */
+  /** Pictures someone picked but never sent, cleared from storage and the table. */
   async function clearUnsent(userId: string): Promise<void> {
     const db = sql!;
     const stale = await db`
-      select id, asset_id from support_images
+      select id, asset_id, storage_path from support_images
       where user_id = ${userId} and message_id is null
         and created_at < now() - make_interval(hours => ${IMAGE_LIMITS.orphanHours})`;
     if (stale.length === 0) return;
-    await images.remove(stale.map((row) => row.asset_id as string));
+    await removePictures(stale);
     await db`delete from support_images where id = any(${stale.map((row) => row.id as string)}::uuid[])`;
   }
 
@@ -257,14 +313,15 @@ export function createSupport(env: SupportEnv, overrides: { sql?: Sql; fetch?: t
         select count(*)::int as count from support_images
         where user_id = ${user.id} and created_at > now() - interval '1 day'`;
       if (count >= IMAGE_LIMITS.perDay) return fail(429, 'You’ve sent a lot of pictures today. Please try again tomorrow.');
-      // Tidy first, so abandoned pictures don't linger in Sanity.
+      // Tidy first, so abandoned pictures don't linger in storage.
       await clearUnsent(user.id).catch(() => {});
       const stored = await images.upload(decoded.bytes, decoded.type);
       const [row] = await db`
-        insert into support_images (user_id, asset_id, url, width, height)
-        values (${user.id}, ${stored.assetId}, ${stored.url}, ${stored.width}, ${stored.height})
-        returning id, url, width, height`;
-      return ok({ image: row });
+        insert into support_images (user_id, storage_path, width, height)
+        values (${user.id}, ${stored.path}, ${stored.width}, ${stored.height})
+        returning id, width, height`;
+      const signed = await images.sign([stored.path]);
+      return ok({ image: { id: row.id, url: signed.get(stored.path) ?? null, width: row.width, height: row.height } });
     }
 
     if (action === 'list') {
@@ -294,11 +351,11 @@ export function createSupport(env: SupportEnv, overrides: { sql?: Sql; fetch?: t
       if (!thread) return fail(404, 'Unknown conversation.');
       const messages = await db`
         select id, sender, admin_name, body, created_at,
-              coalesce((select json_agg(json_build_object('url', i.url, 'width', i.width, 'height', i.height) order by i.created_at)
+              coalesce((select json_agg(json_build_object('url', i.url, 'path', i.storage_path, 'width', i.width, 'height', i.height) order by i.created_at)
               from support_images i where i.message_id = support_messages.id), '[]'::json) as images
             from support_messages
         where thread_id = ${id} order by created_at`;
-      return ok({ thread, messages });
+      return ok({ thread, messages: await withPictureAddresses(messages) });
     }
 
     if (action === 'sync') {
@@ -320,17 +377,17 @@ export function createSupport(env: SupportEnv, overrides: { sql?: Sql; fetch?: t
       const messages = after
         ? await db`
             select id, sender, admin_name, body, created_at,
-              coalesce((select json_agg(json_build_object('url', i.url, 'width', i.width, 'height', i.height) order by i.created_at)
+              coalesce((select json_agg(json_build_object('url', i.url, 'path', i.storage_path, 'width', i.width, 'height', i.height) order by i.created_at)
               from support_images i where i.message_id = support_messages.id), '[]'::json) as images
             from support_messages
             where thread_id = ${id} and created_at >= ${after}::timestamptz order by created_at`
         : await db`
             select id, sender, admin_name, body, created_at,
-              coalesce((select json_agg(json_build_object('url', i.url, 'width', i.width, 'height', i.height) order by i.created_at)
+              coalesce((select json_agg(json_build_object('url', i.url, 'path', i.storage_path, 'width', i.width, 'height', i.height) order by i.created_at)
               from support_images i where i.message_id = support_messages.id), '[]'::json) as images
             from support_messages
             where thread_id = ${id} order by created_at`;
-      return ok({ status: thread.status, typing: thread.other_typing, messages });
+      return ok({ status: thread.status, typing: thread.other_typing, messages: await withPictureAddresses(messages) });
     }
 
     if (action === 'create') {
@@ -451,11 +508,11 @@ export function createSupport(env: SupportEnv, overrides: { sql?: Sql; fetch?: t
       if (!thread) return fail(404, 'Unknown conversation.');
       const messages = await db`
         select id, sender, admin_name, body, created_at,
-              coalesce((select json_agg(json_build_object('url', i.url, 'width', i.width, 'height', i.height) order by i.created_at)
+              coalesce((select json_agg(json_build_object('url', i.url, 'path', i.storage_path, 'width', i.width, 'height', i.height) order by i.created_at)
               from support_images i where i.message_id = support_messages.id), '[]'::json) as images
             from support_messages
         where thread_id = ${id} order by created_at`;
-      return ok({ thread, messages });
+      return ok({ thread, messages: await withPictureAddresses(messages) });
     }
 
     if (action === 'sync') {
@@ -474,17 +531,17 @@ export function createSupport(env: SupportEnv, overrides: { sql?: Sql; fetch?: t
       const messages = after
         ? await db`
             select id, sender, admin_name, body, created_at,
-              coalesce((select json_agg(json_build_object('url', i.url, 'width', i.width, 'height', i.height) order by i.created_at)
+              coalesce((select json_agg(json_build_object('url', i.url, 'path', i.storage_path, 'width', i.width, 'height', i.height) order by i.created_at)
               from support_images i where i.message_id = support_messages.id), '[]'::json) as images
             from support_messages
             where thread_id = ${id} and created_at >= ${after}::timestamptz order by created_at`
         : await db`
             select id, sender, admin_name, body, created_at,
-              coalesce((select json_agg(json_build_object('url', i.url, 'width', i.width, 'height', i.height) order by i.created_at)
+              coalesce((select json_agg(json_build_object('url', i.url, 'path', i.storage_path, 'width', i.width, 'height', i.height) order by i.created_at)
               from support_images i where i.message_id = support_messages.id), '[]'::json) as images
             from support_messages
             where thread_id = ${id} order by created_at`;
-      return ok({ status: thread.status, typing: thread.other_typing, messages });
+      return ok({ status: thread.status, typing: thread.other_typing, messages: await withPictureAddresses(messages) });
     }
 
     if (action === 'reply') {
@@ -559,8 +616,8 @@ export function createSupport(env: SupportEnv, overrides: { sql?: Sql; fetch?: t
   async function eraseUser(userId: string): Promise<void> {
     await ensureSchema();
     // Their pictures first: once the rows are gone, nothing says which files were theirs.
-    const pictures = await sql!`select asset_id from support_images where user_id = ${userId}`;
-    await images.remove(pictures.map((row) => row.asset_id as string));
+    const pictures = await sql!`select asset_id, storage_path from support_images where user_id = ${userId}`;
+    await removePictures(pictures);
     await sql!`delete from support_images where user_id = ${userId}`;
     await sql!`delete from support_threads where user_id = ${userId}`;
   }

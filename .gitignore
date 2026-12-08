@@ -45,3 +45,6 @@ media-backup/
 
 # Local previews and encoded audio from the content scripts
 .content-preview/
+
+# Supabase CLI working files (project ref, CLI version): machine-specific.
+supabase/.temp/

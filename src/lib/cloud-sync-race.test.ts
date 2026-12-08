@@ -13,10 +13,12 @@ vi.mock('@/lib/supabase/client', () => ({
     from: () => ({
       select: () => ({
         order: () => ({
-          limit: async () => {
-            duringFetch();
-            return { data: [], error: null };
-          },
+          order: () => ({
+            range: async () => {
+              duringFetch();
+              return { data: [], error: null };
+            },
+          }),
         }),
       }),
       upsert: async (rows: { id: string; seconds: number }[]) => {

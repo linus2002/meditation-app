@@ -24,6 +24,13 @@ export const RESUME_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export interface ResumeEntry {
   seconds: number;
   savedAt: number;
+  /**
+   * The place was cleared (finished, or started over) at `savedAt`. Kept as a
+   * marker so an older place from another phone or the account can't bring
+   * it back; never resumed. Dropped once older than RESUME_TTL_MS, when any
+   * place it hides would be too old to resume anyway.
+   */
+  cleared?: true;
 }
 
 export type ResumeMap = Record<string, ResumeEntry>;
@@ -47,7 +54,7 @@ export function isDeviceOnly(key: string): boolean {
  */
 type ResumeListener = {
   saved: (key: string, entry: ResumeEntry) => void;
-  cleared: (key: string) => void;
+  cleared: (key: string, marker: ResumeEntry) => void;
 };
 let listener: ResumeListener | null = null;
 
@@ -65,7 +72,7 @@ export function resumePoint(
   now: number,
   minimum: number = MIN_RESUME_SECONDS,
 ): number | null {
-  if (!entry) return null;
+  if (!entry || entry.cleared) return null;
   if (now - entry.savedAt > RESUME_TTL_MS) return null;
   if (entry.seconds < minimum) return null;
   if (entry.seconds >= durationSeconds * FINISHED_FRACTION) return null;
@@ -105,10 +112,16 @@ export function saveResume(key: string, position: number): void {
 
 export function clearResume(key: string): void {
   const map = readAll();
-  if (!(key in map)) return;
-  delete map[key];
-  writeAll(map);
-  if (!isDeviceOnly(key)) listener?.cleared(key);
+  if (!(key in map) || map[key].cleared) return;
+  if (isDeviceOnly(key)) {
+    // Never synced, so nothing can bring it back.
+    delete map[key];
+    writeAll(map);
+    return;
+  }
+  const marker: ResumeEntry = { seconds: 0, savedAt: Date.now(), cleared: true };
+  writeAll({ ...map, [key]: marker });
+  listener?.cleared(key, marker);
 }
 
 /**
@@ -123,18 +136,28 @@ export function mergeRemoteResume(remote: ResumeMap): ResumeMap {
   return newerLocally;
 }
 
+/**
+ * The newer of the two copies wins for each session, a cleared marker
+ * included: a place cleared after another phone saved it stays cleared.
+ * Markers past RESUME_TTL_MS are dropped from both results.
+ */
 export function mergeResumeMaps(
   local: ResumeMap,
   remote: ResumeMap,
+  now: number = Date.now(),
 ): { merged: ResumeMap; newerLocally: ResumeMap } {
+  const expired = (entry: ResumeEntry) => entry.cleared === true && now - entry.savedAt > RESUME_TTL_MS;
   const merged: ResumeMap = { ...local };
   const newerLocally: ResumeMap = {};
   for (const [key, entry] of Object.entries(remote)) {
     if (!merged[key] || merged[key].savedAt < entry.savedAt) merged[key] = entry;
   }
   for (const [key, entry] of Object.entries(local)) {
-    if (isDeviceOnly(key)) continue;
+    if (isDeviceOnly(key) || expired(entry)) continue;
     if (!remote[key] || remote[key].savedAt < entry.savedAt) newerLocally[key] = entry;
+  }
+  for (const [key, entry] of Object.entries(merged)) {
+    if (expired(entry)) delete merged[key];
   }
   return { merged, newerLocally };
 }

@@ -25,3 +25,9 @@ describe('resumePoint', () => {
     expect(resumePoint({ seconds: 600, savedAt: NOW - RESUME_TTL_MS - 1 }, 1800, NOW)).toBeNull();
   });
 });
+
+describe('a cleared place', () => {
+  it('is never resumed', () => {
+    expect(resumePoint({ seconds: 600, savedAt: NOW, cleared: true }, 1800, NOW)).toBeNull();
+  });
+});

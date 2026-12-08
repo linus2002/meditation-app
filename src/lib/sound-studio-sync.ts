@@ -3,8 +3,9 @@ import { getSupabase } from '@/lib/supabase/client';
 import {
   EMPTY_STORE,
   MAX_RECENT,
-  MAX_REMOVED,
   parseStore,
+  pruneRemoved,
+  type FavoriteMark,
   type RecentPlay,
   type Soundscape,
   type StudioStore,
@@ -30,13 +31,31 @@ import {
 
 // ---- Merging (pure) -------------------------------------------------------
 
-function mergeRemoved(a: StudioStore['removed'], b: StudioStore['removed']): StudioStore['removed'] {
-  const byId = new Map<string, number>();
-  for (const { id, at } of [...a, ...b]) byId.set(id, Math.max(at, byId.get(id) ?? 0));
-  return [...byId.entries()]
-    .map(([id, at]) => ({ id, at }))
-    .sort((x, y) => y.at - x.at)
-    .slice(0, MAX_REMOVED);
+function mergeRemoved(a: StudioStore['removed'], b: StudioStore['removed'], now: number): StudioStore['removed'] {
+  return pruneRemoved([...a, ...b], now);
+}
+
+/**
+ * Favourite sounds, merged per sound: every sound either phone lists, less
+ * those whose latest mark (from either phone) is a removal. Sounds with no
+ * mark (studios from older versions) are simply joined. On a tie, adding wins.
+ */
+export function mergeFavorites(
+  mine: Pick<StudioStore, 'favoriteSounds' | 'favoriteMarks'>,
+  theirs: Pick<StudioStore, 'favoriteSounds' | 'favoriteMarks'>,
+): { favoriteSounds: string[]; favoriteMarks: FavoriteMark[] } {
+  const marks = new Map<string, FavoriteMark>();
+  for (const mark of [...(mine.favoriteMarks ?? []), ...(theirs.favoriteMarks ?? [])]) {
+    const existing = marks.get(mark.id);
+    if (!existing || mark.at > existing.at || (mark.at === existing.at && mark.on && !existing.on)) {
+      marks.set(mark.id, mark);
+    }
+  }
+  const favoriteSounds = [...new Set([...mine.favoriteSounds, ...theirs.favoriteSounds])].filter(
+    (id) => marks.get(id)?.on !== false,
+  );
+  for (const mark of marks.values()) if (mark.on && !favoriteSounds.includes(mark.id)) favoriteSounds.push(mark.id);
+  return { favoriteSounds, favoriteMarks: [...marks.values()] };
 }
 
 function mergeSoundscape(mine: Soundscape, theirs: Soundscape): Soundscape {
@@ -60,12 +79,12 @@ function mergeRecentPlay(mine: RecentPlay, theirs: RecentPlay): RecentPlay {
  * else decides, its order and its version are kept.
  *
  * - A soundscape is kept unless it was deleted after its last edit.
- * - Favourite sounds: the list changed last wins.
+ * - Favourite sounds: per sound, its latest add or remove (mergeFavorites).
  * - Recently Played: every listen from both, less those cleared or dropped.
  * - Sound Journey: every finished day, with the earliest date it was finished.
  */
-export function mergeStudioStores(mine: StudioStore, theirs: StudioStore): StudioStore {
-  const removed = mergeRemoved(mine.removed, theirs.removed);
+export function mergeStudioStores(mine: StudioStore, theirs: StudioStore, now: number = Date.now()): StudioStore {
+  const removed = mergeRemoved(mine.removed, theirs.removed, now);
   const removedAt = new Map(removed.map(({ id, at }) => [id, at]));
 
   const theirById = new Map(theirs.soundscapes.map((item) => [item.id, item]));
@@ -93,12 +112,7 @@ export function mergeStudioStores(mine: StudioStore, theirs: StudioStore): Studi
     .sort((a, b) => b.startedAt - a.startedAt)
     .slice(0, MAX_RECENT);
 
-  const favoriteSounds =
-    mine.favoritesChangedAt > theirs.favoritesChangedAt
-      ? mine.favoriteSounds
-      : theirs.favoritesChangedAt > mine.favoritesChangedAt
-        ? theirs.favoriteSounds
-        : [...new Set([...mine.favoriteSounds, ...theirs.favoriteSounds])];
+  const { favoriteSounds, favoriteMarks } = mergeFavorites(mine, theirs);
 
   const journeyByDay = new Map<number, string>();
   for (const { day, date } of [...mine.journeyDone, ...theirs.journeyDone]) {
@@ -115,6 +129,7 @@ export function mergeStudioStores(mine: StudioStore, theirs: StudioStore): Studi
     removed: stillRemoved,
     favoritesChangedAt: Math.max(mine.favoritesChangedAt, theirs.favoritesChangedAt),
     recentClearedAt,
+    ...(favoriteMarks.length > 0 ? { favoriteMarks } : {}),
   };
 }
 
@@ -131,6 +146,7 @@ function canonical(store: StudioStore) {
     recent: byId(store.recent),
     removed: byId(store.removed),
     favoriteSounds: [...store.favoriteSounds].sort(),
+    favoriteMarks: byId(store.favoriteMarks ?? []),
     journeyDone: [...store.journeyDone].sort((x, y) => x.day - y.day),
   };
 }
@@ -144,12 +160,37 @@ interface BackupRow {
   version: number;
 }
 
+/**
+ * Set once the account answers that the backup table doesn't exist (its
+ * migration hasn't been run): no more tries for the rest of this visit.
+ */
+let tableMissing = false;
+
+/** Whether an error says the table isn't there, rather than a passing failure. */
+export function isMissingTable(error: unknown): boolean {
+  const { code, message } = (error ?? {}) as { code?: string; message?: string };
+  return (
+    code === 'PGRST205' ||
+    code === '42P01' ||
+    /relation .* does not exist/i.test(message ?? '') ||
+    /could not find the table/i.test(message ?? '')
+  );
+}
+
+/** For tests: forget that the table was missing. */
+export function resetStudioSync(): void {
+  tableMissing = false;
+}
+
 /** What the account holds: its studio and version, an empty one at version 0, or null if it couldn't be read. */
 async function readBackup(userId: string): Promise<{ store: StudioStore; version: number } | null> {
   const client = getSupabase();
   if (!client) return null;
   const { data, error } = await client.from(TABLE).select('data,version').eq('user_id', userId).maybeSingle();
-  if (error) return null;
+  if (error) {
+    if (isMissingTable(error)) tableMissing = true;
+    return null;
+  }
   const row = data as BackupRow | null;
   if (!row) return { store: EMPTY_STORE, version: 0 };
   return { store: parseStore(JSON.stringify(row.data)), version: row.version };
@@ -185,12 +226,14 @@ export async function syncStudio(
   writeLocal: (store: StudioStore) => void,
 ): Promise<StudioSyncResult> {
   try {
+    if (tableMissing) return 'skipped';
     const userId = await memberId();
     if (!userId || !getSupabase()) return 'skipped';
 
     // Two tries: if another phone writes between our read and write, read again and merge again.
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const remote = await readBackup(userId);
+      if (tableMissing) return 'skipped';
       // The account can change while waiting; then this answer is someone else's.
       if (!remote || (await memberId()) !== userId) return 'failed';
 

@@ -119,6 +119,33 @@ export function sessionsToSend(local: SessionRecord[], remote: SessionRecord[]):
   });
 }
 
+/** PostgREST answers at most this many rows at a time, whatever the query asks for. */
+export const PAGE_SIZE = 1000;
+/** The most sittings brought down from the account. */
+export const MAX_SESSIONS = 2000;
+
+/**
+ * Reads rows a page at a time (`fetchPage(from, to)`, both inclusive, as
+ * PostgREST's range) until a short page or `max` rows. Null on any error,
+ * so a half-read list is never taken for the whole one.
+ */
+export async function fetchAllPages<T>(
+  fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+  max: number,
+  pageSize: number = PAGE_SIZE,
+): Promise<T[] | null> {
+  const rows: T[] = [];
+  while (rows.length < max) {
+    const from = rows.length;
+    const to = Math.min(from + pageSize, max) - 1;
+    const { data, error } = await fetchPage(from, to);
+    if (error || !Array.isArray(data)) return null;
+    rows.push(...data);
+    if (data.length < to - from + 1) break;
+  }
+  return rows.slice(0, max);
+}
+
 /**
  * Brings the account and this phone level. Returns the merged list for the
  * phone to fold in, or null when there was nothing to sync with.
@@ -132,18 +159,24 @@ export async function syncSessions(readLocal: () => SessionRecord[]): Promise<Se
     const userId = await memberId();
     if (!client || !userId) return null;
 
-    const { data, error } = await client
-      .from('practice_sessions')
-      .select('user_id,id,meditation_id,day,seconds,completed,started_at')
-      .order('started_at', { ascending: false })
-      .limit(2000);
+    // Newest first; `id` breaks ties so pages never overlap or skip a row.
+    const data = await fetchAllPages<SessionRow>(
+      (from, to) =>
+        client
+          .from('practice_sessions')
+          .select('user_id,id,meditation_id,day,seconds,completed,started_at')
+          .order('started_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(from, to),
+      MAX_SESSIONS,
+    );
     // The session can change during the request; then this answer is someone else's.
-    if (error || (await memberId()) !== userId) return null;
-    const remote = (data as SessionRow[]).map(fromRow);
+    if (!data || (await memberId()) !== userId) return null;
+    const remote = data.map(fromRow);
     const local = readLocal();
 
     await upsertSessions(userId, sessionsToSend(local, remote));
-    return mergeSessionLists(local, remote).slice(0, 2000);
+    return mergeSessionLists(local, remote).slice(0, MAX_SESSIONS);
   } catch {
     return null;
   }
@@ -151,21 +184,45 @@ export async function syncSessions(readLocal: () => SessionRecord[]): Promise<Se
 
 // ---- Places left part-way ---------------------------------------------------
 
+/*
+ * A place cleared on a phone (finished, or started over) is kept in the
+ * account as a marker, position 0 with `cleared_at` set, rather than deleted:
+ * a deleted row would come back from another phone that still had it. Before
+ * the column exists (supabase/migrations/…_resume_cleared_at.sql) markers are
+ * sent as deletions, as before.
+ */
+let clearedColumn: boolean | null = null;
+
 interface ResumeRow {
   user_id: string;
   item_key: string;
   position: number;
   saved_at: string;
+  cleared_at?: string | null;
 }
 
-function resumeRow(userId: string, key: string, entry: ResumeEntry): ResumeRow | null {
+export function resumeRow(userId: string, key: string, entry: ResumeEntry): ResumeRow | null {
   if (isDeviceOnly(key) || !KEY_PATTERN.test(key)) return null;
+  const savedAt = new Date(entry.savedAt).toISOString();
   return {
     user_id: userId,
     item_key: key,
-    position: Math.max(0, Math.floor(entry.seconds)),
-    saved_at: new Date(entry.savedAt).toISOString(),
+    position: entry.cleared ? 0 : Math.max(0, Math.floor(entry.seconds)),
+    saved_at: savedAt,
+    cleared_at: entry.cleared ? savedAt : null,
   };
+}
+
+/** A stored row as this phone keeps it: a place, or a cleared marker. */
+export function fromResumeRow(row: { position: number; saved_at: string; cleared_at?: string | null }): ResumeEntry {
+  const savedAt = new Date(row.saved_at).getTime();
+  return row.cleared_at ? { seconds: 0, savedAt, cleared: true } : { seconds: row.position, savedAt };
+}
+
+/** The error PostgREST gives when a column (here cleared_at) is not in the table. */
+function missingColumn(error: unknown): boolean {
+  const { code, message } = (error ?? {}) as { code?: string; message?: string };
+  return code === 'PGRST204' || code === '42703' || /cleared_at/.test(message ?? '');
 }
 
 async function upsertResume(userId: string, entries: ResumeMap): Promise<void> {
@@ -174,21 +231,34 @@ async function upsertResume(userId: string, entries: ResumeMap): Promise<void> {
   const rows = Object.entries(entries)
     .map(([key, entry]) => resumeRow(userId, key, entry))
     .filter((row) => row !== null);
-  if (rows.length > 0) await client.from('resume_points').upsert(rows, { onConflict: 'user_id,item_key' });
+  if (rows.length === 0) return;
+  if (clearedColumn !== false) {
+    const { error } = await client.from('resume_points').upsert(rows, { onConflict: 'user_id,item_key' });
+    if (!error) {
+      clearedColumn = true;
+      return;
+    }
+    if (!missingColumn(error)) return;
+    clearedColumn = false;
+  }
+  // The account has no cleared_at yet: places as before, markers as deletions.
+  const places = rows.filter((row) => !row.cleared_at).map(({ cleared_at: _cleared, ...row }) => row);
+  const cleared = rows.filter((row) => row.cleared_at).map((row) => row.item_key);
+  if (places.length > 0) await client.from('resume_points').upsert(places, { onConflict: 'user_id,item_key' });
+  if (cleared.length > 0) await client.from('resume_points').delete().in('item_key', cleared);
 }
 
-/** All places kept in the account. */
+/** All places kept in the account, cleared markers included. */
 export async function fetchResume(): Promise<ResumeMap | null> {
   try {
     const client = getSupabase();
     const userId = await memberId();
     if (!client || !userId) return null;
-    const { data, error } = await client.from('resume_points').select('item_key,position,saved_at');
+    // `*`: cleared_at only exists once its migration has run.
+    const { data, error } = await client.from('resume_points').select('*');
     if (error || (await memberId()) !== userId) return null;
     const map: ResumeMap = {};
-    for (const row of data as Omit<ResumeRow, 'user_id'>[]) {
-      map[row.item_key] = { seconds: row.position, savedAt: new Date(row.saved_at).getTime() };
-    }
+    for (const row of data as ResumeRow[]) map[row.item_key] = fromResumeRow(row);
     return map;
   } catch {
     return null;
@@ -228,15 +298,6 @@ function flush() {
   if (Object.keys(batch).length > 0) void pushResume(batch);
 }
 
-async function deleteResume(key: string): Promise<void> {
-  try {
-    const client = getSupabase();
-    if (!client || !(await memberId())) return;
-    await client.from('resume_points').delete().eq('item_key', key);
-  } catch {
-    // A stale place in the account loses to the next newer one anyway.
-  }
-}
 
 let watching = false;
 
@@ -251,9 +312,11 @@ export function watchResumeChanges(): void {
       if (since >= RESUME_PUSH_INTERVAL_MS) flush();
       else if (timer === null) timer = window.setTimeout(flush, RESUME_PUSH_INTERVAL_MS - since);
     },
-    cleared: (key) => {
+    cleared: (key, marker) => {
+      // Sent straight away: the marker must reach the account before another
+      // phone's older place can be pushed back up.
       delete pending[key];
-      void deleteResume(key);
+      void pushResume({ [key]: marker });
     },
   });
   const onHidden = () => {

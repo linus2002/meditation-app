@@ -13,8 +13,8 @@ import {
   duplicateSoundscape,
   EMPTY_STORE,
   isStudioRecordId,
-  MAX_REMOVED,
   parseStore,
+  pruneRemoved,
   soundscapeIdOfRecord,
   withRecent,
   type RecentPlay,
@@ -67,7 +67,8 @@ function saveFromBackup(next: StudioStore) {
 
 /** Notes that something was removed, so the backup doesn't bring it back from another phone. */
 function withRemoval(store: StudioStore, id: string, now: number): StudioStore['removed'] {
-  return [{ id, at: now }, ...store.removed.filter((entry) => entry.id !== id)].slice(0, MAX_REMOVED);
+  // Kept for months (REMOVED_TTL_MS), so a phone away that long still learns of it.
+  return pruneRemoved([{ id, at: now }, ...store.removed.filter((entry) => entry.id !== id)], now);
 }
 
 /** Brings this phone's studio and the account's backup level. On launch and on signing in. */
@@ -227,14 +228,23 @@ export function useSoundscapes(): SoundscapesApi {
         }),
       // Dated like any edit, so the backup knows which phone's choice is the latest.
       toggleFavorite: (id) => editSoundscape(id, (item, now) => ({ ...item, favorite: !item.favorite, updatedAt: now })),
+      // Marked per sound, so the backup merges each sound's latest choice
+      // rather than one phone's whole list replacing the other's.
       toggleFavoriteSound: (soundId) =>
-        change((current, now) => ({
-          ...current,
-          favoriteSounds: current.favoriteSounds.includes(soundId)
-            ? current.favoriteSounds.filter((id) => id !== soundId)
-            : [...current.favoriteSounds, soundId],
-          favoritesChangedAt: now,
-        })),
+        change((current, now) => {
+          const on = !current.favoriteSounds.includes(soundId);
+          return {
+            ...current,
+            favoriteSounds: on
+              ? [...current.favoriteSounds, soundId]
+              : current.favoriteSounds.filter((id) => id !== soundId),
+            favoritesChangedAt: now,
+            favoriteMarks: [
+              ...(current.favoriteMarks ?? []).filter((mark) => mark.id !== soundId),
+              { id: soundId, on, at: now },
+            ],
+          };
+        }),
       clearRecent: () => change((current, now) => ({ ...current, recent: [], recentClearedAt: now })),
     }),
     [store, ready],
