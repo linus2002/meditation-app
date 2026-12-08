@@ -84,13 +84,22 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
     if (pendingRef.current) startTimer();
   };
 
+  // Lets the analytics question (layout/analytics) step up above a showing toast.
+  const showing = Boolean(current);
+  React.useEffect(() => {
+    if (!showing) return undefined;
+    document.documentElement.setAttribute('data-undo-toast', '');
+    return () => document.documentElement.removeAttribute('data-undo-toast');
+  }, [showing]);
+
   return (
     <UndoContext.Provider value={offerUndo}>
       {children}
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+92px)] z-50 flex justify-center px-4 desktop:hidden"
+        // 20px above the tab bar (--nav-h, from BottomNav; 72px where there is none).
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+var(--nav-h,72px)+20px)] z-50 flex justify-center px-4 desktop:hidden"
       >
         {current ? (
           <div
@@ -105,7 +114,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={undo}
-              className="h-11 shrink-0 rounded-xl px-4 text-body-sm font-semibold text-canvas underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-canvas/70"
+              className="h-11 shrink-0 rounded-xl px-4 text-body-sm font-medium text-canvas underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-canvas/70"
             >
               Undo
             </button>

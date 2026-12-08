@@ -7,6 +7,7 @@ import { BellOff, BellRing, CalendarPlus, Check, ChevronLeft, ChevronRight, Tras
 import { ScheduleSheet } from '@/components/calendar/schedule-sheet';
 import { ScheduleThumb } from '@/components/calendar/schedule-thumb';
 import { ScreenHeader } from '@/components/layout/screen-header';
+import { SectionTitle } from '@/components/shared/section-title';
 import { useUndo } from '@/components/layout/undo-toast';
 import { getMeditation } from '@/data/meditations';
 import { scheduleItemDetails, scheduleKindLabel } from '@/data/schedule-items';
@@ -108,7 +109,7 @@ export function CalendarView() {
         eyebrow="Plan your practice"
         title="Calendar"
         action={
-          <button type="button" onClick={goToday} className="-mt-1 rounded-full px-3 py-1.5 text-caption font-medium text-ink-soft hover:bg-overlay/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70">
+          <button type="button" onClick={goToday} className="-mt-1 flex h-10 items-center rounded-full px-3 text-caption font-medium text-ink-soft hover:bg-overlay/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70">
             Today
           </button>
         }
@@ -119,9 +120,9 @@ export function CalendarView() {
           <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month" className={navButton}>
             <ChevronLeft className="h-5 w-5" strokeWidth={1.8} />
           </button>
-          <h2 className="text-body-sm font-semibold text-ink" aria-live="polite">
-            {monthTitle}
-          </h2>
+          <div aria-live="polite">
+            <SectionTitle size="large">{monthTitle}</SectionTitle>
+          </div>
           <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month" className={navButton}>
             <ChevronRight className="h-5 w-5" strokeWidth={1.8} />
           </button>
@@ -153,9 +154,9 @@ export function CalendarView() {
                       className={cn(
                         'relative flex h-11 w-11 flex-col items-center justify-center rounded-full text-body-sm tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
                         isSelected
-                          ? 'bg-aurora-blue font-semibold text-white'
+                          ? 'bg-aurora-blue-strong font-medium text-white'
                           : isToday
-                            ? 'font-semibold text-ink ring-1 ring-inset ring-overlay/40'
+                            ? 'font-medium text-ink ring-1 ring-inset ring-overlay/40'
                             : key < today
                               ? 'text-ink-muted hover:bg-overlay/[0.06]'
                               : 'text-ink hover:bg-overlay/[0.06]',
@@ -191,9 +192,7 @@ export function CalendarView() {
       <NotificationNote permission={permission} mode={mode} inApp={inApp} onAllow={() => void allow()} />
 
       <section className="mt-6 px-5">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-body-sm font-semibold text-ink">{dayHeading(selected, today)}</h2>
-        </div>
+        <SectionTitle>{dayHeading(selected, today)}</SectionTitle>
 
         {dayMinutes > 0 ? (
           <p className="mt-3 text-caption text-ink-muted">
@@ -217,7 +216,7 @@ export function CalendarView() {
                 <li key={entry.id} className="flex items-center gap-3 rounded-2xl bg-surface p-2.5">
                   <ScheduleThumb item={item} className="h-12 w-12" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-label font-semibold tabular-nums text-ink-soft">
+                    <span className="block truncate text-label font-medium tabular-nums text-ink-soft">
                       {formatTime12(entry.time)} · {repeatLabel(entry)}
                     </span>
                     <span className="mt-0.5 block truncate text-body-sm font-medium text-ink">{item.title}</span>
@@ -226,13 +225,13 @@ export function CalendarView() {
                     </span>
                   </span>
                   {done ? (
-                    <span className="flex h-8 items-center gap-1 rounded-full bg-overlay/[0.06] px-2.5 text-label font-medium text-ink-soft">
+                    <span className="flex h-10 items-center gap-1 rounded-full bg-overlay/[0.06] px-3 text-caption font-medium text-ink-soft">
                       <Check className="h-3.5 w-3.5" strokeWidth={2.2} /> Done
                     </span>
                   ) : selected === today ? (
                     <Link
                       href={scheduleUrl(entry)}
-                      className="solid-button flex h-8 shrink-0 items-center rounded-full px-3 text-label font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+                      className="solid-button flex h-10 shrink-0 items-center rounded-full px-4 text-caption font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
                     >
                       Start
                     </Link>
@@ -259,7 +258,9 @@ export function CalendarView() {
 
         {dayDone.length > 0 ? (
           <>
-            <h3 className="mt-5 text-label font-semibold text-ink-faint">Practised</h3>
+            <SectionTitle as="h3" className="mt-5">
+              Practised
+            </SectionTitle>
             <ul className="mt-2 space-y-1.5">
               {dayDone.map((record) => {
                 const title =
@@ -330,7 +331,7 @@ function NotificationNote({
       <button
         type="button"
         onClick={onAllow}
-        className="shrink-0 rounded-full bg-overlay/[0.08] px-3 py-1.5 text-label font-medium text-ink hover:bg-overlay/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+        className="flex min-h-10 shrink-0 items-center rounded-full bg-overlay/[0.08] px-4 text-caption font-medium text-ink hover:bg-overlay/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
       >
         Allow
       </button>

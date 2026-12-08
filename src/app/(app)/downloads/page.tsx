@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { CloudOff, Loader2, Smartphone, Trash2 } from 'lucide-react';
 
 import { ScreenHeader } from '@/components/layout/screen-header';
+import { EmptyState } from '@/components/shared/empty-state';
 import { GradientButton } from '@/components/shared/gradient-button';
 import { SectionTitle } from '@/components/shared/section-title';
 import { SkeletonList } from '@/components/shared/skeleton';
@@ -40,13 +41,13 @@ export default function DownloadsPage() {
          */}
         {support === 'bundled' ? (
           <EmptyState
-            icon={<Smartphone className="h-6 w-6 text-ink-muted" strokeWidth={1.5} />}
+            icon={Smartphone}
             title="Built into the app"
             body="Session screens, the timer and the soundscapes work without a connection. Recorded sessions stream, so they need one; saving them for offline isn’t available in the app yet."
           />
         ) : support === 'unavailable' ? (
           <EmptyState
-            icon={<CloudOff className="h-6 w-6 text-ink-muted" strokeWidth={1.5} />}
+            icon={CloudOff}
             title="Not available here"
             body="This browser cannot store sessions for offline use. Adding Serenity to your home screen usually enables it."
           />
@@ -75,7 +76,7 @@ export default function DownloadsPage() {
                     href={`/player/${meditation.id}`}
                     className="static before:absolute before:inset-0 before:rounded-tile before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
                   >
-                    <p className="truncate text-body-sm font-semibold leading-tight text-ink">
+                    <p className="truncate text-body-sm font-medium leading-tight text-ink">
                       {meditation.title}
                     </p>
                   </Link>
@@ -105,7 +106,7 @@ export default function DownloadsPage() {
           </ul>
         ) : (
           <EmptyState
-            icon={<CloudOff className="h-6 w-6 text-ink-muted" strokeWidth={1.5} />}
+            icon={CloudOff}
             title="Nothing downloaded yet"
             body="Open a session and tap the download arrow. It will then open with no connection at all."
             action={
@@ -152,29 +153,6 @@ export default function DownloadsPage() {
           </p>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-function EmptyState({
-  icon,
-  title,
-  body,
-  action,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  body: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col items-center py-10 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-overlay/[0.06]">
-        {icon}
-      </span>
-      <p className="mt-4 text-[0.9375rem] font-medium text-ink">{title}</p>
-      <p className="mt-1.5 max-w-[260px] text-caption leading-relaxed text-ink-muted">{body}</p>
-      {action}
     </div>
   );
 }

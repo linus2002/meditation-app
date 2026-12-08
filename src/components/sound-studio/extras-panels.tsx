@@ -4,11 +4,13 @@ import * as React from 'react';
 import Image from 'next/image';
 import { Check, ChevronDown, ChevronUp, Mic, Play, Plus, SlidersHorizontal, Square, Trash2, Volume2, X } from 'lucide-react';
 
+import { ChipGroup } from '@/components/shared/chip';
 import { OptionRow } from '@/components/timer/option-row';
 import { Switch } from '@/components/ui/switch';
 import { GUIDE_BLOCKS, getGuideBlock } from '@/data/guide-scripts';
 import { photos } from '@/data/images';
 import { useSoundStudio } from '@/providers/sound-studio-provider';
+import { handleRovingKey } from '@/lib/roving';
 import { cn } from '@/lib/utils';
 import { formatClock } from '@/lib/format';
 import { BRAINWAVES, MUSIC_PACES, MUSIC_STYLES } from '@/lib/music-composer';
@@ -41,7 +43,7 @@ const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${Math.r
 
 const card = 'rounded-2xl bg-surface p-4';
 const smallButton =
-  'flex items-center gap-1.5 rounded-full bg-overlay/[0.06] px-3.5 py-2 text-caption font-medium text-ink transition-colors hover:bg-overlay/[0.1] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70';
+  'flex min-h-10 items-center gap-1.5 rounded-full bg-overlay/[0.06] px-4 text-caption font-medium text-ink transition-colors hover:bg-overlay/[0.1] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70';
 const iconButton =
   'tap-target flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-overlay/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70';
 
@@ -168,7 +170,7 @@ export function JourneyPanel({ className }: { className?: string }) {
                     type="button"
                     onClick={() => studio.editStage(editing ? null : stage.id)}
                     aria-pressed={editing}
-                    className={cn(smallButton, editing && 'bg-aurora-blue text-white hover:bg-aurora-blue')}
+                    className={cn(smallButton, editing && 'bg-aurora-blue-strong text-white hover:bg-aurora-blue-strong')}
                   >
                     {editing ? <Check className="h-3.5 w-3.5" strokeWidth={2} /> : <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.8} />}
                     {editing ? 'Done shaping' : 'Shape its levels'}
@@ -431,7 +433,7 @@ export function StageBanner({ className }: { className?: string }) {
   const stage = studio.draft.extras.journey.stages.find((item) => item.id === studio.editingStage);
   if (!stage) return null;
   return (
-    <div className={cn('flex items-center gap-3 rounded-2xl bg-aurora-blue px-4 py-3 text-white animate-fade-in', className)}>
+    <div className={cn('flex items-center gap-3 rounded-2xl bg-aurora-blue-strong px-4 py-3 text-white animate-fade-in', className)}>
       <SlidersHorizontal className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
       <p className="min-w-0 flex-1 text-caption leading-snug">
         Shaping <span className="font-medium">{stage.name}</span>: the sliders below set this stage’s levels.
@@ -566,23 +568,14 @@ export function VoicePanel({ className }: { className?: string }) {
                   <X className="h-4 w-4" strokeWidth={1.8} />
                 </button>
               </div>
-              <div role="radiogroup" aria-label="When" className="mt-2 flex gap-1.5 pl-9">
-                {CUE_TIMES.map((time) => (
-                  <button
-                    key={time.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={cue.at === time.value}
-                    onClick={() => setCues(cues.map((item) => (item.id === cue.id ? { ...item, at: time.value } : item)))}
-                    className={cn(
-                      'rounded-full px-3 py-1.5 text-label font-medium transition-colors',
-                      cue.at === time.value ? 'bg-aurora-blue text-white' : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-                    )}
-                  >
-                    {time.label}
-                  </button>
-                ))}
-              </div>
+              <ChipGroup
+                label="When"
+                className="mt-2 gap-1.5 pl-9"
+                chipClassName="px-3"
+                options={CUE_TIMES}
+                value={cue.at}
+                onChange={(at) => setCues(cues.map((item) => (item.id === cue.id ? { ...item, at } : item)))}
+              />
             </li>
           ))}
         </ul>
@@ -671,6 +664,13 @@ function VoiceRecorder({
   const [label, setLabel] = React.useState('');
   const [now, setNow] = React.useState(Date.now());
   const recorderRef = React.useRef<MediaRecorder | null>(null);
+  const mountedRef = React.useRef(true);
+  // The review clip's object URL, so it is let go however the recorder closes.
+  const reviewUrlRef = React.useRef<string | null>(null);
+  const releaseReviewUrl = () => {
+    if (reviewUrlRef.current) URL.revokeObjectURL(reviewUrlRef.current);
+    reviewUrlRef.current = null;
+  };
 
   React.useEffect(() => {
     if (state.phase !== 'recording') return undefined;
@@ -681,13 +681,16 @@ function VoiceRecorder({
     return () => window.clearInterval(id);
   }, [state]);
 
-  // Never leave the microphone on.
-  React.useEffect(
-    () => () => {
+  // Never leave the microphone on, and never keep a clip nobody will hear.
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
       if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
-    },
-    [],
-  );
+      if (reviewUrlRef.current) URL.revokeObjectURL(reviewUrlRef.current);
+      reviewUrlRef.current = null;
+    };
+  }, []);
 
   const start = async () => {
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
@@ -704,6 +707,11 @@ function VoiceRecorder({
       });
       return;
     }
+    // The panel closed while the permission prompt was up: hand the microphone straight back.
+    if (!mountedRef.current) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
     const mimeType = recordingMimeType();
     const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
     const chunks: Blob[] = [];
@@ -713,8 +721,12 @@ function VoiceRecorder({
     };
     recorder.onstop = () => {
       stream.getTracks().forEach((track) => track.stop());
+      if (!mountedRef.current) return;
       const blob = new Blob(chunks, { type: recorder.mimeType || mimeType || 'audio/webm' });
-      setState({ phase: 'review', blob, url: URL.createObjectURL(blob), seconds: Math.round((Date.now() - startedAt) / 1000) });
+      releaseReviewUrl();
+      const url = URL.createObjectURL(blob);
+      reviewUrlRef.current = url;
+      setState({ phase: 'review', blob, url, seconds: Math.round((Date.now() - startedAt) / 1000) });
     };
     recorderRef.current = recorder;
     recorder.start();
@@ -730,7 +742,7 @@ function VoiceRecorder({
       setState({ phase: 'error', message: 'The recording couldn’t be kept on this phone. Storage may be full.' });
       return;
     }
-    URL.revokeObjectURL(state.url);
+    releaseReviewUrl();
     onSaved(id, label.trim().slice(0, 40) || `${state.seconds}s`);
   };
 
@@ -743,7 +755,7 @@ function VoiceRecorder({
             included when you share the soundscape.
           </p>
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={() => void start()} className={cn(smallButton, 'bg-aurora-blue text-white hover:bg-aurora-blue')}>
+            <button type="button" onClick={() => void start()} className={cn(smallButton, 'bg-aurora-blue-strong text-white hover:bg-aurora-blue-strong')}>
               <Mic className="h-3.5 w-3.5" strokeWidth={1.8} />
               Start recording
             </button>
@@ -778,14 +790,14 @@ function VoiceRecorder({
             className="mt-2 h-10 w-full rounded-xl bg-overlay/[0.05] px-3 text-body-sm text-ink placeholder:text-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           />
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={() => void save()} className={cn(smallButton, 'bg-aurora-blue text-white hover:bg-aurora-blue')}>
+            <button type="button" onClick={() => void save()} className={cn(smallButton, 'bg-aurora-blue-strong text-white hover:bg-aurora-blue-strong')}>
               <Check className="h-3.5 w-3.5" strokeWidth={2} />
               Keep it
             </button>
             <button
               type="button"
               onClick={() => {
-                URL.revokeObjectURL(state.url);
+                releaseReviewUrl();
                 setState({ phase: 'idle' });
               }}
               className={smallButton}
@@ -926,6 +938,9 @@ export function SpacePanel({
 }) {
   const studio = useSoundStudio();
   const { space, scene } = studio.draft.extras;
+  const sceneChoices = [null, ...SCENE_KEYS] as const;
+  const chooseScene = (next: (typeof sceneChoices)[number]) =>
+    studio.setExtras((extras) => ({ ...extras, scene: next }));
 
   return (
     <div className={className}>
@@ -954,23 +969,29 @@ export function SpacePanel({
           type="button"
           role="radio"
           aria-checked={scene === null}
+          tabIndex={scene === null ? 0 : -1}
+          onKeyDown={(event) => handleRovingKey(event, 0, sceneChoices.length, (next) => chooseScene(sceneChoices[next]))}
           onClick={() => studio.setExtras((extras) => ({ ...extras, scene: null }))}
           className={cn(
             'flex h-16 w-24 shrink-0 items-center justify-center rounded-xl bg-overlay/[0.06] text-label text-ink-muted',
-            scene === null && 'ring-2 ring-aurora-blue',
+            scene === null && 'ring-2 ring-aurora-blue-strong',
           )}
         >
           None
         </button>
-        {SCENE_KEYS.map((key) => (
+        {SCENE_KEYS.map((key, index) => (
           <button
             key={key}
             type="button"
             role="radio"
             aria-checked={scene === key}
+            tabIndex={scene === key ? 0 : -1}
+            onKeyDown={(event) =>
+              handleRovingKey(event, index + 1, sceneChoices.length, (next) => chooseScene(sceneChoices[next]))
+            }
             aria-label={key.replace(/([A-Z])/g, ' $1').toLowerCase()}
             onClick={() => studio.setExtras((extras) => ({ ...extras, scene: key }))}
-            className={cn('relative h-16 w-24 shrink-0 overflow-hidden rounded-xl', scene === key && 'ring-2 ring-aurora-blue')}
+            className={cn('relative h-16 w-24 shrink-0 overflow-hidden rounded-xl', scene === key && 'ring-2 ring-aurora-blue-strong')}
           >
             <Image src={photos[key]} alt="" fill sizes="96px" className="object-cover" placeholder="blur" />
             {scene === key ? (

@@ -241,7 +241,7 @@ export function SupportPlayer({
 
           <h1
             className={cn(
-              'font-semibold leading-tight tracking-[-0.02em] text-ink',
+              'font-medium leading-tight tracking-[-0.02em] text-ink',
               size('text-[1.5rem]', 'text-[1.8125rem]'),
             )}
           >
@@ -293,7 +293,7 @@ export function SupportPlayer({
             />
             <h1
               className={cn(
-                'mt-8 text-center font-semibold leading-tight text-ink',
+                'mt-8 text-center font-medium leading-tight text-ink',
                 size('text-[1.25rem]', 'text-[1.5625rem]'),
               )}
             >

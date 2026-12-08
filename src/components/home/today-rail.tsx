@@ -46,7 +46,7 @@ export function TodayRail() {
                 />
               </span>
 
-              <span className="mt-2.5 line-clamp-2 text-body-sm font-semibold leading-snug text-ink">
+              <span className="mt-2.5 line-clamp-2 text-body-sm font-medium leading-snug text-ink">
                 {meditation.title}
               </span>
             </Link>

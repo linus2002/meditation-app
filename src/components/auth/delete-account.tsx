@@ -90,7 +90,7 @@ export function DeleteAccount() {
 
   return (
     <div className="rounded-tile bg-surface px-4 py-3.5">
-      <p id="delete-title" className="text-body-sm font-semibold text-ink">
+      <p id="delete-title" className="text-body-sm font-medium text-ink">
         Delete your account?
       </p>
       <p className="mt-1.5 text-label leading-relaxed text-ink-muted">
@@ -109,7 +109,7 @@ export function DeleteAccount() {
         autoCapitalize="characters"
         spellCheck={false}
         aria-describedby="delete-title"
-        className="mt-1.5 h-11 w-full rounded-xl border border-overlay/[0.12] bg-overlay/[0.04] px-3 text-body-sm text-ink outline-none focus:border-overlay/30"
+        className="mt-1.5 h-11 w-full rounded-xl border border-overlay/[0.12] bg-overlay/[0.04] px-3 text-body-sm text-ink outline-none focus:border-accent-text"
       />
       <div className="mt-3 flex gap-2">
         <button
@@ -128,7 +128,7 @@ export function DeleteAccount() {
           type="button"
           disabled={busy || typed.trim().toUpperCase() !== CONFIRM_WORD}
           onClick={() => void confirm()}
-          className="h-10 flex-1 rounded-full bg-destructive text-caption font-semibold text-white disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="h-10 flex-1 rounded-full bg-destructive text-caption font-medium text-white disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           {busy ? 'Deleting…' : 'Delete account'}
         </button>

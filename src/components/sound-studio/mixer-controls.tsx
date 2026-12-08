@@ -72,9 +72,9 @@ export function SoundMixerLayer({
           type="button"
           onClick={() => studio.toggleSolo(sound.id)}
           aria-pressed={soloed}
-          aria-label={soloed ? `Hear every sound again` : `Hear ${name} on its own`}
+          aria-label={`Hear ${name} on its own`}
           title="Hear on its own"
-          className={cn(iconButton, soloed ? 'bg-aurora-blue text-white' : 'text-ink-muted hover:bg-overlay/[0.06] hover:text-ink')}
+          className={cn(iconButton, soloed ? 'bg-aurora-blue-strong text-white' : 'text-ink-muted hover:bg-overlay/[0.06] hover:text-ink')}
         >
           <Headphones className="h-4 w-4" strokeWidth={1.8} />
         </button>
@@ -82,7 +82,7 @@ export function SoundMixerLayer({
           type="button"
           onClick={() => studio.toggleLayerMute(sound.id)}
           aria-pressed={layer.muted}
-          aria-label={layer.muted ? `Unmute ${name}` : `Mute ${name}`}
+          aria-label={`Mute ${name}`}
           className={cn(iconButton, layer.muted ? 'bg-overlay/[0.1] text-ink' : 'text-ink-muted hover:bg-overlay/[0.06] hover:text-ink')}
         >
           {layer.muted ? <VolumeX className="h-4 w-4" strokeWidth={1.8} /> : <Volume2 className="h-4 w-4" strokeWidth={1.8} />}
@@ -192,7 +192,7 @@ export function MasterAudioControls({ className }: { className?: string }) {
           type="button"
           onClick={studio.toggleMuted}
           aria-pressed={studio.muted}
-          aria-label={studio.muted ? 'Unmute the soundscape' : 'Mute the soundscape'}
+          aria-label="Mute the soundscape"
           className={cn(
             iconButton,
             'h-11 w-11 border border-overlay/15',

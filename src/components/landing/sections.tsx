@@ -91,7 +91,7 @@ function SectionTitle({
       data-reveal
       className={cn(
         REVEAL,
-        'mt-4 text-balance text-[clamp(1.85rem,3.4vw,2.9rem)] font-semibold leading-[1.12] tracking-[-0.03em]',
+        'mt-4 text-balance text-[clamp(1.85rem,3.4vw,2.9rem)] font-medium leading-[1.12] tracking-[-0.03em]',
         light ? 'text-white' : 'text-[#0B1B2B]',
         className,
       )}
@@ -131,14 +131,14 @@ function StoreButtons() {
         <AndroidLogo className="h-[30px] w-[30px]" />
         <span className="flex flex-col leading-none">
           <span className="text-[12px] font-medium">Download for</span>
-          <span className="mt-[3px] text-[22px] font-semibold">Android</span>
+          <span className="mt-[3px] text-[22px] font-medium">Android</span>
         </span>
       </a>
       <a href={IOS_URL} className={badge}>
         <AppleLogo className="h-[28px] w-[28px]" />
         <span className="flex flex-col leading-none">
           <span className="text-[12px] font-medium">Download on</span>
-          <span className="mt-[3px] text-[22px] font-semibold">iOS</span>
+          <span className="mt-[3px] text-[22px] font-medium">iOS</span>
         </span>
       </a>
     </div>
@@ -203,7 +203,7 @@ export function Hero() {
             Kapwa and Yoga are here
             <ArrowUpRight className="h-3.5 w-3.5 text-[#1EA0DA]" />
           </a>
-          <h1 className="mt-7 animate-rise-in text-[clamp(2.4rem,4.6vw,4rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-[#0B1B2B] [animation-delay:80ms]">
+          <h1 className="mt-7 animate-rise-in text-[clamp(2.4rem,4.6vw,4rem)] font-medium leading-[1.05] tracking-[-0.04em] text-[#0B1B2B] [animation-delay:80ms]">
             Quiet your
             <br />
             <span className="whitespace-nowrap bg-[linear-gradient(100deg,#1EA0DA_0%,#3CC3E8_55%,#61A644_100%)] bg-clip-text text-transparent">
@@ -383,7 +383,7 @@ export function Measured({ counts }: { counts: LandingCounts }) {
               style={{ transitionDelay: `${i * 90}ms` }}
             >
               <span className="absolute inset-x-6 top-0 h-px origin-left scale-x-0 bg-[#1EA0DA] transition-transform duration-700 group-hover:scale-x-100" />
-              <p className="text-[clamp(2.2rem,4vw,3.2rem)] font-semibold leading-none tracking-[-0.04em] text-[#0B1B2B]">
+              <p className="text-[clamp(2.2rem,4vw,3.2rem)] font-medium leading-none tracking-[-0.04em] text-[#0B1B2B]">
                 <CountUp value={stat.value} />
                 <span className="text-[#1EA0DA]">+</span>
               </p>
@@ -448,7 +448,7 @@ export function Features() {
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#1EA0DA] shadow-[0_8px_20px_-12px_rgba(30,160,218,0.6)] transition-colors group-hover:bg-[#1EA0DA] group-hover:text-white">
                 <Icon className="h-5 w-5" strokeWidth={1.7} />
               </span>
-              <h3 className="mt-6 text-[1.08rem] font-semibold text-[#0B1B2B]">{title}</h3>
+              <h3 className="mt-6 text-[1.08rem] font-medium text-[#0B1B2B]">{title}</h3>
               <p className="mt-2 text-body-sm leading-[1.7] text-[#5B6B7A]">{text}</p>
             </article>
           ))}
@@ -507,7 +507,7 @@ export function SleepSpotlight() {
               >
                 <span className="text-body-sm tabular-nums text-[#1EA0DA]">0{i + 1}</span>
                 <div>
-                  <h3 className="text-[1.15rem] font-semibold text-[#0B1B2B]">{step.title}</h3>
+                  <h3 className="text-[1.15rem] font-medium text-[#0B1B2B]">{step.title}</h3>
                   <p className="mt-1.5 text-body-sm leading-[1.7] text-[#5B6B7A]">{step.text}</p>
                 </div>
                 <ArrowUpRight className="h-5 w-5 text-[#0B1B2B]/30 transition group-hover:text-[#1EA0DA]" />
@@ -523,7 +523,7 @@ export function SleepSpotlight() {
               <p className="text-caption text-[#7A8A99]">Your evening mix</p>
               <span className="rounded-full bg-[#1EA0DA]/10 px-3 py-1 text-label font-medium text-[#1EA0DA]">Preview</span>
             </div>
-            <p className="mt-3 text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-[#0B1B2B]">
+            <p className="mt-3 text-[1.5rem] font-medium leading-tight tracking-[-0.02em] text-[#0B1B2B]">
               A quiet place, made by you.
             </p>
 
@@ -665,7 +665,7 @@ export function BreathSpotlight() {
             style={{ transform: `scale(${reduced ? 0.85 : phase.scale})` }}
           />
           <div className="absolute inset-0 flex flex-col items-center justify-center text-[#0B5E86]">
-            <p aria-live="polite" className="text-[1.6rem] font-semibold tracking-[-0.02em]">{phase.label}</p>
+            <p aria-live="polite" className="text-[1.6rem] font-medium tracking-[-0.02em]">{phase.label}</p>
             <p aria-hidden="true" className="mt-1 text-body-sm tabular-nums text-[#0B5E86]/70">{count}</p>
           </div>
         </div>
@@ -736,7 +736,7 @@ export function ProgramsPath({ programs }: { programs: LandingProgram[] }) {
                   <span aria-hidden="true" className="absolute -right-1 top-3 h-3 w-3 rounded-full bg-[#1EA0DA] shadow-[0_0_12px_3px_rgba(30,160,218,0.5)]" />
                 </div>
                 <div className="rounded-2xl border border-[#0B1B2B]/[0.06] bg-white/80 px-4 py-3 backdrop-blur">
-                  <h3 className="text-[1.08rem] font-semibold text-[#0B1B2B]">{program.title}</h3>
+                  <h3 className="text-[1.08rem] font-medium text-[#0B1B2B]">{program.title}</h3>
                   <p className="mt-0.5 text-caption text-[#7A8A99]">
                     {program.sessions} sessions · {program.level}
                   </p>
@@ -771,7 +771,7 @@ export function Together() {
             className={cn(REVEAL, 'relative overflow-hidden rounded-[32px] border border-[#0B1B2B]/[0.07] bg-[#F7FBFE] p-8 sm:p-10')}
           >
             <Image src={kapwaIcon} alt="" className="h-12 w-12 rounded-2xl" />
-            <h3 className="mt-6 text-[1.5rem] font-semibold tracking-[-0.02em] text-[#0B1B2B]">Kapwa</h3>
+            <h3 className="mt-6 text-[1.5rem] font-medium tracking-[-0.02em] text-[#0B1B2B]">Kapwa</h3>
             <p className="mt-3 max-w-md text-body-sm leading-[1.75] text-[#5B6B7A]">
               Named for the Filipino idea of shared humanity. Tell it how you feel and it points you
               to a session. It is not a person or an AI, and never a substitute for professional care.
@@ -855,7 +855,7 @@ export function Promises() {
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1EA0DA]/10 text-[#1EA0DA]">
                 <Icon className="h-5 w-5" strokeWidth={1.7} />
               </span>
-              <h3 className="mt-6 text-[1.15rem] font-semibold text-[#0B1B2B]">{title}</h3>
+              <h3 className="mt-6 text-[1.15rem] font-medium text-[#0B1B2B]">{title}</h3>
               <p className="mt-2 text-body-sm leading-[1.75] text-[#5B6B7A]">{text}</p>
             </div>
           ))}

@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Check, ListPlus, Plus } from 'lucide-react';
 
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle } from '@/components/ui/sheet';
 import { useMixes } from '@/hooks/use-mixes';
 import { MAX_MIX_ITEMS, MAX_MIX_NAME, sameItem, type MixItem } from '@/lib/mixes';
 import { cn } from '@/lib/utils';
@@ -65,11 +65,11 @@ export function AddToMixButton({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="bottom"
-          className="mx-auto max-h-[85dvh] max-w-[430px] overflow-y-auto border-none bg-canvas px-5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-3 text-ink"
+          className="max-h-[85dvh] overflow-y-auto"
         >
-          <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-overlay/30" />
-          <SheetTitle className="mt-5 text-[1.25rem] font-semibold leading-tight">Add to mix</SheetTitle>
-          <SheetDescription className="mt-1 text-caption leading-relaxed text-ink-muted">
+          <SheetHandle />
+          <SheetTitle>Add to mix</SheetTitle>
+          <SheetDescription>
             {title} · tap a mix to add or remove it.
           </SheetDescription>
 
@@ -96,7 +96,7 @@ export function AddToMixButton({
                       <span
                         className={cn(
                           'flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
-                          inMix ? 'bg-aurora-blue text-white' : 'border border-overlay/20 text-ink-muted',
+                          inMix ? 'bg-aurora-blue-strong text-white' : 'border border-overlay/20 text-ink-muted',
                         )}
                       >
                         {inMix ? <Check className="h-4 w-4" strokeWidth={2.2} /> : <Plus className="h-4 w-4" strokeWidth={2} />}

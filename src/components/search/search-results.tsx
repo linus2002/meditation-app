@@ -24,7 +24,7 @@ function ProgramRow({ program }: { program: Program }) {
       </span>
       <div className="min-w-0 flex-1">
         <Link href={program.href} className={ROW_LINK}>
-          <p className="truncate text-body-sm font-semibold leading-tight text-ink">{program.title}</p>
+          <p className="truncate text-body-sm font-medium leading-tight text-ink">{program.title}</p>
         </Link>
         <p className="mt-0.5 truncate text-label leading-tight text-ink-muted">{program.description}</p>
         <p className="mt-1 text-label leading-none text-ink-faint">
@@ -45,7 +45,7 @@ function PageRow({ page }: { page: Shortcut }) {
       </span>
       <div className="min-w-0 flex-1">
         <Link href={page.href} className={ROW_LINK}>
-          <p className="truncate text-body-sm font-semibold leading-tight text-ink">{page.label}</p>
+          <p className="truncate text-body-sm font-medium leading-tight text-ink">{page.label}</p>
         </Link>
         <p className="mt-0.5 line-clamp-2 text-label leading-tight text-ink-muted">{page.description}</p>
       </div>

@@ -41,7 +41,7 @@ export function ProgramCard({ program, sizes }: ProgramCardProps) {
             aria-hidden="true"
             className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center"
           >
-            <span className="text-[clamp(1.25rem,6vw,1.625rem)] font-semibold leading-[1.1] tracking-[-0.01em] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]">
+            <span className="text-[clamp(1.25rem,6vw,1.625rem)] font-medium leading-[1.1] tracking-[-0.01em] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]">
               {program.title}
             </span>
             <span className="mt-2 text-caption font-medium tracking-[0.01em] text-white/80">
@@ -50,7 +50,7 @@ export function ProgramCard({ program, sizes }: ProgramCardProps) {
           </span>
         </span>
 
-        <span className="mt-3 block truncate text-[0.9375rem] font-semibold leading-tight text-ink">
+        <span className="mt-3 block truncate text-[0.9375rem] font-medium leading-tight text-ink">
           {program.title}
         </span>
       </Link>

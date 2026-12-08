@@ -135,8 +135,8 @@ export default function InsightsPage() {
             ) : (
               <p className="text-body-sm leading-relaxed text-ink">
                 {isCurrent ? 'This month: ' : 'That month: '}
-                <span className="font-semibold">{plural(insights.sessions, 'session')}</span>,{' '}
-                <span className="font-semibold">{formatTotal(insights.seconds)}</span> across{' '}
+                <span className="font-medium">{plural(insights.sessions, 'session')}</span>,{' '}
+                <span className="font-medium">{formatTotal(insights.seconds)}</span> across{' '}
                 {plural(insights.daysSat, 'day')}.
                 {insights.previous.sessions > 0 ? (
                   <span className="text-ink-muted">
@@ -158,7 +158,7 @@ export default function InsightsPage() {
                 { label: 'Days sat', value: String(insights.daysSat) },
               ].map((stat) => (
                 <div key={stat.label} className="rounded-xl bg-overlay/[0.04] px-2 py-3 text-center">
-                  <p className="text-[1.0625rem] font-semibold leading-none tracking-[-0.02em] text-ink">{stat.value}</p>
+                  <p className="text-[1.0625rem] font-medium leading-none tracking-[-0.02em] text-ink">{stat.value}</p>
                   <p className="mt-1.5 text-label leading-none text-ink-muted">{stat.label}</p>
                 </div>
               ))}
@@ -286,22 +286,22 @@ export default function InsightsPage() {
                 <ul className="space-y-2.5 text-caption leading-relaxed text-ink">
                   {insights.favourite ? (
                     <li>
-                      Your favourite was <span className="font-semibold">{sessionTitle(insights.favourite.meditationId)}</span>
+                      Your favourite was <span className="font-medium">{sessionTitle(insights.favourite.meditationId)}</span>
                       <span className="text-ink-muted"> ({plural(insights.favourite.count, 'time')}).</span>
                     </li>
                   ) : null}
                   {insights.usualTime ? (
                     <li>
-                      You usually sit <span className="font-semibold">{TIME_OF_DAY_LABELS[insights.usualTime]}</span>.
+                      You usually sit <span className="font-medium">{TIME_OF_DAY_LABELS[insights.usualTime]}</span>.
                     </li>
                   ) : null}
                   <li>
-                    Your longest session was <span className="font-semibold">{formatTotal(insights.longestSeconds)}</span>.
+                    Your longest session was <span className="font-medium">{formatTotal(insights.longestSeconds)}</span>.
                   </li>
                   {insights.weeks.total > 0 ? (
                     <li>
                       You met your goal of {plural(weeklyGoalDays, 'day')} a week in{' '}
-                      <span className="font-semibold">
+                      <span className="font-medium">
                         {insights.weeks.met} of {plural(insights.weeks.total, 'week')}
                       </span>
                       .

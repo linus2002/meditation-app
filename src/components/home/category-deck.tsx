@@ -25,7 +25,7 @@ export function CategoryDeck({ cards }: { cards: DeckCard[] }) {
                 className="flex items-center justify-between gap-3 rounded-[18px] border border-overlay/25 px-4 py-2.5 transition-colors duration-150 hover:border-overlay/45 hover:bg-overlay/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
               >
                 <div className="min-w-0">
-                  <h2 className="text-[0.9375rem] font-semibold leading-[1.2] text-ink">
+                  <h2 className="text-[0.9375rem] font-medium leading-[1.2] text-ink">
                     {card.title}
                   </h2>
                   <p className="mt-0.5 truncate text-caption leading-snug text-ink-muted">

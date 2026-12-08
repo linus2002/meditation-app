@@ -44,7 +44,7 @@ export function CodeInput({ value, onChange, onComplete, disabled, invalid }: Co
             <span
               key={index}
               className={cn(
-                'flex h-14 items-center justify-center rounded-xl border bg-overlay/[0.05] text-[1.25rem] font-semibold text-ink transition-colors',
+                'flex h-14 items-center justify-center rounded-xl border bg-overlay/[0.05] text-[1.25rem] font-medium text-ink transition-colors',
                 invalid
                   ? 'border-destructive/70'
                   : current

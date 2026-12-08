@@ -49,7 +49,7 @@ export function ProgramSessionCard({ session, position, image, scrim, done = fal
         href={`/player/${session.id}`}
         className="mt-auto before:absolute before:inset-0 before:rounded-[10px] before:content-[''] focus-visible:outline-none focus-visible:before:ring-2 focus-visible:before:ring-inset focus-visible:before:ring-focus/70"
       >
-        <span className="relative line-clamp-2 text-[0.9375rem] font-semibold leading-tight text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.35)]">
+        <span className="relative line-clamp-2 text-[0.9375rem] font-medium leading-tight text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.35)]">
           {session.title}
         </span>
         <span className="relative mt-1 block text-label leading-none text-white/80">

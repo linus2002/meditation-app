@@ -42,14 +42,14 @@ export function GuestHelp() {
       <ul className="mt-4 space-y-2.5">
         {tips.map((tip) => (
           <li key={tip.title} className="rounded-tile bg-surface p-4">
-            <p className="text-body-sm font-semibold leading-tight text-ink">{tip.title}</p>
+            <p className="text-body-sm font-medium leading-tight text-ink">{tip.title}</p>
             <p className="mt-1 text-caption leading-relaxed text-ink-muted">{tip.body}</p>
           </li>
         ))}
       </ul>
 
       <div className="mt-5 rounded-tile bg-surface p-4">
-        <p className="text-body-sm font-semibold leading-tight text-ink">Still stuck?</p>
+        <p className="text-body-sm font-medium leading-tight text-ink">Still stuck?</p>
         <p className="mt-1 text-caption leading-relaxed text-ink-muted">
           {SUPPORT_EMAIL
             ? 'Write to the Serenity team and say which email address you’re signing in with.'

@@ -27,13 +27,18 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const sheetVariants = cva(
-  'fixed z-50 bg-canvas-raised shadow-tile transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
+  'fixed z-50 bg-canvas text-ink shadow-tile transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
   {
     variants: {
       side: {
         top: 'inset-x-0 top-0 border-b border-overlay/10 data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top',
+        /*
+         * The agreed bottom sheet: the page's own canvas, one 2rem radius, the
+         * phone column's width, and room for the gesture bar. Sheets add only
+         * their height limits and scrolling.
+         */
         bottom:
-          'inset-x-0 bottom-0 rounded-t-[2rem] border-t border-overlay/10 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
+          'inset-x-0 bottom-0 mx-auto max-w-[430px] rounded-t-[2rem] border-none px-5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-3 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
         left: 'inset-y-0 left-0 h-full w-3/4 border-r border-overlay/10 data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm',
         right:
           'inset-y-0 right-0 h-full w-3/4 border-l border-overlay/10 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm',
@@ -74,6 +79,12 @@ const SheetContent = React.forwardRef<
 ));
 SheetContent.displayName = SheetPrimitive.Content.displayName;
 
+/** The grab handle at the top of every bottom sheet. */
+const SheetHandle = ({ className }: { className?: string }) => (
+  <div aria-hidden="true" className={cn('relative mx-auto mb-5 h-1 w-10 rounded-full bg-overlay/30', className)} />
+);
+SheetHandle.displayName = 'SheetHandle';
+
 const SheetHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div className={cn('flex flex-col space-y-1.5 p-6 text-left', className)} {...props} />
 );
@@ -85,7 +96,7 @@ const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Title
     ref={ref}
-    className={cn('text-lg font-semibold text-ink', className)}
+    className={cn('text-[1.25rem] font-medium leading-tight text-ink', className)}
     {...props}
   />
 ));
@@ -97,7 +108,7 @@ const SheetDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Description
     ref={ref}
-    className={cn('text-sm text-ink-muted', className)}
+    className={cn('mt-1 text-caption leading-relaxed text-ink-muted', className)}
     {...props}
   />
 ));
@@ -108,6 +119,7 @@ export {
   SheetTrigger,
   SheetClose,
   SheetContent,
+  SheetHandle,
   SheetHeader,
   SheetTitle,
   SheetDescription,

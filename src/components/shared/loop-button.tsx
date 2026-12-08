@@ -23,13 +23,13 @@ export function LoopButton({
       type="button"
       onClick={onToggle}
       aria-pressed={loop}
-      aria-label={loop ? 'Loop on' : 'Loop off'}
-      title={loop ? 'Loop on' : 'Loop off'}
+      aria-label="Loop"
+      title="Loop"
       className={cn(
         'flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
         loop
-          ? 'bg-aurora-blue text-white'
+          ? 'bg-aurora-blue-strong text-white'
           : 'text-ink-muted hover:bg-overlay/[0.06] hover:text-ink',
         className,
       )}

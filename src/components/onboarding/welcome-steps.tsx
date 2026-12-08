@@ -70,7 +70,7 @@ export function WelcomeIntro({ onNext, onSkip }: { onNext: () => void; onSkip: (
           type="button"
           onClick={onSkip}
           style={reveal(480).style}
-          className="reveal mt-[clamp(10px,1.9vh,16px)] h-[clamp(50px,7vh,56px)] w-full rounded-full border border-overlay/30 text-[0.9375rem] font-semibold text-ink transition-colors duration-150 hover:border-overlay/55 hover:bg-overlay/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="reveal mt-[clamp(10px,1.9vh,16px)] h-[clamp(50px,7vh,56px)] w-full rounded-full border border-overlay/30 text-[0.9375rem] font-medium text-ink transition-colors duration-150 hover:border-overlay/55 hover:bg-overlay/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           Skip the tour
         </button>
@@ -152,7 +152,7 @@ export function WelcomeLibrary({ onNext }: { onNext: () => void }) {
       <div className="relative mt-auto px-7 pb-[clamp(24px,4.4vh,40px)]">
         <h2
           style={reveal(0).style}
-          className="reveal text-[clamp(1.625rem,8.2vw,2.0625rem)] font-semibold leading-[1.24] tracking-[-0.02em] text-ink"
+          className="reveal text-[clamp(1.625rem,8.2vw,2.0625rem)] font-medium leading-[1.24] tracking-[-0.02em] text-ink"
         >
           Sessions, sleep sounds, breathing and stories
           <span className="text-aurora-blush"> — all in one quiet place.</span>
@@ -234,13 +234,13 @@ export function WelcomeFeatures({ onNext }: { onNext: () => void }) {
       <div className="relative mt-auto px-7 pb-[clamp(24px,4.4vh,40px)]">
         <p
           style={reveal(0).style}
-          className="reveal text-caption font-semibold text-aurora-blue"
+          className="reveal text-caption font-medium text-accent-text"
         >
           New in Serenity
         </p>
         <h2
           style={reveal(100).style}
-          className="reveal mt-3 text-[clamp(1.625rem,8.2vw,2.0625rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink"
+          className="reveal mt-3 text-[clamp(1.625rem,8.2vw,2.0625rem)] font-medium leading-[1.2] tracking-[-0.02em] text-ink"
         >
           More ways to <span className="block text-aurora-green">feel better</span>
         </h2>
@@ -260,7 +260,7 @@ export function WelcomeFeatures({ onNext }: { onNext: () => void }) {
                 )}
               </span>
               <div className="min-w-0 pt-0.5">
-                <p className="text-[0.9375rem] font-semibold leading-tight text-ink">{title}</p>
+                <p className="text-[0.9375rem] font-medium leading-tight text-ink">{title}</p>
                 <p className="mt-1 text-caption leading-snug text-ink-muted">{body}</p>
               </div>
             </li>
@@ -299,9 +299,9 @@ export function WelcomeIntent({ onDone }: { onDone: () => void }) {
         >
           <span className="block font-light">Calm,</span>
           <span className="block font-light">
-            one <span className="font-semibold">breath</span>
+            one <span className="font-medium">breath</span>
           </span>
-          <span className="block font-semibold">at a time</span>
+          <span className="block font-medium">at a time</span>
         </h1>
 
         <p

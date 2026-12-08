@@ -56,7 +56,7 @@ export function MeditationCard({ meditation, plain = false }: { meditation: Medi
         >
           <p
             className={cn(
-              'truncate text-body-sm font-semibold leading-tight text-ink',
+              'truncate text-body-sm font-medium leading-tight text-ink',
               plain && 'group-hover:underline group-hover:underline-offset-2',
             )}
           >

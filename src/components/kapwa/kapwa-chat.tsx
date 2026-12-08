@@ -9,6 +9,7 @@ import { CHAT_END_CLASS, ChatDock } from '@/components/layout/chat-dock';
 import { ScreenHeader } from '@/components/layout/screen-header';
 import { useUndo } from '@/components/layout/undo-toast';
 import { KapwaIcon } from '@/components/kapwa/kapwa-icon';
+import { ChipGroup } from '@/components/shared/chip';
 import { PracticeRunner } from '@/components/kapwa/practice-runner';
 import { allSessions, getMeditation, meditations } from '@/data/meditations';
 import { programs } from '@/data/programs';
@@ -527,26 +528,21 @@ export function KapwaChat() {
             ? 'An AI guide — not a person or a therapist. Messages are sent to our AI service to reply, and the chat history is kept on this phone.'
             : tr(lang, 'A simple built-in guide — not a person or an AI. Your chat stays on this phone.')}
         </p>
-        <div role="group" aria-label={tr(lang, 'Kapwa’s language')} className="mt-3 flex flex-wrap justify-center gap-1.5">
-          {kapwaLanguages.map((language) => (
-            <button
-              key={language.id}
-              type="button"
-              lang={language.id}
-              aria-pressed={lang === language.id}
-              onClick={() => chooseLanguage(language.id)}
-              className={cn(
-                'rounded-full px-3 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-                lang === language.id
-                  ? 'bg-aurora-blue font-semibold text-white'
-                  : 'border border-overlay/15 text-ink-soft hover:bg-overlay/[0.05] hover:text-ink',
-              )}
-            >
-              {language.name}
-              {language.beta ? <span className="ml-1 text-[0.7rem] font-normal opacity-80">Beta</span> : null}
-            </button>
-          ))}
-        </div>
+        <ChipGroup
+          label={tr(lang, 'Kapwa’s language')}
+          className="mt-3 justify-center"
+          options={kapwaLanguages.map((language) => ({
+            value: language.id,
+            label: (
+              <>
+                <span lang={language.id}>{language.name}</span>
+                {language.beta ? <span className="text-label font-normal opacity-80">Beta</span> : null}
+              </>
+            ),
+          }))}
+          value={lang}
+          onChange={chooseLanguage}
+        />
         {hydrated && consent ? (
           <p className="mt-1 text-label leading-relaxed text-ink-faint">
             {consent === 'yes'
@@ -555,7 +551,7 @@ export function KapwaChat() {
             <button
               type="button"
               onClick={toggleActivity}
-              className="inline-block py-1 font-semibold text-ink-soft underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+              className="inline-block py-1 font-medium text-ink-soft underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
             >
               {tr(lang, consent === 'yes' ? 'Turn off' : 'Turn on')}
             </button>
@@ -604,7 +600,7 @@ export function KapwaChat() {
             </li>
           ) : (
             <li key={message.id} className="flex justify-end pl-12">
-              <p className="rounded-2xl rounded-br-md bg-action-pill px-3.5 py-2.5 text-body-sm leading-relaxed text-white">
+              <p className="rounded-2xl rounded-br-md bg-action-strong px-3.5 py-2.5 text-body-sm leading-relaxed text-white">
                 <span className="sr-only">You: </span>
                 {message.text}
               </p>
@@ -693,7 +689,7 @@ export function KapwaChat() {
           type="submit"
           disabled={!draft.trim()}
           aria-label={tr(lang, 'Send')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-aurora-blue text-white shadow-pill transition-opacity disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-aurora-blue-strong text-white shadow-pill transition-opacity disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           <Send className="h-[18px] w-[18px]" strokeWidth={1.8} />
         </button>
@@ -749,7 +745,7 @@ function ActionLink({
       <button
         type="button"
         onClick={() => onRun(practice.id)}
-        className={cn(className, 'flex items-center gap-1.5 bg-aurora-blue text-white hover:bg-aurora-blue/90')}
+        className={cn(className, 'flex items-center gap-1.5 bg-aurora-blue-strong text-white hover:bg-aurora-blue/90')}
       >
         <Play className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
         {tr(lang, 'Start, guided · {minutes} min', { minutes: practice.minutes })}
@@ -785,7 +781,7 @@ function ActionLink({
         <Phone className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
         <span className="flex min-w-0 flex-col">
           <span className="text-body-sm text-ink-soft">{tr(lang, 'Call {label}', { label: tr(lang, label) })}</span>
-          <span className="text-[1rem] font-semibold tabular-nums">{display}</span>
+          <span className="text-[1rem] font-medium tabular-nums">{display}</span>
         </span>
       </a>
     );

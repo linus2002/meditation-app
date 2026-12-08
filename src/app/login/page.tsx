@@ -106,7 +106,7 @@ export default function LoginPage() {
         <button
           type="button"
           onClick={goHome}
-          className="mx-auto mt-6 block rounded-full px-3 py-1 text-body-sm font-medium text-ink transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="mx-auto mt-6 flex min-h-10 items-center rounded-full px-4 text-body-sm font-medium text-ink transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           Browse as a guest
         </button>
@@ -115,7 +115,7 @@ export default function LoginPage() {
         </p>
         <Link
           href="/help"
-          className="mx-auto mt-4 block w-fit rounded-full px-3 py-1 text-label font-medium text-ink-muted underline underline-offset-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="mx-auto mt-3 flex min-h-10 w-fit items-center rounded-full px-4 text-label font-medium text-ink-muted underline underline-offset-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           Trouble signing in? Get help
         </Link>

@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { GradientButton } from '@/components/shared/gradient-button';
+import { SheetHandle } from '@/components/ui/sheet';
 import { MIN_RECORDED_SECONDS } from '@/data/stats';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 
@@ -67,9 +68,11 @@ export function EndSessionPrompt({ open, secondsSoFar, onKeepGoing, onEnd }: End
         aria-modal="true"
         aria-labelledby="end-session-title"
         aria-describedby="end-session-note"
-        className="relative w-full max-w-[430px] rounded-t-[24px] bg-surface px-6 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-6 shadow-pill"
+        // The same look as every bottom sheet (ui/sheet): canvas, 2rem corners, handle.
+        className="relative w-full max-w-[430px] rounded-t-[2rem] bg-canvas px-5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-3 text-ink shadow-tile"
       >
-        <h2 id="end-session-title" className="text-[1.25rem] font-semibold leading-tight text-ink">
+        <SheetHandle />
+        <h2 id="end-session-title" className="text-[1.25rem] font-medium leading-tight text-ink">
           End this session?
         </h2>
         <p id="end-session-note" className="mt-2 text-body-sm leading-relaxed text-ink-muted">

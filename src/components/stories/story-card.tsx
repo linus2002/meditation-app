@@ -35,7 +35,7 @@ export function StoryCard({ story }: { story: Story }) {
           href={`/stories/${story.id}`}
           className="static before:absolute before:inset-0 before:rounded-[6px] before:content-[''] focus-visible:outline-none focus-visible:before:ring-2 focus-visible:before:ring-focus/70"
         >
-          <p className="truncate text-body-sm font-semibold leading-tight text-ink group-hover:underline group-hover:underline-offset-2">{story.title}</p>
+          <p className="truncate text-body-sm font-medium leading-tight text-ink group-hover:underline group-hover:underline-offset-2">{story.title}</p>
         </Link>
         <p className="mt-0.5 truncate text-label leading-tight text-ink-muted">
           {story.description}

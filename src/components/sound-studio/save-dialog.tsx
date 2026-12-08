@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import { SoundscapeArt } from '@/components/sound-studio/sound-art';
 import { GradientButton } from '@/components/shared/gradient-button';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle } from '@/components/ui/sheet';
 import { useSoundscapes } from '@/hooks/use-soundscapes';
 import {
   cleanName,
@@ -17,7 +17,7 @@ import {
 } from '@/lib/sound-studio';
 
 const sheetClass =
-  'mx-auto max-h-[92dvh] max-w-[430px] overflow-y-auto border-none bg-canvas px-5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-3 text-ink';
+  'max-h-[92dvh] overflow-y-auto';
 const fieldClass =
   'w-full rounded-2xl bg-surface px-4 text-body-sm text-ink placeholder:text-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70';
 
@@ -79,11 +79,11 @@ export function SaveSoundscapeDialog({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className={sheetClass}>
-        <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-overlay/30" />
-        <SheetTitle className="mt-5 text-[1.25rem] font-medium leading-tight">
+        <SheetHandle />
+        <SheetTitle>
           {existing ? 'Save soundscape' : 'Save your soundscape'}
         </SheetTitle>
-        <SheetDescription className="mt-1 text-caption leading-relaxed text-ink-muted">
+        <SheetDescription>
           Every sound and its level is kept, with the length and fades, ready to play again.
         </SheetDescription>
 
@@ -164,8 +164,8 @@ export function RenameSoundscapeDialog({
   return (
     <Sheet open={soundscape !== null} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className={sheetClass}>
-        <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-overlay/30" />
-        <SheetTitle className="mt-5 text-[1.25rem] font-medium leading-tight">Rename soundscape</SheetTitle>
+        <SheetHandle />
+        <SheetTitle>Rename soundscape</SheetTitle>
         <SheetDescription className="sr-only">Give this soundscape a new name.</SheetDescription>
         <form
           onSubmit={(event) => {

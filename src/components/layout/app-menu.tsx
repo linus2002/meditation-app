@@ -81,7 +81,7 @@ export function AppMenu() {
               </AvatarFallback>
             </Avatar>
             <span className="min-w-0">
-              <span className="block truncate text-[1.0625rem] font-semibold leading-tight text-ink">
+              <span className="block truncate text-[1.0625rem] font-medium leading-tight text-ink">
                 {shownName ?? 'Your practice'}
               </span>
               <span className="mt-0.5 block text-label text-ink-muted">View profile</span>

@@ -361,7 +361,7 @@ function FeedSlide({
           onClick={() => onToggleLike()}
           aria-pressed={liked}
           aria-label={
-            (liked ? `Unlike ${video.title}` : `Like ${video.title}`) +
+            `Like ${video.title}` +
             (likeCount !== null ? `, ${likeCount} ${likeCount === 1 ? 'like' : 'likes'}` : '')
           }
           className="flex w-14 flex-col items-center gap-1 text-white transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
@@ -380,7 +380,7 @@ function FeedSlide({
           type="button"
           onClick={onToggleMute}
           aria-pressed={!muted}
-          aria-label={muted ? 'Turn on sound' : 'Mute'}
+          aria-label="Sound"
           className="flex w-14 flex-col items-center gap-1 text-white transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           {muted ? (
@@ -393,7 +393,7 @@ function FeedSlide({
       </div>
 
       <div className="pointer-events-none absolute bottom-[calc(env(safe-area-inset-bottom,0px)+24px)] left-4 right-20 text-white">
-        <p className="text-[1.0625rem] font-semibold leading-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
+        <p className="text-[1.0625rem] font-medium leading-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
           {video.title}
         </p>
         <p className="mt-1 text-[0.6875rem] font-light leading-none text-white/75">{video.eyebrow}</p>

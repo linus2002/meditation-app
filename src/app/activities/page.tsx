@@ -94,7 +94,7 @@ export default function ActivitiesPage() {
         ) : (
         <div className="relative -ml-[7vw] aspect-square w-[56vw] max-w-[240px] shrink-0">
           <ProgressArc value={day.completion} />
-          <p className="absolute left-[13%] top-1/2 -translate-y-1/2 text-[clamp(1.375rem,7.9vw,1.9375rem)] font-semibold leading-none tracking-[-0.02em] text-ink">
+          <p className="absolute left-[13%] top-1/2 -translate-y-1/2 text-[clamp(1.375rem,7.9vw,1.9375rem)] font-medium leading-none tracking-[-0.02em] text-ink">
             {formatPercent(day.completion)}
           </p>
         </div>

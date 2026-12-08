@@ -186,7 +186,7 @@ export function PictureTray({
               type="button"
               onClick={() => onRemove(item.key)}
               aria-label={`Remove picture ${index + 1}`}
-              className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="tap-target absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <X className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
             </button>

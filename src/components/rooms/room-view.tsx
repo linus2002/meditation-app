@@ -10,7 +10,7 @@ import { INK, PALETTE, RoomCircle, seatColour } from '@/components/rooms/room-ci
 import { creatorKey } from '@/components/rooms/rooms-home';
 import { GradientButton } from '@/components/shared/gradient-button';
 import { SkeletonList } from '@/components/shared/skeleton';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle } from '@/components/ui/sheet';
 import { meditations } from '@/data/meditations';
 import { currentPath, loginHref, useAccountStatus } from '@/hooks/use-account';
 import { useBack } from '@/hooks/use-back';
@@ -360,7 +360,7 @@ function LiveRoom({
           >
             <MessageCircle className="h-[18px] w-[18px]" strokeWidth={1.8} />
             {unread > 0 ? (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-aurora-blue px-1 text-[0.625rem] font-medium tabular-nums text-white">
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-aurora-blue-strong px-1 text-label font-medium tabular-nums text-white">
                 {unread > 9 ? '9+' : unread}
               </span>
             ) : null}
@@ -385,16 +385,18 @@ function LiveRoom({
       </div>
 
       <Sheet open={chatOpen} onOpenChange={setChatOpen}>
-        <SheetContent data-theme="dark" className="mx-auto max-h-[80dvh] max-w-[430px] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-6">
-          <SheetTitle className="text-[1.0625rem] font-medium text-ink">Chat</SheetTitle>
+        <SheetContent data-theme="dark" className="max-h-[80dvh]">
+          <SheetHandle />
+          <SheetTitle>Chat</SheetTitle>
           <SheetDescription className="mt-1 text-label text-ink-faint">Only people here now see it, and it isn’t kept.</SheetDescription>
           <Chat room={room} userId={userId} />
         </SheetContent>
       </Sheet>
 
       <Sheet open={peopleOpen && room.isHost} onOpenChange={setPeopleOpen}>
-        <SheetContent data-theme="dark" className="mx-auto max-h-[80dvh] max-w-[430px] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-6">
-          <SheetTitle className="text-[1.0625rem] font-medium text-ink">In the room · {room.members.length}</SheetTitle>
+        <SheetContent data-theme="dark" className="max-h-[80dvh]">
+          <SheetHandle />
+          <SheetTitle>In the room · {room.members.length}</SheetTitle>
           <SheetDescription className="mt-1 text-label text-ink-faint">Everyone here right now.</SheetDescription>
           <ul className="mt-4 max-h-[60dvh] space-y-1 overflow-y-auto">
             {room.members.map((member) => {
@@ -426,7 +428,8 @@ function LiveRoom({
       </Sheet>
 
       <Sheet open={pickerOpen && room.isHost} onOpenChange={setPickerOpen}>
-        <SheetContent data-theme="dark" className="mx-auto max-h-[80dvh] max-w-[430px] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-6">
+        <SheetContent data-theme="dark" className="max-h-[80dvh]">
+          <SheetHandle />
           <SheetTitle className="sr-only">Choose a session</SheetTitle>
           <SheetDescription className="sr-only">Everyone hears it from the same moment.</SheetDescription>
           <SessionPicker
@@ -497,7 +500,7 @@ function SessionControls({
             setNeedsTap(false);
             start(elapsed);
           }}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-aurora-blue py-2.5 text-caption font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-aurora-blue-strong py-2.5 text-caption font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           <Volume2 className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
           Tap to listen
@@ -620,8 +623,11 @@ function PeopleSummary({
       {body}
     </button>
   ) : (
-    <div className="flex max-w-full items-center gap-2" aria-label={`${count} in the room: ${text}`}>
-      {body}
+    <div className="flex max-w-full items-center gap-2">
+      <span aria-hidden="true" className="contents">
+        {body}
+      </span>
+      <span className="sr-only">{`${count} in the room: ${text}`}</span>
     </div>
   );
 }
@@ -654,7 +660,7 @@ function SessionPicker({ onPick, selectedId }: { onPick: (session: RoomSession) 
                 )}
               >
                 {selected ? (
-                  <Check className="h-3.5 w-3.5 shrink-0 text-aurora-blue" strokeWidth={2.4} aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 shrink-0 text-accent-text" strokeWidth={2.4} aria-hidden="true" />
                 ) : (
                   <Play className="h-3.5 w-3.5 shrink-0 fill-current text-ink-muted" aria-hidden="true" />
                 )}
@@ -690,7 +696,7 @@ function Chat({ room, userId }: { room: Room; userId: string }) {
               <span
                 className={cn(
                   'mt-0.5 max-w-[85%] rounded-2xl px-3 py-2 text-caption leading-snug',
-                  message.userId === userId ? 'bg-aurora-blue text-white' : 'bg-surface text-ink',
+                  message.userId === userId ? 'bg-aurora-blue-strong text-white' : 'bg-surface text-ink',
                 )}
               >
                 {message.text}
@@ -723,7 +729,7 @@ function Chat({ room, userId }: { room: Room; userId: string }) {
           type="submit"
           disabled={!draft.trim()}
           aria-label="Send"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-aurora-blue text-white disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-aurora-blue-strong text-white disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           <Send className="h-4 w-4" strokeWidth={1.8} />
         </button>

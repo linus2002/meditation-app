@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { HeartOff } from 'lucide-react';
 
 import { ScreenHeader } from '@/components/layout/screen-header';
+import { EmptyState } from '@/components/shared/empty-state';
 import { GradientButton } from '@/components/shared/gradient-button';
 import { MeditationCard } from '@/components/shared/meditation-card';
 import { SectionTitle } from '@/components/shared/section-title';
@@ -62,18 +63,16 @@ export default function FavoritesPage() {
             ) : null}
           </>
         ) : (
-          <div className="flex flex-col items-center py-10 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-overlay/[0.06]">
-              <HeartOff className="h-6 w-6 text-ink-muted" strokeWidth={1.5} />
-            </span>
-            <p className="mt-4 text-[0.9375rem] font-medium text-ink">Nothing saved yet</p>
-            <p className="mt-1.5 max-w-[250px] text-caption leading-relaxed text-ink-muted">
-              Tap the heart on any session or story and it will wait for you here.
-            </p>
-            <GradientButton asChild className="mt-6 h-11 px-7 text-body-sm">
-              <Link href="/discover">Browse sessions</Link>
-            </GradientButton>
-          </div>
+          <EmptyState
+            icon={HeartOff}
+            title="Nothing saved yet"
+            body="Tap the heart on any session or story and it will wait for you here."
+            action={
+              <GradientButton asChild className="mt-6 h-11 px-7 text-body-sm">
+                <Link href="/discover">Browse sessions</Link>
+              </GradientButton>
+            }
+          />
         )}
       </div>
 

@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Check, Heart, Pause, Play, Plus, Search, X } from 'lucide-react';
 
+import { ChipGroup } from '@/components/shared/chip';
 import { SoundIcon } from '@/components/sound-studio/sound-art';
 import { SOUND_CATEGORIES, STUDIO_SOUNDS, type SoundCategoryId, type StudioSound } from '@/data/sound-library';
 import { useSoundscapes } from '@/hooks/use-soundscapes';
@@ -11,12 +12,6 @@ import { cn } from '@/lib/utils';
 import { useSoundStudio } from '@/providers/sound-studio-provider';
 
 type Filter = 'all' | 'favorites' | SoundCategoryId;
-
-const chip = (active: boolean) =>
-  cn(
-    'shrink-0 rounded-full px-3.5 py-2 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-    active ? 'bg-aurora-blue text-white' : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-  );
 
 const roundButton =
   'tap-target flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70';
@@ -83,31 +78,26 @@ export function SoundLibrary({ className }: { className?: string }) {
         ) : null}
       </label>
 
-      <div role="group" aria-label="Sound categories" className="rail -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
-        <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')} className={chip(filter === 'all')}>
-          All
-        </button>
-        <button
-          type="button"
-          aria-pressed={filter === 'favorites'}
-          onClick={() => setFilter('favorites')}
-          className={cn(chip(filter === 'favorites'), 'flex items-center gap-1.5')}
-        >
-          <Heart className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-          Favorites
-        </button>
-        {SOUND_CATEGORIES.map((category) => (
-          <button
-            key={category.id}
-            type="button"
-            aria-pressed={filter === category.id}
-            onClick={() => setFilter(category.id)}
-            className={chip(filter === category.id)}
-          >
-            {category.name}
-          </button>
-        ))}
-      </div>
+      <ChipGroup
+        label="Sound categories"
+        scroll
+        className="mt-3 pb-1"
+        options={[
+          { value: 'all', label: 'All' },
+          {
+            value: 'favorites',
+            label: (
+              <>
+                <Heart className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                Favorites
+              </>
+            ),
+          },
+          ...SOUND_CATEGORIES.map((category) => ({ value: category.id, label: category.name })),
+        ]}
+        value={filter}
+        onChange={(next: Filter) => setFilter(next)}
+      />
 
       {full ? (
         <p className="mt-3 rounded-xl bg-overlay/[0.06] px-3.5 py-2.5 text-caption leading-relaxed text-ink-muted">
@@ -183,8 +173,8 @@ function SoundCard({
         type="button"
         onClick={onFavorite}
         aria-pressed={favorite}
-        aria-label={`${favorite ? 'Remove' : 'Add'} ${sound.name} ${favorite ? 'from' : 'to'} favorites`}
-        className={cn(roundButton, favorite ? 'text-aurora-blue' : 'text-ink-faint hover:text-ink')}
+        aria-label={`Favorite ${sound.name}`}
+        className={cn(roundButton, favorite ? 'text-accent-text' : 'text-ink-faint hover:text-ink')}
       >
         <Heart className={cn('h-4 w-4', favorite && 'fill-current')} strokeWidth={1.8} />
       </button>
@@ -192,7 +182,7 @@ function SoundCard({
         type="button"
         onClick={onAudition}
         aria-pressed={auditioning}
-        aria-label={auditioning ? `Stop previewing ${sound.name}` : `Preview ${sound.name}`}
+        aria-label={`Preview ${sound.name}`}
         className={cn(roundButton, auditioning ? 'bg-overlay/[0.1] text-ink' : 'text-ink-muted hover:text-ink')}
       >
         {auditioning ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 translate-x-[1px] fill-current" />}
@@ -202,11 +192,11 @@ function SoundCard({
         onClick={onToggle}
         disabled={!added && !canAdd}
         aria-pressed={added}
-        aria-label={added ? `Remove ${sound.name} from the soundscape` : `Add ${sound.name} to the soundscape`}
+        aria-label={`Add ${sound.name} to the soundscape`}
         className={cn(
           roundButton,
           'disabled:opacity-30',
-          added ? 'bg-aurora-green text-white' : 'bg-overlay/[0.08] text-ink hover:bg-overlay/[0.14]',
+          added ? 'bg-aurora-green-strong text-white' : 'bg-overlay/[0.08] text-ink hover:bg-overlay/[0.14]',
         )}
       >
         {added ? <Check className="h-4 w-4" strokeWidth={2.2} /> : <Plus className="h-4 w-4" strokeWidth={2.2} />}

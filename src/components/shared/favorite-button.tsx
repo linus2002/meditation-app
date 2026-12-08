@@ -41,7 +41,7 @@ export function FavoriteButton({
     <button
       type="button"
       aria-pressed={active}
-      aria-label={active ? `Remove ${title} from saved` : `Save ${title}`}
+      aria-label={`Save ${title}`}
       onClick={toggle}
       className={cn(
         'flex shrink-0 items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 active:scale-95',

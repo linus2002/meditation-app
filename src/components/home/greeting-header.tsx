@@ -40,7 +40,7 @@ export function GreetingHeader() {
           {/* The day's reflection, one tap from the top of the app. */}
           <Link
             href="/reflections"
-            className="tap-target mr-1 flex h-8 items-center rounded-[6px] border border-aurora-blue px-3.5 text-caption font-semibold leading-none text-aurora-blue hover:bg-aurora-blue/10 transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+            className="tap-target mr-1 flex h-8 items-center rounded-full border border-accent-text px-3.5 text-caption font-medium leading-none text-accent-text hover:bg-aurora-blue/10 transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           >
             Reflect
           </Link>
@@ -68,7 +68,7 @@ export function GreetingHeader() {
        * Always two lines: the greeting with the reader's first name, then the
        * invitation. A long name is cut short rather than pushing onto a third.
        */}
-      <h1 className="mt-3 text-[clamp(1.25rem,5.8vw,1.5rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink">
+      <h1 className="mt-3 text-[clamp(1.25rem,5.8vw,1.5rem)] font-medium leading-[1.2] tracking-[-0.02em] text-ink">
         <span className="block truncate">
           {now ? timeOfDayGreeting(now.getHours()) : 'Hello'}
           {hydrated && firstName ? `, ${firstName}` : ','}

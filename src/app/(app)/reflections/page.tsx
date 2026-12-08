@@ -6,6 +6,7 @@ import { NotebookPen, Trash2 } from 'lucide-react';
 import { ScreenHeader } from '@/components/layout/screen-header';
 import { useUndo } from '@/components/layout/undo-toast';
 import { ReflectionCard } from '@/components/reflections/reflection-card';
+import { EmptyState } from '@/components/shared/empty-state';
 import { SectionTitle } from '@/components/shared/section-title';
 import { SkeletonList } from '@/components/shared/skeleton';
 import { formatEntryDate, reflectionWeights, weightLabel } from '@/data/reflections';
@@ -80,15 +81,13 @@ export default function ReflectionsPage() {
         {!hydrated ? (
           <SkeletonList count={3} itemClassName="h-[96px]" className="mt-3" />
         ) : reflections.length === 0 ? (
-          <div className="mt-3 rounded-tile bg-surface px-4 py-8 text-center">
-            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-overlay/[0.06]">
-              <NotebookPen className="h-5 w-5 text-ink-soft" strokeWidth={1.6} />
-            </span>
-            <p className="mt-3.5 text-body-sm font-medium text-ink">Nothing written yet</p>
-            <p className="mx-auto mt-1.5 max-w-[240px] text-label leading-relaxed text-ink-muted">
-A new prompt arrives each day, and what you write stays on this device.
-            </p>
-          </div>
+          <EmptyState
+            tone="card"
+            className="mt-3"
+            icon={NotebookPen}
+            title="Nothing written yet"
+            body="A new prompt arrives each day, and what you write stays on this device."
+          />
         ) : (
           <ul className="mt-3 space-y-2.5">
             {reflections.map((entry) => (

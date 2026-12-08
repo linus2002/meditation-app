@@ -75,7 +75,7 @@ export function RoomsHome() {
 
       <section aria-labelledby="start-room" className="mx-5 mt-6 rounded-tile bg-surface p-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-aurora-blue/15 text-aurora-blue">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-aurora-blue/15 text-accent-text">
             <Users className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
           </span>
           <div>

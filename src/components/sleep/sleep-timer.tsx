@@ -3,9 +3,9 @@
 import * as React from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 
+import { ChipGroup } from '@/components/shared/chip';
 import { Progress } from '@/components/ui/progress';
 import { formatClock } from '@/lib/format';
-import { cn } from '@/lib/utils';
 
 const PRESETS = [5, 10, 15, 30, 60];
 
@@ -88,24 +88,13 @@ export function SleepTimer({ onComplete }: { onComplete?: () => void }) {
 
       <Progress value={total > 0 ? (elapsed / total) * 100 : 0} className="mt-4" />
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {PRESETS.map((preset) => (
-          <button
-            key={preset}
-            type="button"
-            onClick={() => choosePreset(preset)}
-            aria-pressed={minutes === preset}
-            className={cn(
-              'rounded-full px-3.5 py-1.5 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-              minutes === preset
-                ? 'bg-aurora-blue text-white'
-                : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-            )}
-          >
-            {preset} min
-          </button>
-        ))}
-      </div>
+      <ChipGroup
+        label="Timer length"
+        className="mt-4"
+        options={PRESETS.map((preset) => ({ value: preset, label: `${preset} min` }))}
+        value={minutes}
+        onChange={choosePreset}
+      />
     </div>
   );
 }

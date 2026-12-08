@@ -162,7 +162,7 @@ export function HandPhoneShowcase() {
         {/* Giant outline word behind the stage */}
         <p
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[3vh] select-none whitespace-nowrap text-center text-[18vw] font-semibold leading-none tracking-[-0.05em] text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.35)]"
+          className="pointer-events-none absolute inset-x-0 top-[3vh] select-none whitespace-nowrap text-center text-[18vw] font-medium leading-none tracking-[-0.05em] text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.35)]"
         >
           breathe
         </p>
@@ -224,7 +224,7 @@ export function HandPhoneShowcase() {
                 <span className="mx-1.5 text-white/40">/</span>
                 <span className="tabular-nums">{String(SCREENS.length).padStart(2, '0')}</span>
               </p>
-              <p className="mt-1 text-[1.35rem] font-semibold leading-tight">{screen.title}</p>
+              <p className="mt-1 text-[1.35rem] font-medium leading-tight">{screen.title}</p>
               <p className="mt-1 text-body-sm leading-relaxed text-white/85">{screen.text}</p>
             </div>
             <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/25 sm:w-64">
@@ -246,7 +246,7 @@ export function ShowcaseIntro() {
         <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-end">
           <h2
             data-reveal
-            className={`${REVEAL} text-[clamp(3rem,10vw,8.5rem)] font-semibold leading-[0.92] tracking-[-0.045em] text-[#0B1B2B]`}
+            className={`${REVEAL} text-[clamp(3rem,10vw,8.5rem)] font-medium leading-[0.92] tracking-[-0.045em] text-[#0B1B2B]`}
           >
             <span className="font-light text-[#1EA0DA]">{'{'}</span>
             Mindful

@@ -1,7 +1,6 @@
 'use client';
 
-import { handleRovingKey } from '@/lib/roving';
-import { cn } from '@/lib/utils';
+import { ChipGroup } from '@/components/shared/chip';
 
 interface OptionRowProps<T> {
   label: string;
@@ -27,47 +26,19 @@ export function OptionRow<T extends string | number | null>({
 }: OptionRowProps<T>) {
   const groupId = `option-${label.toLowerCase().replace(/\s+/g, '-')}`;
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>, index: number) =>
-    handleRovingKey(event, index, options.length, (next) => onChange(options[next].value));
-
   return (
     <div className={className}>
       <p id={groupId} className="text-label leading-none text-ink-muted">
         {label}
       </p>
-
-      <div
-        role="radiogroup"
-        aria-labelledby={groupId}
-        className={cn(
-          'mt-2.5 flex gap-2',
-          scroll ? 'rail -mx-5 overflow-x-auto px-5' : 'flex-wrap',
-        )}
-      >
-        {options.map((option, index) => {
-          const isSelected = option.value === value;
-          return (
-            <button
-              key={String(option.value)}
-              type="button"
-              role="radio"
-              aria-checked={isSelected}
-              tabIndex={isSelected ? 0 : -1}
-              onClick={() => onChange(option.value)}
-              onKeyDown={(event) => handleKeyDown(event, index)}
-              className={cn(
-                'shrink-0 rounded-full px-3.5 py-2 text-caption font-medium transition-colors duration-150',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-                isSelected
-                  ? 'bg-aurora-blue text-white'
-                  : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-              )}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
+      <ChipGroup
+        labelledBy={groupId}
+        options={options}
+        value={value}
+        onChange={onChange}
+        scroll={scroll}
+        className="mt-2.5"
+      />
     </div>
   );
 }

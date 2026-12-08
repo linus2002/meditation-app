@@ -29,7 +29,7 @@ function StoryCover({ story, sizes }: { story: Story; sizes: string }) {
             className="absolute inset-0 rounded-[16px] ring-1 ring-inset ring-focus/10 group-focus-visible:ring-2 group-focus-visible:ring-focus"
           />
         </span>
-        <span className="mt-2.5 block truncate text-body-sm font-semibold leading-tight text-ink">
+        <span className="mt-2.5 block truncate text-body-sm font-medium leading-tight text-ink">
           {story.title}
         </span>
       </Link>

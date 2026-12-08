@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Pause, Play, Square } from 'lucide-react';
 
+import { SectionTitle } from '@/components/shared/section-title';
 import type { Practice } from '@/data/kapwa-knowledge';
 import { tr, type KapwaLanguage } from '@/lib/kapwa-i18n';
 import { planSeconds, runnerAt, runnerPlan } from '@/lib/kapwa-runner';
@@ -97,12 +98,12 @@ export function PracticeRunner({
 
   return (
     <section aria-label={tr(lang, '{title}, guided', { title })} className="mx-4 rounded-3xl bg-surface p-5 shadow-pill">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-body-sm font-semibold text-ink">{title}</h2>
-        <span className="text-caption tabular-nums text-ink-muted" aria-label={leftLabel}>
-          {leftLabel}
-        </span>
-      </div>
+      <SectionTitle
+        size="large"
+        trailing={<span className="text-caption tabular-nums text-ink-muted">{leftLabel}</span>}
+      >
+        {title}
+      </SectionTitle>
 
       <div className="mt-4 flex items-center gap-4">
         {step.breath ? (

@@ -42,7 +42,7 @@ export function RatedTile({ meditation, meta }: RatedTileProps) {
           href={`/player/${meditation.id}`}
           className="static before:absolute before:inset-0 before:rounded-tile before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
-          <span className="block text-body-sm font-semibold leading-tight text-ink line-clamp-2">
+          <span className="block text-body-sm font-medium leading-tight text-ink line-clamp-2">
             {meditation.title}
           </span>
         </Link>

@@ -6,7 +6,7 @@ import { ArrowLeft, Loader2, Mail } from 'lucide-react';
 import { CODE_LENGTH, CodeInput } from '@/components/auth/code-input';
 import { SerenityLogo } from '@/components/onboarding/serenity-mark';
 import { GradientButton } from '@/components/shared/gradient-button';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle } from '@/components/ui/sheet';
 import {
   AuthError,
   authErrorText,
@@ -48,7 +48,7 @@ function AuthSheetFrame({
       <SheetContent
         side="bottom"
         data-theme="dark"
-        className="mx-auto max-h-[92dvh] max-w-[430px] overflow-y-auto overflow-x-hidden border-none bg-canvas pb-[calc(env(safe-area-inset-bottom,0px)+28px)] text-ink"
+        className="max-h-[92dvh] overflow-y-auto overflow-x-hidden px-0 pb-[calc(env(safe-area-inset-bottom,0px)+28px)]"
       >
         <div
           aria-hidden="true"
@@ -59,17 +59,17 @@ function AuthSheetFrame({
           className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgb(var(--canvas))_100%)]"
         />
         {/* Grab handle, so the sheet reads as something that slid up. */}
-        <div aria-hidden="true" className="relative mx-auto mt-3 h-1 w-10 rounded-full bg-white/40" />
+        <SheetHandle className="mb-0" />
 
         <div className="relative px-6 pt-8">
           <div className="flex items-center justify-center gap-2">
             <SerenityLogo className="h-6 w-6" />
             <span className="text-[1.0625rem] font-medium text-ink">Serenity</span>
           </div>
-          <SheetTitle className="mt-8 text-center text-[1.625rem] font-semibold leading-tight tracking-[-0.02em]">
+          <SheetTitle className="mt-8 text-center">
             {title}
           </SheetTitle>
-          <SheetDescription className="mx-auto mt-2 max-w-[300px] text-center text-body-sm leading-relaxed text-ink-muted">
+          <SheetDescription className="mx-auto mt-2 max-w-[300px] text-center text-body-sm">
             {description}
           </SheetDescription>
 
@@ -209,7 +209,7 @@ function CodeStep({
           type="button"
           onClick={() => void resend()}
           disabled={wait > 0}
-          className="font-medium text-aurora-blue transition-opacity disabled:text-ink-faint"
+          className="font-medium text-accent-text transition-opacity disabled:text-ink-faint"
         >
           {wait > 0 ? `Resend in ${wait}s` : 'Resend code'}
         </button>
@@ -303,7 +303,7 @@ export function EmailSignInSheet({
                   <button
                     type="button"
                     onClick={() => onCreateAccount(email)}
-                    className="font-medium text-aurora-blue underline-offset-2 hover:underline"
+                    className="font-medium text-accent-text underline-offset-2 hover:underline"
                   >
                     Create an account
                   </button>

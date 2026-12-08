@@ -58,14 +58,18 @@ export function BottomNav() {
     write();
     const observer = new ResizeObserver(write);
     observer.observe(nav);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      // Off the tab screens there is no bar: toasts and docks fall back to their default.
+      document.documentElement.style.removeProperty('--nav-h');
+    };
   }, []);
 
   return (
     <nav
       ref={navRef}
       aria-label="Primary"
-      className="sticky bottom-0 z-20 shrink-0 bg-canvas px-2 pb-3.5 pt-2"
+      className="sticky bottom-0 z-20 shrink-0 bg-canvas px-2 pb-3.5 pt-2 max-[374px]:px-1"
     >
       {/* Shared gradient definition for whichever destination is active. */}
       <svg aria-hidden="true" width="0" height="0" className="absolute">
@@ -139,8 +143,10 @@ export function BottomNav() {
                 {/* The active label picks up the same gradient as its icon. */}
                 <span
                   className={cn(
-                    // A touch smaller on the narrowest phones, so "Meditations" clears the Kapwa button.
-                    'whitespace-nowrap text-label font-medium leading-none tracking-[0.01em] max-[359px]:text-[0.6875rem] max-[359px]:tracking-normal',
+                    // Never under 12px. Up to 374px wide the letters close up a little
+                    // and the bar's side padding shrinks, so "Meditations" clears the
+                    // Kapwa button on a 360px phone without a smaller size.
+                    'whitespace-nowrap text-label font-medium leading-none tracking-[0.01em] max-[374px]:tracking-[-0.02em]',
                     isActive
                       ? 'bg-nav-active bg-clip-text text-transparent'
                       : 'text-[rgb(var(--nav-idle))]',

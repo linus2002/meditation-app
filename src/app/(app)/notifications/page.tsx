@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { BellOff, BellRing, Loader2, Moon, Send, Sparkles, Sun } from 'lucide-react';
 
+import { Chip } from '@/components/shared/chip';
 import { ScreenHeader } from '@/components/layout/screen-header';
 import { GradientButton } from '@/components/shared/gradient-button';
 import { SectionTitle } from '@/components/shared/section-title';
@@ -12,7 +13,6 @@ import { formatEntryDate } from '@/data/reflections';
 import { useInspiration, type ResolvedInspiration } from '@/hooks/use-inspiration';
 import { useReminders } from '@/hooks/use-reminders';
 import { inspirationThemes, type InspirationReason } from '@/lib/inspiration';
-import { cn } from '@/lib/utils';
 import { addDays, toDateKey } from '@/lib/date';
 import { markInspirationSeen } from '@/lib/inspiration-seen';
 import {
@@ -228,21 +228,9 @@ export default function NotificationsPage() {
                 {inspirationThemes.map((theme) => {
                   const on = themes.includes(theme.id);
                   return (
-                    <button
-                      key={theme.id}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => toggleTheme(theme.id)}
-                      className={cn(
-                        'rounded-full px-3.5 py-2 text-caption font-medium transition-colors duration-150',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-                        on
-                          ? 'bg-aurora-blue text-white'
-                          : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-                      )}
-                    >
+                    <Chip key={theme.id} selected={on} onClick={() => toggleTheme(theme.id)}>
                       {theme.label}
-                    </button>
+                    </Chip>
                   );
                 })}
               </div>
@@ -265,7 +253,7 @@ export default function NotificationsPage() {
                 <StatusIcon className="h-[18px] w-[18px] text-ink-soft" strokeWidth={1.7} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-body-sm font-semibold leading-tight text-ink">{status.title}</p>
+                <p className="text-body-sm font-medium leading-tight text-ink">{status.title}</p>
                 <p className="mt-1 text-caption leading-relaxed text-ink-muted">{status.body}</p>
               </div>
             </div>

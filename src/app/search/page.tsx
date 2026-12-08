@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { ChevronLeft, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 
 import { IdeaRail } from '@/components/search/idea-rail';
 import { SearchHero } from '@/components/search/search-hero';
@@ -13,6 +13,7 @@ import { useBackGuard } from '@/hooks/use-back-guard';
 import { searchLibrary } from '@/lib/search';
 import { buildBrowse } from '@/lib/search-browse';
 import { cn } from '@/lib/utils';
+import { BackButton } from '@/components/shared/back-button';
 
 /**
  * Search, on a screen of its own. Every search bar in the app is a link here.
@@ -80,27 +81,26 @@ export default function SearchPage() {
         )}
       >
         {/* Same glass as the bar, so the two read as one control strip. */}
-        <button
-          type="button"
+        <BackButton
+          size="lg"
+          tone={trimmed ? 'default' : 'media'}
           // Same as the system Back: clears a typed search first, then leaves.
           onClick={query ? () => setQuery('') : goBack}
           // Named apart from the field's own clear button, which only empties the field.
-          aria-label={query ? 'Back to browsing' : 'Go back'}
+          label={query ? 'Back to browsing' : 'Go back'}
           className={cn(
-            'pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
+            'pointer-events-auto',
             trimmed
               ? 'border border-overlay/[0.12] bg-overlay/[0.04] text-ink hover:bg-overlay/[0.08]'
-              : 'border border-white/15 bg-black/65 text-white backdrop-blur-md hover:bg-black/75',
+              : 'bg-black/65 hover:bg-black/75',
           )}
-        >
-          <ChevronLeft className="h-5 w-5" strokeWidth={1.9} />
-        </button>
+        />
 
         <div
           className={cn(
             'pointer-events-auto flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3.5',
             trimmed
-              ? 'border border-overlay/[0.12] bg-overlay/[0.04] focus-within:border-overlay/30'
+              ? 'border border-overlay/[0.12] bg-overlay/[0.04] focus-within:border-accent-text'
               : // Keyboard focus shows on the glass too, not only once there is text.
                 'border border-white/15 bg-black/65 backdrop-blur-md focus-within:border-white/50 focus-within:ring-2 focus-within:ring-focus/70',
           )}

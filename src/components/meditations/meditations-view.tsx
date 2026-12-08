@@ -10,6 +10,7 @@ import { LibraryHeader } from '@/components/meditations/library-header';
 import { RatedTile } from '@/components/meditations/rated-tile';
 import { SoundscapeGrid } from '@/components/meditations/soundscape-grid';
 import { TargetCard } from '@/components/meditations/target-card';
+import { EmptyState } from '@/components/shared/empty-state';
 import { MeditationCard } from '@/components/shared/meditation-card';
 import { RatingStars } from '@/components/shared/rating-stars';
 import { SectionTitle } from '@/components/shared/section-title';
@@ -189,7 +190,9 @@ export function MeditationsView() {
               key={id}
               type="button"
               role="tab"
+              id={`library-tab-${id}`}
               aria-selected={selected}
+              aria-controls="library-panel"
               tabIndex={selected ? 0 : -1}
               onClick={() => setTab(id)}
               onKeyDown={(event) =>
@@ -216,6 +219,8 @@ export function MeditationsView() {
       </div>
       <div aria-hidden="true" className="mx-5 h-px bg-overlay/[0.07]" />
 
+      <div role="tabpanel" id="library-panel" aria-labelledby={`library-tab-${tab}`}>
+
       {tab === 'all' ? (
         <>
           <div className="mt-5 px-5">
@@ -239,14 +244,12 @@ export function MeditationsView() {
                 ))}
               </ul>
             ) : (
-              <div className="mt-4 flex items-center gap-4">
-                <span className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-full border border-dashed border-overlay/20">
-                  <Bookmark className="h-6 w-6 text-ink-muted" strokeWidth={1.5} />
-                </span>
-                <p className="text-body-sm leading-snug text-ink-muted">
-                  Tap the heart on anything you like to keep it here.
-                </p>
-              </div>
+              <EmptyState
+                tone="card"
+                className="mt-3"
+                icon={Bookmark}
+                body="Tap the heart on anything you like to keep it here."
+              />
             )}
           </section>
 
@@ -310,7 +313,7 @@ export function MeditationsView() {
                       className="absolute right-3 top-3 h-4 w-4 text-[#14102b]/80"
                       strokeWidth={1.8}
                     />
-                    <span className="relative text-body-sm font-semibold leading-none text-[#14102b]">
+                    <span className="relative text-body-sm font-medium leading-none text-[#14102b]">
                       {item.name}
                     </span>
                     <span className="relative mt-1 text-label leading-none text-[#14102b]/75">
@@ -382,6 +385,7 @@ export function MeditationsView() {
       ) : null}
 
       {tab === 'stories' ? <StorySections className="mt-5" /> : null}
+      </div>
     </div>
   );
 }

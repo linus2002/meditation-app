@@ -8,6 +8,9 @@ import { GuestHelp } from '@/components/help/guest-help';
 import { AddPictureButton, MessagePictures, PictureTray, usePictures } from '@/components/help/support-pictures';
 import { CHAT_END_CLASS, ChatDock } from '@/components/layout/chat-dock';
 import { ScreenHeader } from '@/components/layout/screen-header';
+import { ChipGroup } from '@/components/shared/chip';
+import { EmptyState } from '@/components/shared/empty-state';
+import { SectionTitle } from '@/components/shared/section-title';
 import { GradientButton } from '@/components/shared/gradient-button';
 import { Skeleton } from '@/components/shared/skeleton';
 import {
@@ -92,7 +95,7 @@ function Problem({ message, onRetry }: { message: string; onRetry?: () => void }
         <button
           type="button"
           onClick={onRetry}
-          className="mt-2 text-caption font-medium text-aurora-blue underline-offset-2 hover:underline"
+          className="mt-2 text-caption font-medium text-accent-text underline-offset-2 hover:underline"
         >
           Try again
         </button>
@@ -120,7 +123,7 @@ function UserAvatar({ initials }: { initials: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#1D9FDA_0%,#61A644_100%)] text-[0.75rem] font-semibold tracking-[0.02em] text-white"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-action-strong text-label font-medium tracking-[0.02em] text-white"
     >
       {initials}
     </span>
@@ -195,7 +198,7 @@ function ThreadList() {
         </GradientButton>
       </div>
 
-      <h2 className="mt-7 text-body-sm font-semibold text-ink">Your conversations</h2>
+      <SectionTitle className="mt-7">Your conversations</SectionTitle>
       <div className="mt-3">
         {problem ? (
           <Problem message={problem} onRetry={() => void load()} />
@@ -205,9 +208,12 @@ function ThreadList() {
             <Skeleton className="h-[84px]" />
           </div>
         ) : threads.length === 0 ? (
-          <p className="rounded-tile bg-surface px-4 py-4 text-label leading-relaxed text-ink-muted">
-            Nothing yet. Concerns you raise, and our replies, will appear here.
-          </p>
+          <EmptyState
+            tone="card"
+            icon={MessageCircleQuestion}
+            title="Nothing yet"
+            body="Concerns you raise, and our replies, will appear here."
+          />
         ) : (
           <ul className="space-y-2.5">
             {threads.map((thread) => (
@@ -220,14 +226,9 @@ function ThreadList() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       {thread.unread ? (
-                        <span className="h-2 w-2 shrink-0 rounded-full bg-[#1D9FDA]" aria-label="New reply" />
+                        <span role="img" className="h-2 w-2 shrink-0 rounded-full bg-[#1D9FDA]" aria-label="New reply" />
                       ) : null}
-                      <p
-                        className={cn(
-                          'truncate text-body-sm leading-tight text-ink',
-                          thread.unread ? 'font-semibold' : 'font-medium',
-                        )}
-                      >
+                      <p className="truncate text-body-sm font-medium leading-tight text-ink">
                         {thread.subject}
                       </p>
                     </div>
@@ -299,26 +300,16 @@ function NewConcern() {
 
   return (
     <form className="px-5" onSubmit={submit}>
-      <fieldset className="mt-6">
-        <legend className="text-label text-ink-muted">What is it about?</legend>
-        <div className="mt-2.5 flex flex-wrap gap-2">
-          {SUPPORT_CATEGORIES.map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={category === item}
-              onClick={() => setCategory(item)}
-              className={cn(
-                'rounded-full px-3.5 py-2 text-caption font-medium transition-colors duration-150',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-                category === item ? 'bg-aurora-blue text-white' : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-              )}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <div className="mt-6">
+        <p id="support-category-label" className="text-label text-ink-muted">What is it about?</p>
+        <ChipGroup
+          labelledBy="support-category-label"
+          className="mt-2.5"
+          options={SUPPORT_CATEGORIES.map((item) => ({ value: item, label: item }))}
+          value={category}
+          onChange={setCategory}
+        />
+      </div>
 
       <label htmlFor="support-subject" className="mt-6 block text-label text-ink-muted">
         Subject
@@ -330,7 +321,7 @@ function NewConcern() {
         maxLength={MAX_SUBJECT}
         onChange={(event) => setSubject(event.target.value)}
         placeholder="A short summary"
-        className="mt-2 h-12 w-full rounded-full border border-overlay/[0.12] bg-overlay/[0.04] px-4 text-body-sm text-ink outline-none placeholder:text-ink-faint focus:border-overlay/30"
+        className="mt-2 h-12 w-full rounded-full border border-overlay/[0.12] bg-overlay/[0.04] px-4 text-body-sm text-ink outline-none placeholder:text-ink-faint focus:border-accent-text"
       />
 
       <label htmlFor="support-body" className="mt-5 block text-label text-ink-muted">
@@ -343,7 +334,7 @@ function NewConcern() {
         maxLength={MAX_BODY}
         onChange={(event) => setBody(event.target.value)}
         placeholder="What happened, or what would you like to ask? Details like which session or screen help us help you."
-        className="mt-2 w-full resize-none rounded-2xl border border-overlay/[0.12] bg-overlay/[0.04] px-4 py-3 text-body-sm leading-relaxed text-ink outline-none placeholder:text-ink-faint focus:border-overlay/30"
+        className="mt-2 w-full resize-none rounded-2xl border border-overlay/[0.12] bg-overlay/[0.04] px-4 py-3 text-body-sm leading-relaxed text-ink outline-none placeholder:text-ink-faint focus:border-accent-text"
       />
       <p className="mt-1.5 text-right text-label text-ink-faint">
         {body.length}/{MAX_BODY}
@@ -586,7 +577,7 @@ function Conversation({ id }: { id: string }) {
   return (
     <div className="flex flex-1 flex-col">
       <div className="mt-5 px-5">
-        <h2 className="text-[1.0625rem] font-semibold leading-snug text-ink">{thread.subject}</h2>
+        <SectionTitle size="large">{thread.subject}</SectionTitle>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <StatusPill status={thread.status} />
           {thread.category ? <span className="text-label text-ink-faint">{thread.category}</span> : null}
@@ -609,11 +600,11 @@ function Conversation({ id }: { id: string }) {
               <div
                 className={cn(
                   'max-w-[78%] rounded-2xl px-4 py-3 transition-opacity duration-200',
-                  mine ? 'rounded-br-md bg-aurora-blue text-white' : 'rounded-bl-md bg-surface text-ink',
+                  mine ? 'rounded-br-md bg-aurora-blue-strong text-white' : 'rounded-bl-md bg-surface text-ink',
                   message.pending ? 'opacity-70' : null,
                 )}
               >
-                <p className={cn('text-label leading-none', mine ? 'text-white/75' : 'text-ink-muted')}>
+                <p className={cn('text-label leading-none', mine ? 'text-white' : 'text-ink-muted')}>
                   {mine ? 'You' : message.admin_name ? `${message.admin_name} · Serenity team` : 'Serenity team'}
                   {' · '}
                   {message.pending ? 'Sending…' : when(message.created_at)}
@@ -678,7 +669,7 @@ function Conversation({ id }: { id: string }) {
             type="submit"
             disabled={(!draft.trim() && pictures.ids.length === 0) || pictures.busy}
             aria-label="Send"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-aurora-blue text-white shadow-pill transition-opacity disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-aurora-blue-strong text-white shadow-pill transition-opacity disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           >
             <Send className="h-[18px] w-[18px]" strokeWidth={1.8} />
           </button>

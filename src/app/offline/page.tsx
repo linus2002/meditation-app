@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { CloudOff } from 'lucide-react';
 
+import { gradientButtonClass } from '@/components/shared/gradient-button';
+
 /**
  * Served by the service worker when a page is requested that was never cached
  * and there is no connection. Rare — the whole app is precached on install —
@@ -13,7 +15,7 @@ export default function OfflinePage() {
         <CloudOff className="h-6 w-6 text-ink-soft" strokeWidth={1.6} />
       </span>
 
-      <h1 className="mt-5 text-[1.375rem] font-semibold leading-tight tracking-[-0.015em] text-ink">
+      <h1 className="mt-5 text-[1.375rem] font-medium leading-tight tracking-[-0.015em] text-ink">
         No connection
       </h1>
       <p className="mx-auto mt-2.5 max-w-[260px] text-caption leading-relaxed text-ink-muted">
@@ -23,7 +25,7 @@ export default function OfflinePage() {
 
       <Link
         href="/home"
-        className="mt-7 rounded-full bg-aurora-blue px-6 py-3 text-body-sm font-medium text-white transition-[filter] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+        className={gradientButtonClass('action', 'mt-7 h-12 px-6 text-body-sm')}
       >
         Back to Serenity
       </Link>

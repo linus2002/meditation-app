@@ -132,7 +132,7 @@ export function RoomCircle({
         >
           {playback ? (
             <>
-              <span className="text-[0.625rem] leading-none text-white/60">
+              <span className="text-label leading-none text-white/70">
                 {finished ? 'Finished' : paused ? 'Paused' : startingIn > 0 ? `Starting in ${startingIn}` : 'Together now'}
               </span>
               <span className="mt-1.5 line-clamp-2 text-caption font-medium leading-tight">{playback.title}</span>
@@ -168,11 +168,11 @@ export function RoomCircle({
                 {initials(member.name)}
                 {isHost ? (
                   <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-black">
-                    <Crown className="h-3 w-3" strokeWidth={2.2} aria-label="Host" />
+                    <Crown className="h-3 w-3" strokeWidth={2.2} role="img" aria-label="Host" />
                   </span>
                 ) : null}
               </span>
-              <span className="mt-2 max-w-[72px] truncate text-[0.625rem] leading-tight text-white/80">{isYou ? 'You' : firstName}</span>
+              <span className="mt-2 max-w-[72px] truncate text-label leading-tight text-white/80">{isYou ? 'You' : firstName}</span>
             </li>
           );
         })}
@@ -180,9 +180,9 @@ export function RoomCircle({
           <li
             className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-caption font-medium text-white"
             style={{ ...polar(angleOf(shown.length), RING), width: avatar, height: avatar }}
-            aria-label={`and ${extra} more`}
           >
-            +{extra}
+            <span aria-hidden="true">+{extra}</span>
+            <span className="sr-only">and {extra} more</span>
           </li>
         ) : null}
       </ul>

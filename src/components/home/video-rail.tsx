@@ -34,17 +34,17 @@ export function VideoRail() {
 
       {/* pt-1: the section clips its glow, so give the first line's ascenders room. */}
       <div className="relative px-5 pt-1">
-        <p className="text-body-sm font-semibold leading-none text-[#1D9FDA]">Watch &amp; unwind</p>
+        <p className="text-body-sm font-medium leading-none text-accent-text">Watch &amp; unwind</p>
         <h2
           id="video-rail-title"
-          className="mt-2 max-w-[17rem] text-balance text-[clamp(1.1875rem,5.4vw,1.375rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink"
+          className="mt-2 max-w-[17rem] text-balance text-[clamp(1.1875rem,5.4vw,1.375rem)] font-medium leading-[1.2] tracking-[-0.02em] text-ink"
         >
           Short videos for a quieter mind.
         </h2>
       </div>
 
       <div className="relative mt-5">
-        <h3 className="relative px-5 text-[0.9375rem] font-semibold leading-tight text-ink">
+        <h3 className="relative px-5 text-[0.9375rem] font-medium leading-tight text-ink">
           Latest videos
         </h3>
 
@@ -173,7 +173,7 @@ function VideoCard({
       />
 
       <div className="pointer-events-none absolute inset-x-3 top-3">
-        <p className="text-body-sm font-semibold leading-tight text-white">{video.title}</p>
+        <p className="text-body-sm font-medium leading-tight text-white">{video.title}</p>
         {/* 11px: a deliberate exception to the app's 12px `label` floor, asked for
             so the running time sits well back from the title. */}
         <p className="mt-1 text-[0.6875rem] font-light leading-none text-white/70">{video.eyebrow}</p>

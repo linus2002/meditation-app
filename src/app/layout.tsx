@@ -24,14 +24,14 @@ import './globals.css';
  * Poppins, shipped in the repo (src/assets/fonts, SIL Open Font License)
  * rather than fetched from Google Fonts at build time, so a build or the dev
  * server never fails on a network that cannot reach fonts.gstatic.com.
+ * Only 300-500 ship: titles use Medium (500) and nothing in the app is set
+ * semibold or bold, so the 600 and 700 files were dead weight.
  */
 const poppins = localFont({
   src: [
     { path: '../assets/fonts/poppins-latin-300-normal.woff2', weight: '300', style: 'normal' },
     { path: '../assets/fonts/poppins-latin-400-normal.woff2', weight: '400', style: 'normal' },
     { path: '../assets/fonts/poppins-latin-500-normal.woff2', weight: '500', style: 'normal' },
-    { path: '../assets/fonts/poppins-latin-600-normal.woff2', weight: '600', style: 'normal' },
-    { path: '../assets/fonts/poppins-latin-700-normal.woff2', weight: '700', style: 'normal' },
   ],
   variable: '--font-poppins',
   display: 'swap',

@@ -15,7 +15,7 @@ export function DailyGoalCard({ meditation }: { meditation: Meditation }) {
 
       <div className="relative px-5 py-5">
         <p className="text-label font-normal leading-none text-ink-muted">{meditation.subtitle}</p>
-        <p className="mt-2 text-[1.0625rem] font-semibold leading-none tracking-[-0.01em] text-ink">
+        <p className="mt-2 text-[1.0625rem] font-medium leading-none tracking-[-0.01em] text-ink">
           {meditation.title}
         </p>
         <p className="mt-2 text-body-sm font-normal leading-none text-ink-soft">

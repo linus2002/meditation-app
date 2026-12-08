@@ -33,6 +33,7 @@ const config: Config = {
         label: '0.75rem', // 12px: badges, eyebrows, nav labels
         caption: '0.8125rem', // 13px: metadata, chips, helper lines
         'body-sm': '0.875rem', // 14px: the floor for sentences
+        body: '1rem', // 16px: reading text that is the focus (a guided step)
       },
       colors: {
         border: 'hsl(var(--border))',
@@ -94,6 +95,13 @@ const config: Config = {
          */
         overlay: 'rgb(var(--overlay) / <alpha-value>)',
         focus: 'rgb(var(--focus) / <alpha-value>)',
+        /*
+         * Brand blue for text on the theme's own surfaces: the bright #1D9FDA
+         * in dark mode (7.0:1 on black), a deeper blue in light mode, where
+         * #1D9FDA on white is only 3:1 (#0F6E9E is 5.6:1 on white, 5.2:1 on
+         * the grey surface). `text-accent-text`.
+         */
+        'accent-text': 'rgb(var(--accent-text) / <alpha-value>)',
         aurora: {
           lime: '#E8F27A',
           mint: '#7DD69B',
@@ -102,6 +110,15 @@ const config: Config = {
           /* Brand pair: pink became blue, purple became green. */
           blue: '#1D9FDA',
           green: '#61A644',
+          /*
+           * The brand pair darkened for fills that carry small white text:
+           * white on #1D9FDA / #61A644 is only ~3:1, under the 4.5:1 WCAG AA
+           * asks of text below 18px. White on blue-strong is 5.03:1, on
+           * green-strong 4.91:1. Use these for selected chips, chat bubbles
+           * and solid buttons; the bright pair stays for icons, rings and art.
+           */
+          'blue-strong': '#0E76A8',
+          'green-strong': '#3F7F2A',
           blush: '#1D9FDA',
           orchid: '#1D9FDA',
           lilac: '#C9CCF3',
@@ -135,6 +152,8 @@ const config: Config = {
         'deck-relaxation':
           'linear-gradient(90deg,#1D9FDA 0%,#61A644 100%)',
         'action-pill': 'linear-gradient(90deg,#1D9FDA 0%,#61A644 100%)',
+        /* The action gradient deep enough for white text on either end (>= 4.9:1). */
+        'action-strong': 'linear-gradient(90deg,#0E76A8 0%,#3F7F2A 100%)',
         'analytics-pill': 'linear-gradient(90deg,#1D9FDA 0%,#61A644 100%)',
         'nav-active': 'linear-gradient(90deg,#1D9FDA 0%,#61A644 100%)',
         'ring-active': 'linear-gradient(90deg,#1D9FDA 0%,#61A644 100%)',

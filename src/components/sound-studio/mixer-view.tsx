@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { AudioLines, ChevronRight, Plus } from 'lucide-react';
 
 import { ScreenHeader } from '@/components/layout/screen-header';
+import { chipClass } from '@/components/shared/chip';
 import { SectionTitle } from '@/components/shared/section-title';
 import { GradientButton } from '@/components/shared/gradient-button';
 import { SkeletonList } from '@/components/shared/skeleton';
@@ -29,7 +30,7 @@ import { MusicSection } from '@/components/sound-studio/music-composer';
 import { ShareSheet } from '@/components/sound-studio/share-sheet';
 import { SaveSoundscapeDialog } from '@/components/sound-studio/save-dialog';
 import { SoundLibrary } from '@/components/sound-studio/sound-library';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle } from '@/components/ui/sheet';
 import { getTemplate } from '@/data/meditation-templates';
 import { JOURNEY_DAYS } from '@/data/sound-journey';
 import { getStudioPreset, presetDraft } from '@/data/sound-collections';
@@ -38,6 +39,7 @@ import { useMixerMode } from '@/hooks/use-mixer-mode';
 import { useSoundscapes } from '@/hooks/use-soundscapes';
 import { toDateKey } from '@/lib/date';
 import { formatClock } from '@/lib/format';
+import { handleRovingKey } from '@/lib/roving';
 import { dailySoundscape, decodeRecipe } from '@/lib/sound-studio-picks';
 import { advancedInUse, listSections, type MixerMode } from '@/lib/sound-studio-view';
 import { cn } from '@/lib/utils';
@@ -172,7 +174,7 @@ export function MixerView() {
   };
 
   return (
-    <div className="pb-[calc(env(safe-area-inset-bottom,0px)+24px)]">
+    <div className="pb-6">
       <ScreenHeader
         eyebrow={saved ? (unsaved ? 'Unsaved changes' : 'Saved soundscape') : draft.layers.length ? 'Not saved yet' : 'Sound Studio'}
         title={draft.name.trim() || 'New soundscape'}
@@ -184,7 +186,7 @@ export function MixerView() {
           href="/soundscape-player"
           className="mx-5 mt-5 flex items-center gap-3 rounded-2xl bg-aurora-blue/15 px-4 py-3 text-body-sm text-ink transition-colors hover:bg-aurora-blue/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
-          <AudioLines className="h-4 w-4 shrink-0 text-aurora-blue" strokeWidth={1.8} aria-hidden="true" />
+          <AudioLines className="h-4 w-4 shrink-0 text-accent-text" strokeWidth={1.8} aria-hidden="true" />
           <span className="min-w-0 flex-1">
             {studio.status === 'paused' ? 'Session paused' : 'In session'}
             {studio.remaining !== null ? ` · ${formatClock(studio.remaining)} left` : ` · ${formatClock(studio.elapsed)}`}
@@ -221,21 +223,24 @@ export function MixerView() {
       <MusicSection className="mt-7 px-5" showPan={showPlacement && !simple} simple={simple} />
 
       <section className="mt-7 px-5" aria-labelledby="mixer-sounds">
-        <div className="flex items-center justify-between">
-          <h2 id="mixer-sounds" className="text-[0.9375rem] font-semibold leading-none text-ink-soft">
-            Sounds
-          </h2>
-          {sounds.length > 0 && !full ? (
-            <button
-              type="button"
-              onClick={() => setLibraryOpen(true)}
-              className="tap-target flex items-center gap-1 text-caption font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-            >
-              <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-              Add sounds
-            </button>
-          ) : null}
-        </div>
+        <SectionTitle
+          id="mixer-sounds"
+          className="items-center"
+          trailing={
+            sounds.length > 0 && !full ? (
+              <button
+                type="button"
+                onClick={() => setLibraryOpen(true)}
+                className="tap-target flex items-center gap-1 text-caption font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+              >
+                <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                Add sounds
+              </button>
+            ) : null
+          }
+        >
+          Sounds
+        </SectionTitle>
 
         {sounds.length === 0 && music ? (
           <button
@@ -367,11 +372,11 @@ export function MixerView() {
       <Sheet open={libraryOpen} onOpenChange={setLibraryOpen}>
         <SheetContent
           side="bottom"
-          className="mx-auto h-[88dvh] max-w-[430px] overflow-y-auto border-none bg-canvas px-5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-3 text-ink"
+          className="h-[88dvh] overflow-y-auto"
         >
-          <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-overlay/30" />
-          <SheetTitle className="mt-5 text-[1.25rem] font-medium leading-tight">Add sounds</SheetTitle>
-          <SheetDescription className="mt-1 text-caption leading-relaxed text-ink-muted">
+          <SheetHandle />
+          <SheetTitle>Add sounds</SheetTitle>
+          <SheetDescription>
             {draft.layers.length} of {MAX_LAYERS} chosen. Tap play to hear one first.
           </SheetDescription>
           <SoundLibrary className="mt-4" />
@@ -404,7 +409,7 @@ function StarterChip({ soundId }: { soundId: string }) {
     <button
       type="button"
       onClick={() => addSound(soundId)}
-      className="flex items-center gap-1 rounded-full bg-overlay/[0.06] px-3.5 py-2 text-caption font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+      className={chipClass(false)}
     >
       <Plus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
       {label}
@@ -429,7 +434,7 @@ function MixerModeSwitch({
 }) {
   return (
     <div role="radiogroup" aria-label="Mixer view" className={cn('flex gap-1 rounded-full bg-overlay/[0.06] p-1', className)}>
-      {MODES.map((option) => {
+      {MODES.map((option, index) => {
         const active = mode === option.value;
         return (
           <button
@@ -437,10 +442,12 @@ function MixerModeSwitch({
             type="button"
             role="radio"
             aria-checked={active}
+            tabIndex={active ? 0 : -1}
             onClick={() => onChange(option.value)}
+            onKeyDown={(event) => handleRovingKey(event, index, MODES.length, (next) => onChange(MODES[next].value))}
             className={cn(
-              'h-9 flex-1 rounded-full text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-              active ? 'bg-aurora-blue text-white' : 'text-ink-muted hover:text-ink',
+              'h-10 flex-1 rounded-full text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
+              active ? 'bg-aurora-blue-strong text-white' : 'text-ink-muted hover:text-ink',
             )}
           >
             {option.label}
@@ -474,7 +481,7 @@ function SimpleModeNote({
       <button
         type="button"
         onClick={onShowAll}
-        className="mt-2.5 flex items-center gap-1 text-caption font-medium text-ink transition-colors hover:text-aurora-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+        className="mt-2.5 flex items-center gap-1 text-caption font-medium text-ink transition-colors hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
       >
         Show all settings
         <ChevronRight className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />

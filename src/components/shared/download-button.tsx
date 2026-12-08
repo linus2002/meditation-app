@@ -55,13 +55,8 @@ export function DownloadButton({
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={
-        busy
-          ? `Working on ${title}`
-          : saved
-            ? `Remove the offline copy of ${title}`
-            : `Save ${title} for offline`
-      }
+      aria-label={`Save ${title} for offline`}
+      aria-busy={busy}
       disabled={busy}
       onClick={() => (saved ? removeWithUndo(meditationId, title) : void save(meditationId, [...(track ? [track] : []), ...artworkOnPage(artwork)]))}
       className={cn(

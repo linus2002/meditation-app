@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { BackButton } from '@/components/shared/back-button';
+import { gradientButtonClass } from '@/components/shared/gradient-button';
 
 import type { Metadata } from 'next';
 
@@ -19,7 +20,7 @@ export default function AccountDeletionPage() {
     <main className="min-h-full bg-canvas px-6 pb-12 pt-[calc(env(safe-area-inset-top,0px)+16px)] text-ink">
       {/* Opened from Profile, Back returns there; opened from a store listing, it goes to Profile too. */}
       <BackButton fallbackHref="/profile" className="-ml-2.5 mb-3" />
-      <h1 className="text-[1.5rem] font-semibold leading-tight">Delete your Serenity account</h1>
+      <h1 className="text-[1.5rem] font-medium leading-tight">Delete your Serenity account</h1>
 
       <ol className="mt-6 list-decimal space-y-2 pl-5 text-body-sm leading-relaxed text-ink-soft">
         <li>Open Serenity on your phone, or on the web at this site.</li>
@@ -28,7 +29,7 @@ export default function AccountDeletionPage() {
         <li>Type DELETE to confirm.</li>
       </ol>
 
-      <h2 className="mt-8 text-body-sm font-semibold">What is deleted</h2>
+      <h2 className="mt-8 text-body-sm font-medium">What is deleted</h2>
       <ul className="mt-2 list-disc space-y-1.5 pl-5 text-body-sm leading-relaxed text-ink-soft">
         <li>Your sign-in and the sessions, places, ratings and likes synced to it.</li>
         <li>Your conversations with the Serenity team.</li>
@@ -43,7 +44,7 @@ export default function AccountDeletionPage() {
       <Link
         href="/profile"
         replace
-        className="mt-8 inline-flex h-12 items-center rounded-full bg-aurora-blue px-6 text-body-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+        className={gradientButtonClass('action', 'mt-8 h-12 px-6 text-body-sm')}
       >
         Go to Profile
       </Link>

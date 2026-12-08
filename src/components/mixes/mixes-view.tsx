@@ -21,6 +21,9 @@ import {
 
 import { ScreenHeader } from "@/components/layout/screen-header";
 import { useUndo } from "@/components/layout/undo-toast";
+import { ChipGroup } from "@/components/shared/chip";
+import { EmptyState } from "@/components/shared/empty-state";
+import { SectionTitle } from "@/components/shared/section-title";
 import { SkeletonList } from "@/components/shared/skeleton";
 import {
   mixCatalogue,
@@ -104,18 +107,11 @@ function MixList() {
         {!ready ? (
           <SkeletonList count={2} />
         ) : mixes.length === 0 ? (
-          <div className="flex flex-col items-center py-10 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-overlay/[0.06]">
-              <ListMusic className="h-6 w-6 text-ink-muted" strokeWidth={1.5} />
-            </span>
-            <p className="mt-4 text-[0.9375rem] font-medium text-ink">
-              No mixes yet
-            </p>
-            <p className="mt-1.5 max-w-[270px] text-caption leading-relaxed text-ink-muted">
-              Put meditations and stories together and they’ll play one after
-              another — shuffled or on repeat if you like.
-            </p>
-          </div>
+          <EmptyState
+            icon={ListMusic}
+            title="No mixes yet"
+            body="Put meditations and stories together and they’ll play one after another — shuffled or on repeat if you like."
+          />
         ) : (
           <ul className="space-y-2.5">
             {mixes.map((mix) => {
@@ -283,7 +279,7 @@ function MixDetail({ id }: { id: string }) {
             onKeyDown={(event) => {
               if (event.key === "Enter") event.currentTarget.blur();
             }}
-            className="w-full rounded-lg bg-transparent text-[1.25rem] font-semibold leading-tight text-ink focus-visible:bg-surface focus-visible:px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+            className="w-full rounded-lg bg-transparent text-[1.25rem] font-medium leading-tight text-ink focus-visible:bg-surface focus-visible:px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           />
           <p className="mt-1 text-label text-ink-muted">
             Tap the name to rename it
@@ -318,18 +314,22 @@ function MixDetail({ id }: { id: string }) {
       </div>
 
       <section className="mt-7 px-5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-body-sm font-semibold text-ink">In this mix</h2>
+        <SectionTitle
+          className="items-center"
+          trailing={
           <button
             type="button"
             onClick={() => setAdding((v) => !v)}
             aria-expanded={adding}
-            className="flex items-center gap-1 rounded-full px-3 py-1.5 text-caption font-medium text-ink-soft transition-colors hover:bg-overlay/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+            className="flex min-h-10 items-center gap-1 rounded-full px-3 text-caption font-medium text-ink-soft transition-colors hover:bg-overlay/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           >
             {adding ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             {adding ? "Done adding" : "Add sessions"}
           </button>
-        </div>
+          }
+        >
+          In this mix
+        </SectionTitle>
 
         {adding ? <Picker mix={mix} /> : null}
 
@@ -431,7 +431,7 @@ function ToggleIcon({
       className={cn(
         "flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70",
         on
-          ? "bg-aurora-blue text-white"
+          ? "bg-aurora-blue-strong text-white"
           : "border border-overlay/15 text-ink-muted hover:text-ink",
       )}
     >
@@ -456,25 +456,15 @@ function Picker({ mix }: { mix: Mix }) {
 
   return (
     <div className="mt-3 rounded-2xl border border-overlay/10 p-3">
-      <div role="tablist" aria-label="What to add" className="flex gap-2">
-        {(["meditation", "story"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={kind === value}
-            onClick={() => setKind(value)}
-            className={cn(
-              "rounded-full px-3.5 py-2 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70",
-              kind === value
-                ? "bg-aurora-blue text-white"
-                : "bg-overlay/[0.06] text-ink-muted hover:text-ink",
-            )}
-          >
-            {value === "meditation" ? "Meditations" : "Stories"}
-          </button>
-        ))}
-      </div>
+      <ChipGroup
+        label="What to add"
+        options={[
+          { value: "meditation", label: "Meditations" },
+          { value: "story", label: "Stories" },
+        ]}
+        value={kind}
+        onChange={(value: MixItemKind) => setKind(value)}
+      />
 
       <label className="mt-3 flex h-10 items-center gap-2 rounded-xl bg-surface px-3">
         <Search
@@ -537,7 +527,7 @@ function Picker({ mix }: { mix: Mix }) {
                   className={cn(
                     "flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
                     inMix
-                      ? "bg-aurora-blue text-white"
+                      ? "bg-aurora-blue-strong text-white"
                       : "border border-overlay/20 text-ink-muted",
                   )}
                   aria-hidden="true"
@@ -547,9 +537,6 @@ function Picker({ mix }: { mix: Mix }) {
                   ) : (
                     <Plus className="h-4 w-4" strokeWidth={2} />
                   )}
-                </span>
-                <span className="sr-only">
-                  {inMix ? "In the mix, tap to remove" : "Tap to add"}
                 </span>
               </button>
             </li>

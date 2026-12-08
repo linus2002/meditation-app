@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { ChevronsLeft, Pause, Play, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
+import { Pause, Play, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
 
 import { EndSessionPrompt } from '@/components/session/end-session-prompt';
 import { ResumeNote } from '@/components/session/resume-note';
@@ -12,6 +12,8 @@ import { Switch } from '@/components/ui/switch';
 import { yogaColor } from '@/components/yoga/yoga-glass-tile';
 import { YOGA_SAFETY, type YogaSession } from '@/data/yoga';
 import { useBack } from '@/hooks/use-back';
+import { BackButton } from '@/components/shared/back-button';
+import { SectionTitle } from '@/components/shared/section-title';
 import { useKeepPlace } from '@/hooks/use-keep-place';
 import { useLoop } from '@/hooks/use-loop';
 import { useListened } from '@/hooks/use-listened';
@@ -305,7 +307,7 @@ export function YogaPlayer({ session }: { session: YogaSession }) {
 
           <h1
             aria-live="polite"
-            className="mt-[clamp(18px,4vh,32px)] text-[clamp(1.375rem,7vw,1.75rem)] font-semibold leading-tight tracking-[-0.02em] text-ink"
+            className="mt-[clamp(18px,4vh,32px)] text-[clamp(1.375rem,7vw,1.75rem)] font-medium leading-tight tracking-[-0.02em] text-ink"
           >
             {pose.name}
           </h1>
@@ -355,9 +357,7 @@ export function YogaPlayer({ session }: { session: YogaSession }) {
     return (
       <div className="relative flex min-h-full flex-col">
         <header className="relative flex items-center px-4 pt-[calc(var(--header-gap)-8px)]">
-          <button type="button" onClick={goBack} aria-label="Go back" className={iconButton}>
-            <ChevronsLeft className="h-5 w-5" strokeWidth={1.75} />
-          </button>
+          <BackButton onClick={goBack} />
         </header>
         <div className="relative flex-1 px-5 pb-[clamp(18px,3.8vh,32px)] pt-4">
           <SessionComplete
@@ -387,21 +387,14 @@ export function YogaPlayer({ session }: { session: YogaSession }) {
 
       {/* Always dark: it sits on the colour at full strength in either theme. */}
       <header className="relative flex items-center justify-between px-4 pt-[calc(var(--header-gap)-8px)]">
-        <button
-          type="button"
-          onClick={goBack}
-          aria-label="Go back"
-          className="tap-target flex h-9 w-9 items-center justify-center rounded-full text-black/70 transition-colors hover:bg-black/[0.06] hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-        >
-          <ChevronsLeft className="h-5 w-5" strokeWidth={1.75} />
-        </button>
+        <BackButton tone="media" onClick={goBack} />
         <p className="text-caption font-medium leading-none text-black/75">Yoga · {session.focus}</p>
         <span className="h-9 w-9" />
       </header>
 
       {/* The title sits where the colour fades out, so it reads in both themes. */}
       <div className="relative flex min-h-[calc(50vh-56px)] shrink-0 flex-col justify-end px-5">
-        <h1 className="text-[clamp(1.375rem,7vw,1.625rem)] font-semibold leading-tight tracking-[-0.02em] text-ink">
+        <h1 className="text-[clamp(1.375rem,7vw,1.625rem)] font-medium leading-tight tracking-[-0.02em] text-ink">
           {session.title}
         </h1>
         <p className="mt-1 text-body-sm leading-snug text-ink-muted">{session.subtitle}</p>
@@ -453,12 +446,12 @@ export function YogaPlayer({ session }: { session: YogaSession }) {
         <button
           type="button"
           onClick={() => void begin()}
-          className="mt-4 h-12 w-full rounded-full border border-black/10 bg-white text-body-sm font-medium text-black transition-transform duration-150 hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="solid-button mt-4 h-12 w-full rounded-full text-body-sm font-medium transition-transform duration-150 hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           {resumeFrom !== null ? 'Continue' : 'Start'}
         </button>
 
-        <h2 className="mt-7 text-[0.9375rem] font-semibold leading-none text-ink-soft">The poses</h2>
+        <SectionTitle className="mt-7">The poses</SectionTitle>
         <ol className="mt-3 space-y-1.5">
           {session.poses.map((item, index) => (
             <li

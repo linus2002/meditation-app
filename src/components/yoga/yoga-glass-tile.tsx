@@ -97,7 +97,7 @@ export function YogaGlassTile({ session, className }: { session: YogaSession; cl
       <span className="text-[0.875rem] font-medium leading-snug text-ink">
         {session.title}
       </span>
-      <span className="mt-1 text-[0.6875rem] text-ink-muted">
+      <span className="mt-1 text-label text-ink-muted">
         {formatMinutesLabel(totalSeconds(session.poses))} · {session.poses.length} poses
       </span>
     </Link>

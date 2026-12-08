@@ -8,11 +8,11 @@ import { BookOpen, ChevronRight, SlidersHorizontal, Timer } from 'lucide-react';
 
 import { ScreenHeader } from '@/components/layout/screen-header';
 import { SearchBarLink } from '@/components/search/search-bar-link';
+import { ChipGroup } from '@/components/shared/chip';
 import { MeditationCard } from '@/components/shared/meditation-card';
 import { SectionTitle } from '@/components/shared/section-title';
 import { categories } from '@/data/categories';
 import { meditations } from '@/data/meditations';
-import { cn } from '@/lib/utils';
 
 /**
  * Browse: category chips, the two shortcuts and every session. The search bar
@@ -40,7 +40,7 @@ export function DiscoverView() {
   // A category chosen by a link may sit off the end of the chip row; bring it into view.
   const railRef = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
-    const chip = railRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    const chip = railRef.current?.querySelector<HTMLElement>('[aria-checked="true"]');
     chip?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   }, [activeCategory]);
 
@@ -56,35 +56,18 @@ export function DiscoverView() {
         <SearchBarLink />
       </div>
 
-      <div ref={railRef} className="rail mt-4 flex gap-2 overflow-x-auto px-5 pb-1">
-        <button
-          type="button"
-          onClick={() => selectCategory(null)}
-          aria-pressed={!activeCategory}
-          className={cn(
-            'shrink-0 rounded-full px-4 py-2 text-caption font-medium transition-colors',
-            !activeCategory ? 'bg-aurora-blue text-white' : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-          )}
-        >
-          All
-        </button>
-        {categories.map((category) => {
-          const isActive = activeCategory === category.slug;
-          return (
-            <button
-              key={category.slug}
-              type="button"
-              onClick={() => selectCategory(category.slug)}
-              aria-pressed={isActive}
-              className={cn(
-                'shrink-0 rounded-full px-4 py-2 text-caption font-medium transition-colors',
-                isActive ? 'bg-aurora-blue text-white' : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-              )}
-            >
-              {category.name}
-            </button>
-          );
-        })}
+      <div ref={railRef} className="mt-4">
+        <ChipGroup
+          label="Category"
+          scroll
+          className="mx-0 pb-1"
+          options={[
+            { value: null, label: 'All' },
+            ...categories.map((category) => ({ value: category.slug, label: category.name })),
+          ]}
+          value={activeCategory}
+          onChange={selectCategory}
+        />
       </div>
 
       <div className="mt-6 px-5">
@@ -96,7 +79,7 @@ export function DiscoverView() {
             <Timer className="h-5 w-5 text-white" strokeWidth={1.8} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-body-sm font-semibold leading-tight text-ink">
+            <span className="block text-body-sm font-medium leading-tight text-ink">
               Unguided Sit
             </span>
             <span className="mt-0.5 block text-label leading-tight text-ink-muted">
@@ -114,7 +97,7 @@ export function DiscoverView() {
             <SlidersHorizontal className="h-5 w-5 text-white" strokeWidth={1.8} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-body-sm font-semibold leading-tight text-ink">
+            <span className="block text-body-sm font-medium leading-tight text-ink">
               Sound Studio
             </span>
             <span className="mt-0.5 block text-label leading-tight text-ink-muted">
@@ -132,7 +115,7 @@ export function DiscoverView() {
             <BookOpen className="h-5 w-5 text-white" strokeWidth={1.8} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-body-sm font-semibold leading-tight text-ink">
+            <span className="block text-body-sm font-medium leading-tight text-ink">
               Read-Aloud Stories
             </span>
             <span className="mt-0.5 block text-label leading-tight text-ink-muted">
@@ -184,7 +167,7 @@ export function DiscoverView() {
                   className="absolute right-3 top-3 h-4 w-4 text-white/85"
                   strokeWidth={1.8}
                 />
-                <span className="relative text-body-sm font-semibold leading-none text-white">
+                <span className="relative text-body-sm font-medium leading-none text-white">
                   {category.name}
                 </span>
                 <span className="relative mt-1 text-label leading-none text-white/85">

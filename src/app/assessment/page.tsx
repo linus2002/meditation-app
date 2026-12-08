@@ -129,7 +129,7 @@ export default function AssessmentPage() {
       </header>
 
       <main key={question.id} className="flex-1 px-5 pb-6 pt-7 animate-in fade-in slide-in-from-right-4 duration-300">
-        <h1 id="question-title" className="text-[1.5rem] font-semibold leading-[1.2] tracking-[-0.01em] text-ink">
+        <h1 id="question-title" className="text-[1.5rem] font-medium leading-[1.2] tracking-[-0.01em] text-ink">
           {question.title}
         </h1>
         <p className="mt-2 text-body-sm leading-[1.45] text-ink-muted">{question.description}</p>
@@ -157,7 +157,7 @@ export default function AssessmentPage() {
                 )}
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[0.9375rem] font-semibold leading-snug text-ink">
+                  <span className="block text-[0.9375rem] font-medium leading-snug text-ink">
                     {option.label}
                   </span>
                   {option.description ? (
@@ -171,7 +171,7 @@ export default function AssessmentPage() {
                   className={cn(
                     'flex h-6 w-6 shrink-0 items-center justify-center border-[1.5px] transition-colors',
                     question.multiple ? 'rounded-[7px]' : 'rounded-full',
-                    selected ? 'border-aurora-blue bg-aurora-blue text-white' : 'border-overlay/30',
+                    selected ? 'border-aurora-blue bg-aurora-blue-strong text-white' : 'border-overlay/30',
                   )}
                 >
                   {selected ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
@@ -182,7 +182,7 @@ export default function AssessmentPage() {
         </div>
       </main>
 
-      <footer className="sticky bottom-0 grid grid-cols-2 gap-3 bg-canvas/90 px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md">
+      <footer className="sticky bottom-0 grid grid-cols-2 gap-3 bg-canvas/90 px-5 pb-4 pt-3 backdrop-blur-md">
         <button
           type="button"
           onClick={onBack}
@@ -219,7 +219,7 @@ function AssessmentResult({
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-action-pill text-white shadow-pill">
           <Sparkles aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
         </span>
-        <h1 className="mt-5 text-[1.5rem] font-semibold leading-[1.2] tracking-[-0.01em] text-ink">
+        <h1 className="mt-5 text-[1.5rem] font-medium leading-[1.2] tracking-[-0.01em] text-ink">
           Your plan is ready
         </h1>
         <p className="mt-2 text-body-sm leading-[1.45] text-ink-muted">
@@ -253,10 +253,10 @@ function AssessmentResult({
                   <Image src={pick.image} alt="" fill sizes="56px" placeholder="blur" className="object-cover" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-label font-semibold tracking-[0.01em] text-aurora-blue">
+                  <span className="block text-label font-medium tracking-[0.01em] text-accent-text">
                     {pick.kind}
                   </span>
-                  <span className="mt-0.5 block truncate text-body-sm font-semibold leading-tight text-ink">
+                  <span className="mt-0.5 block truncate text-body-sm font-medium leading-tight text-ink">
                     {pick.title}
                   </span>
                   <span className="mt-1 block text-label leading-none text-ink-faint">{pick.meta}</span>
@@ -268,7 +268,7 @@ function AssessmentResult({
         </ul>
       </main>
 
-      <footer className="sticky bottom-0 bg-canvas/90 px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md">
+      <footer className="sticky bottom-0 bg-canvas/90 px-5 pb-4 pt-3 backdrop-blur-md">
         <GradientButton onClick={onFinish} className="h-12 w-full">
           Go to home
         </GradientButton>

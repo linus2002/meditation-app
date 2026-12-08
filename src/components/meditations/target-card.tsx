@@ -78,7 +78,7 @@ export function TargetCard() {
       </span>
 
       <span className="relative min-w-0 flex-1">
-        <span className="block text-[0.9375rem] font-semibold leading-tight text-ink">{title}</span>
+        <span className="block text-[0.9375rem] font-medium leading-tight text-ink">{title}</span>
         <span className="mt-0.5 block truncate text-caption leading-tight text-ink-muted">
           {detail}
         </span>

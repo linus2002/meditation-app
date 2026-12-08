@@ -100,7 +100,7 @@ export function MixPlayer() {
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-overlay/[0.06]">
           <ListMusic className="h-7 w-7 text-ink" strokeWidth={1.5} />
         </span>
-        <h1 className="mt-5 text-[1.375rem] font-semibold text-ink">Mix finished</h1>
+        <h1 className="mt-5 text-[1.375rem] font-medium text-ink">Mix finished</h1>
         <p className="mt-1.5 text-body-sm text-ink-muted">
           {mix.name} · {items.length} {items.length === 1 ? 'item' : 'items'}
         </p>
@@ -147,7 +147,7 @@ export function MixPlayer() {
     <div className="flex min-h-full flex-col bg-canvas">
       <div className="flex-1">{screen}</div>
 
-      <div className="sticky bottom-0 z-20 border-t border-overlay/10 bg-canvas/95 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] pt-2.5 backdrop-blur-md">
+      <div className="sticky bottom-0 z-20 border-t border-overlay/10 bg-canvas/95 px-3 pb-2.5 pt-2.5 backdrop-blur-md">
         <div className="flex items-center gap-1">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-overlay/[0.06]">
             <ListMusic className="h-[18px] w-[18px] text-ink-soft" strokeWidth={1.7} />

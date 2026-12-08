@@ -3,10 +3,12 @@
 import * as React from 'react';
 import { ChevronDown, Delete, Headphones, Music, Pause, Play, RefreshCw, Shuffle, SlidersHorizontal, X } from 'lucide-react';
 
+import { chipClass as sharedChipClass } from '@/components/shared/chip';
 import { GradientButton } from '@/components/shared/gradient-button';
+import { SectionTitle } from '@/components/shared/section-title';
 import { SoundMixerLayer } from '@/components/sound-studio/mixer-controls';
 import { OptionRow } from '@/components/timer/option-row';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
 import { MUSIC_SOUND_ID } from '@/data/sound-library';
 import {
@@ -33,6 +35,7 @@ import {
   surpriseMusic,
   type MusicSettings,
 } from '@/lib/music-composer';
+import { handleRovingKey } from '@/lib/roving';
 import { musicBeyondSimple } from '@/lib/sound-studio-view';
 import { cn } from '@/lib/utils';
 import { useSoundStudio } from '@/providers/sound-studio-provider';
@@ -62,9 +65,7 @@ export function MusicSection({
 
   return (
     <section className={className} aria-labelledby="mixer-music">
-      <h2 id="mixer-music" className="text-[0.9375rem] font-semibold leading-none text-ink-soft">
-        Music
-      </h2>
+      <SectionTitle id="mixer-music">Music</SectionTitle>
       {layer ? (
         <ul className="mt-3">
           <SoundMixerLayer
@@ -111,7 +112,7 @@ export function MusicSection({
 const styleButton = (active: boolean) =>
   cn(
     'w-full rounded-2xl p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-    active ? 'bg-aurora-blue text-white' : 'bg-surface text-ink hover:bg-overlay/[0.08]',
+    active ? 'bg-aurora-blue-strong text-white' : 'bg-surface text-ink hover:bg-overlay/[0.08]',
   );
 
 /**
@@ -145,31 +146,39 @@ function ComposerSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="mx-auto max-h-[92dvh] max-w-[430px] overflow-y-auto border-none bg-canvas px-5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-3 text-ink"
+        className="max-h-[92dvh] overflow-y-auto"
       >
-        <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-overlay/30" />
-        <SheetTitle className="mt-5 text-[1.25rem] font-medium leading-tight">Compose your music</SheetTitle>
-        <SheetDescription className="mt-1 text-caption leading-relaxed text-ink-muted">
+        <SheetHandle />
+        <SheetTitle>Compose your music</SheetTitle>
+        <SheetDescription>
           {sounding
             ? 'Playing now: each change fades into the new piece.'
             : 'Pick a style to start from, then make it your own. Preview to hear it.'}
         </SheetDescription>
 
         <div role="radiogroup" aria-label="Style" className="mt-5 space-y-2">
-          {MUSIC_STYLES.map((style) => {
+          {MUSIC_STYLES.map((style, index) => {
             const active = music.style === style.id;
+            const anyActive = MUSIC_STYLES.some((item) => item.id === music.style);
             return (
               <button
                 key={style.id}
                 type="button"
                 role="radio"
                 aria-checked={active}
+                tabIndex={active || (!anyActive && index === 0) ? 0 : -1}
+                onKeyDown={(event) =>
+                  handleRovingKey(event, index, MUSIC_STYLES.length, (next) => {
+                    const nextStyle = MUSIC_STYLES[next].id;
+                    if (nextStyle !== music.style) studio.setMusic(defaultMusic(nextStyle));
+                  })
+                }
                 // A new style brings its own key, tuning and lead, as a starting point.
                 onClick={() => !active && studio.setMusic(defaultMusic(style.id))}
                 className={styleButton(active)}
               >
                 <span className="block text-body-sm font-medium leading-tight">{style.name}</span>
-                <span className={cn('mt-0.5 block text-label leading-snug', active ? 'text-white/85' : 'text-ink-muted')}>
+                <span className={cn('mt-0.5 block text-label leading-snug', active ? 'text-white' : 'text-ink-muted')}>
                   {style.description}
                 </span>
               </button>
@@ -355,11 +364,8 @@ function ComposerSheet({
   );
 }
 
-const chipClass = (active = false) =>
-  cn(
-    'rounded-full px-3 py-1.5 text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-    active ? 'bg-aurora-blue text-white' : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-  );
+/** The shared chip look (components/shared/chip), one size across the app. */
+const chipClass = (active = false) => sharedChipClass(active);
 
 /** The reader's own chords, picked by how they feel, played in the order chosen. */
 function ProgressionPicker({ music, onChange }: { music: MusicSettings; onChange: (patch: Partial<MusicSettings>) => void }) {
@@ -385,7 +391,7 @@ function ProgressionPicker({ music, onChange }: { music: MusicSettings; onChange
                   type="button"
                   onClick={() => onChange({ progression: progression.filter((_, i) => i !== index) })}
                   aria-label={`Remove ${choice.label}, chord ${index + 1}`}
-                  className="flex items-center gap-1 rounded-full bg-aurora-blue px-2.5 py-1 text-label font-medium text-white"
+                  className={cn(sharedChipClass(true), 'px-3')}
                 >
                   {choice.label}
                   <X className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
@@ -485,7 +491,7 @@ function MotifKeyboard({ music, onChange }: { music: MusicSettings; onChange: (p
         <button
           type="button"
           onClick={() => onChange({ motif: phrase })}
-          className="mt-2.5 w-full rounded-full bg-aurora-blue py-2.5 text-caption font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="mt-2.5 w-full rounded-full bg-aurora-blue-strong py-2.5 text-caption font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           {phrase.length > 0 ? 'Use this phrase in the music' : 'Take the phrase out of the music'}
         </button>

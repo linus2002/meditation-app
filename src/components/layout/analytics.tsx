@@ -4,6 +4,7 @@ import * as React from 'react';
 import { usePathname } from 'next/navigation';
 import { BarChart3 } from 'lucide-react';
 
+import { GradientButton } from '@/components/shared/gradient-button';
 import { takeJustSignedIn } from '@/lib/account-change';
 import { personalAccountId } from '@/lib/account-scope';
 import { analyticsAvailable, identifyUser, setAnalyticsConsent, track } from '@/lib/analytics';
@@ -57,7 +58,8 @@ export function Analytics() {
       role="dialog"
       aria-labelledby="analytics-consent-title"
       // Hidden wherever the app itself is (the desktop gate in DeviceStage).
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+92px)] z-50 flex justify-center px-4 desktop:hidden"
+      // Where the undo toast sits (layout/undo-toast), or stacked just above it while one shows.
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+var(--nav-h,72px)+20px)] z-50 flex justify-center px-4 transition-[bottom] duration-200 desktop:hidden [html[data-undo-toast]_&]:bottom-[calc(env(safe-area-inset-bottom,0px)+var(--nav-h,72px)+84px)]"
     >
       <div className="pointer-events-auto w-full max-w-[398px] rounded-tile bg-surface px-4 py-3.5 shadow-pill">
         <div className="flex items-start gap-3.5">
@@ -78,17 +80,13 @@ export function Analytics() {
           <button
             type="button"
             onClick={() => answer(false)}
-            className="h-10 rounded-xl px-4 text-body-sm font-medium text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+            className="h-10 rounded-full px-4 text-body-sm font-medium text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           >
             No thanks
           </button>
-          <button
-            type="button"
-            onClick={() => answer(true)}
-            className="h-10 rounded-xl bg-aurora-blue px-4 text-body-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-          >
+          <GradientButton type="button" tone="analytics" onClick={() => answer(true)} className="h-10 px-5 text-body-sm">
             Allow
-          </button>
+          </GradientButton>
         </div>
       </div>
     </div>

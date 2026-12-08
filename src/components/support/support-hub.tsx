@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CalendarHeart, ChevronRight, X } from 'lucide-react';
 
 import { ScreenHeader } from '@/components/layout/screen-header';
+import { ChipGroup } from '@/components/shared/chip';
 import { GradientButton } from '@/components/shared/gradient-button';
 import { SectionTitle } from '@/components/shared/section-title';
 import {
@@ -30,7 +31,6 @@ import {
   type DateProblem,
 } from '@/lib/support-appointments';
 import { supportTrackEnabled } from '@/lib/support-track';
-import { cn } from '@/lib/utils';
 
 const dateProblemCopy: Record<DateProblem, string> = {
   invalid: 'Choose a date.',
@@ -103,7 +103,7 @@ export function SupportHub() {
                     <CalendarHeart className="h-4 w-4 text-ink-soft" strokeWidth={1.7} />
                     <p className="text-label leading-none text-ink-faint">From your appointments</p>
                   </div>
-                  <p className="mt-2.5 text-[1.0625rem] font-semibold leading-tight text-ink">
+                  <p className="mt-2.5 text-[1.0625rem] font-medium leading-tight text-ink">
                     {copy.headline}
                   </p>
                   <p className="mt-1.5 text-caption leading-relaxed text-ink-muted">{copy.line}</p>
@@ -187,7 +187,7 @@ function MomentRow({ momentTitle, sessionIds }: { momentTitle: string; sessionId
 
   return (
     <li className="rounded-tile bg-surface">
-      <p className="px-4 pt-3.5 text-[0.9375rem] font-semibold leading-tight text-ink">{momentTitle}</p>
+      <p className="px-4 pt-3.5 text-[0.9375rem] font-medium leading-tight text-ink">{momentTitle}</p>
       <ul className="mt-1 pb-1.5">
         {sessions.map((session) => (
           <li key={session.id}>
@@ -279,26 +279,12 @@ function AppointmentsSection({
           </p>
         )}
 
-        <div role="radiogroup" aria-label="Kind of appointment" className="flex flex-wrap gap-2">
-          {appointmentKinds.map((entry) => (
-            <button
-              key={entry.id}
-              type="button"
-              role="radio"
-              aria-checked={kind === entry.id}
-              onClick={() => setKind(entry.id)}
-              className={cn(
-                'rounded-full px-3.5 py-2 text-caption font-medium transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-                kind === entry.id
-                  ? 'bg-aurora-blue text-white'
-                  : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-              )}
-            >
-              {entry.label}
-            </button>
-          ))}
-        </div>
+        <ChipGroup
+          label="Kind of appointment"
+          options={appointmentKinds.map((entry) => ({ value: entry.id, label: entry.label }))}
+          value={kind}
+          onChange={setKind}
+        />
 
         <div className="mt-3 flex gap-2">
           <label htmlFor="appointment-date" className="sr-only">

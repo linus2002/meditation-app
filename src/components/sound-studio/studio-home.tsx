@@ -20,6 +20,7 @@ import {
 
 import { ScreenHeader } from '@/components/layout/screen-header';
 import { useUndo } from '@/components/layout/undo-toast';
+import { Chip, ChipGroup } from '@/components/shared/chip';
 import { SectionTitle } from '@/components/shared/section-title';
 import { AssistantSheet } from '@/components/sound-studio/assistant-sheet';
 import { OpenSharedSheet } from '@/components/sound-studio/share-sheet';
@@ -164,14 +165,14 @@ export function StudioHome() {
         <button
           type="button"
           onClick={create}
-          className="flex items-center gap-3 rounded-tile bg-action-pill p-3.5 text-left text-white shadow-pill transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="flex items-center gap-3 rounded-tile bg-action-strong p-3.5 text-left text-white shadow-pill transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20">
             <Plus className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
           </span>
           <span className="min-w-0">
             <span className="block text-caption font-medium leading-tight">Create new</span>
-            <span className="mt-0.5 block text-label leading-snug text-white/85">Mix your own</span>
+            <span className="mt-0.5 block text-label leading-snug text-white">Mix your own</span>
           </span>
         </button>
         <button
@@ -199,25 +200,20 @@ export function StudioHome() {
 
       {store.ready && store.soundscapes.length > 0 ? (
         <section className="mt-8 px-5" aria-labelledby="my-soundscapes">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="my-soundscapes" className="text-[0.9375rem] font-semibold leading-none text-ink-soft">
-              My soundscapes
-            </h2>
-            {favorites.length > 0 ? (
-              <button
-                type="button"
-                aria-pressed={onlyFavorites}
-                onClick={() => setOnlyFavorites((current) => !current)}
-                className={cn(
-                  'tap-target flex items-center gap-1 rounded-full px-3 py-1 text-caption font-medium transition-colors',
-                  onlyFavorites ? 'bg-aurora-blue text-white' : 'text-ink-muted hover:text-ink',
-                )}
-              >
-                <Heart className={cn('h-3.5 w-3.5', onlyFavorites && 'fill-current')} strokeWidth={2} aria-hidden="true" />
-                Favorites
-              </button>
-            ) : null}
-          </div>
+          <SectionTitle
+            id="my-soundscapes"
+            className="items-center"
+            trailing={
+              favorites.length > 0 ? (
+                <Chip selected={onlyFavorites} onClick={() => setOnlyFavorites((current) => !current)}>
+                  <Heart className={cn('h-3.5 w-3.5', onlyFavorites && 'fill-current')} strokeWidth={2} aria-hidden="true" />
+                  Favorites
+                </Chip>
+              ) : null
+            }
+          >
+            My soundscapes
+          </SectionTitle>
 
           <ul className="mt-3 space-y-2.5">
             {shown.map((soundscape) => (
@@ -262,7 +258,7 @@ export function StudioHome() {
                       type="button"
                       onClick={() => void playNow(draft)}
                       aria-label={`Play ${draft.name}`}
-                      className="tap-target flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-overlay/[0.08] text-ink"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-overlay/[0.08] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
                     >
                       <Play className="h-3.5 w-3.5 translate-x-[1px] fill-current" />
                     </button>
@@ -276,18 +272,21 @@ export function StudioHome() {
 
       {store.recent.length > 0 ? (
         <section className="mt-8" aria-labelledby="recently-played">
-          <div className="flex items-baseline justify-between px-5">
-            <h2 id="recently-played" className="text-[0.9375rem] font-semibold leading-none text-ink-soft">
-              Recently played
-            </h2>
-            <button
-              type="button"
-              onClick={store.clearRecent}
-              className="tap-target text-caption font-medium text-ink-muted transition-colors hover:text-ink"
-            >
-              Clear
-            </button>
-          </div>
+          <SectionTitle
+            id="recently-played"
+            className="px-5"
+            trailing={
+              <button
+                type="button"
+                onClick={store.clearRecent}
+                className="tap-target text-caption font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+              >
+                Clear
+              </button>
+            }
+          >
+            Recently played
+          </SectionTitle>
           <ul className="rail mt-3 flex gap-2.5 overflow-x-auto px-5 pb-1">
             {store.recent.slice(0, 10).map((play) => (
               <RecentCard
@@ -333,7 +332,7 @@ function NowPlaying() {
       >
         <SoundscapeArt layers={draft.layers} className="h-14 w-14" iconClassName="h-4 w-4" icons={2} />
         <span className="min-w-0 flex-1">
-          <span className="block text-label leading-none text-aurora-blue">
+          <span className="block text-label leading-none text-accent-text">
             {status === 'paused' ? 'Paused' : 'Now playing'}
           </span>
           <span className="mt-1 block truncate text-body-sm font-medium leading-tight text-ink">
@@ -385,7 +384,7 @@ function SavedSoundscapeRow({
           <span className="flex items-center gap-1.5">
             <span className="truncate text-body-sm font-medium leading-tight text-ink">{soundscape.name}</span>
             {soundscape.favorite ? (
-              <Heart className="h-3 w-3 shrink-0 fill-aurora-blue text-aurora-blue" aria-label="Favorite" />
+              <Heart className="h-3 w-3 shrink-0 fill-accent-text text-accent-text" aria-label="Favorite" />
             ) : null}
           </span>
           <span className="mt-0.5 block truncate text-label leading-tight text-ink-muted">
@@ -462,7 +461,7 @@ function RecentCard({ play, onPlay }: { play: RecentPlay; onPlay: () => void }) 
             type="button"
             onClick={onPlay}
             aria-label={`Play ${play.name} again`}
-            className="tap-target flex h-8 w-8 items-center justify-center rounded-full bg-overlay/[0.08] text-ink transition-colors hover:bg-overlay/[0.14]"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-overlay/[0.08] text-ink transition-colors hover:bg-overlay/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           >
             <Play className="h-3.5 w-3.5 translate-x-[1px] fill-current" />
           </button>
@@ -493,11 +492,12 @@ function TodayCard({
   return (
     <section aria-label="Today’s soundscape" className="mx-5 mt-5 overflow-hidden rounded-card bg-surface">
       <div className={cn('relative', field)}>
+        <span aria-hidden="true" className="card-scrim pointer-events-none absolute inset-0" />
         <Link
           href="/soundscape-mixer?daily=1"
-          className="flex min-h-[15rem] flex-col p-4 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80"
+          className="relative flex min-h-[15rem] flex-col p-4 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80"
         >
-          <span className="pr-14 text-label leading-none text-white/85">Today’s soundscape</span>
+          <span className="pr-14 text-label leading-none text-white">Today’s soundscape</span>
           <span className="mt-2 pr-14 text-[1.5rem] font-medium leading-[1.12]">{daily.name}</span>
           <span className="flex flex-1 items-center justify-center py-3">
             <CardFigureArt
@@ -505,7 +505,7 @@ function TodayCard({
               className={figure === 'waves' ? 'w-[46%]' : figure === 'ring' ? 'w-[30%]' : 'w-[28%]'}
             />
           </span>
-          <span className="flex items-end justify-between gap-3 border-t border-white/60 pt-2.5 text-label leading-snug text-white/90">
+          <span className="flex items-end justify-between gap-3 border-t border-white/60 pt-2.5 text-label leading-snug text-white">
             <span className="line-clamp-2 min-w-0">{layersSummary(daily.layers)}</span>
             <span className="shrink-0">{durationLabel(daily.settings)}</span>
           </span>
@@ -522,22 +522,14 @@ function TodayCard({
 
       <div className="p-4">
         <p className="text-label leading-none text-ink-muted">Not quite right? Tell us how you feel.</p>
-        <div role="group" aria-label="How are you feeling?" className="rail -mx-4 mt-2.5 flex gap-1.5 overflow-x-auto px-4">
-          {moodLevels.map((level) => (
-            <button
-              key={level.value}
-              type="button"
-              aria-pressed={mood === level.value}
-              onClick={() => onMood(level.value)}
-              className={cn(
-                'shrink-0 rounded-full px-3 py-1.5 text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-                mood === level.value ? 'bg-aurora-blue text-white' : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-              )}
-            >
-              {level.label}
-            </button>
-          ))}
-        </div>
+        <ChipGroup
+          label="How are you feeling?"
+          scroll
+          className="-mx-4 mt-2.5 px-4"
+          options={moodLevels.map((level) => ({ value: level.value, label: level.label }))}
+          value={mood}
+          onChange={onMood}
+        />
         {suggestion && mood !== null ? (
           <div className="mt-3 flex items-center gap-3 animate-fade-in">
             <SoundscapePhoto layers={suggestion.layers} className="h-11 w-11 rounded-xl" sizes="44px" icons={0} />
@@ -590,29 +582,17 @@ function ExploreSection({ hour, onPlay }: { hour: number; onPlay: (draft: Sounds
 
   return (
     <section className="mt-8" aria-labelledby="explore-title">
-      <SectionTitle className="px-5">
-        <span id="explore-title">Explore</span>
+      <SectionTitle id="explore-title" className="px-5">
+        Explore
       </SectionTitle>
-      <div role="radiogroup" aria-label="Show" className="rail mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1">
-        {filters.map((filter) => {
-          const on = filter.id === active.id;
-          return (
-            <button
-              key={filter.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => setChosen(filter.id)}
-              className={cn(
-                'shrink-0 rounded-full px-3.5 py-2 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-                on ? 'bg-aurora-blue text-white' : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-              )}
-            >
-              {filter.label}
-            </button>
-          );
-        })}
-      </div>
+      <ChipGroup
+        label="Show"
+        scroll
+        className="mx-0 mt-3 pb-1"
+        options={filters.map((filter) => ({ value: filter.id, label: filter.label }))}
+        value={active.id}
+        onChange={setChosen}
+      />
       <p className="mt-2 px-5 text-label text-ink-muted">{active.description}</p>
       <ul className="mt-3 grid grid-cols-2 gap-2.5 px-5">
         {cards.map(({ item, draft, style }) => (
@@ -647,18 +627,19 @@ function ExploreCard({
   return (
     <li className="flex">
       <div className={cn('relative flex aspect-[7/10] w-full flex-col overflow-hidden rounded-tile', className)}>
+        <span aria-hidden="true" className="card-scrim pointer-events-none absolute inset-0" />
         <Link
           href={href}
-          className="flex flex-1 flex-col rounded-tile p-3.5 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80"
+          className="relative flex flex-1 flex-col rounded-tile p-3.5 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80"
         >
-          <span className="line-clamp-3 pr-9 text-[1.25rem] font-medium leading-[1.12]">{name}</span>
+          <span className="line-clamp-3 pr-11 text-[1.25rem] font-medium leading-[1.12]">{name}</span>
           <span className="flex flex-1 items-center justify-center py-2">
             <CardFigureArt
               figure={figure}
               className={figure === 'waves' ? 'w-[70%]' : figure === 'ring' ? 'w-[52%]' : 'w-[50%]'}
             />
           </span>
-          <span className="flex items-end justify-between gap-2 border-t border-white/60 pt-2 text-[0.6875rem] leading-snug text-white/90">
+          <span className="flex items-end justify-between gap-2 border-t border-white/60 pt-2 text-label leading-snug text-white">
             <span className="line-clamp-2 min-w-0">{description}</span>
             <span className="shrink-0">{durationLabel(draft.settings)}</span>
           </span>
@@ -667,7 +648,7 @@ function ExploreCard({
           type="button"
           onClick={() => onPlay(draft)}
           aria-label={`Play ${name}`}
-          className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-sm transition-colors hover:bg-white/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+          className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-sm transition-colors hover:bg-white/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
         >
           <Play className="h-3.5 w-3.5 translate-x-[1px] fill-current" />
         </button>
@@ -708,7 +689,7 @@ function JourneyStrip({ today, onPlay }: { today: string | null; onPlay: (draft:
     return (
       <section aria-label="Sound Journey" className="mx-5 mt-8 rounded-tile bg-surface p-4">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-label font-medium leading-none text-aurora-blue">Sound Journey</span>
+          <span className="text-label font-medium leading-none text-accent-text">Sound Journey</span>
           <span className="text-label leading-none text-ink-faint">Complete</span>
         </div>
         <p className="mt-2 text-body-sm font-medium leading-tight text-ink">All seven days done</p>
@@ -721,7 +702,7 @@ function JourneyStrip({ today, onPlay }: { today: string | null; onPlay: (draft:
   return (
     <section aria-label="Sound Journey" className="mx-5 mt-8 rounded-tile bg-surface p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-label font-medium leading-none text-aurora-blue">Sound Journey</span>
+        <span className="text-label font-medium leading-none text-accent-text">Sound Journey</span>
         <span className="text-label leading-none text-ink-faint">Day {day.day} of 7</span>
       </div>
 
@@ -744,7 +725,7 @@ function JourneyStrip({ today, onPlay }: { today: string | null; onPlay: (draft:
           <button
             type="button"
             onClick={() => onPlay(day.build())}
-            className="shrink-0 rounded-full bg-aurora-blue px-5 py-2 text-caption font-medium text-white transition-transform active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+            className="flex h-10 shrink-0 items-center rounded-full bg-aurora-blue-strong px-5 text-caption font-medium text-white transition-transform active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           >
             {doneCount === 0 ? 'Begin' : `Begin day ${day.day}`}
           </button>

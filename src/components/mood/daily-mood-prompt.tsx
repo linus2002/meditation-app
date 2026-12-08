@@ -5,7 +5,7 @@ import * as React from 'react';
 import { MoodSuggestion, sessionForMood } from '@/components/mood/mood-suggestion';
 import { MoodScale } from '@/components/mood/mood-scale';
 import { GradientButton } from '@/components/shared/gradient-button';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle } from '@/components/ui/sheet';
 import { MOOD_REPLIES } from '@/data/moods';
 import { useToday } from '@/hooks/use-today';
 import { SPLASH_ATTRIBUTE } from '@/lib/launch-splash';
@@ -108,13 +108,10 @@ export function DailyMoodPrompt({ auto = true }: { auto?: boolean } = {}) {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent
-        side="bottom"
-        className="mx-auto max-w-[430px] rounded-t-[24px] border-none bg-canvas px-5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-3 text-ink"
-      >
-        <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-overlay/30" />
-        <SheetTitle className="mt-5 text-[1.25rem] font-medium leading-tight">How are you feeling today?</SheetTitle>
-        <SheetDescription className="mt-1 text-caption leading-relaxed text-ink-muted">
+      <SheetContent side="bottom">
+        <SheetHandle />
+        <SheetTitle>How are you feeling today?</SheetTitle>
+        <SheetDescription>
           One tap. Only you ever see this.
         </SheetDescription>
 

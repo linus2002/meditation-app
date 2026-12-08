@@ -5,13 +5,13 @@ import { useRouter } from 'next/navigation';
 import { Check, Copy, Share2 } from 'lucide-react';
 
 import { GradientButton } from '@/components/shared/gradient-button';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle } from '@/components/ui/sheet';
 import { decodeRecipe, encodeRecipe, recipeLink } from '@/lib/sound-studio-picks';
 import type { SoundscapeDraft } from '@/lib/sound-studio';
 import { useSoundStudio } from '@/providers/sound-studio-provider';
 
 const sheetClass =
-  'mx-auto max-h-[92dvh] max-w-[430px] overflow-y-auto border-none bg-canvas px-5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-3 text-ink';
+  'max-h-[92dvh] overflow-y-auto';
 
 /**
  * Where a shared link should point. Set NEXT_PUBLIC_SITE_URL to the app's
@@ -69,15 +69,15 @@ export function ShareSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className={sheetClass}>
-        <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-overlay/30" />
-        <SheetTitle className="mt-5 text-[1.25rem] font-medium leading-tight">Share this soundscape</SheetTitle>
-        <SheetDescription className="mt-1 text-caption leading-relaxed text-ink-muted">
+        <SheetHandle />
+        <SheetTitle>Share this soundscape</SheetTitle>
+        <SheetDescription>
           {link
             ? 'Anyone with Serenity can open this link to hear your soundscape and make it their own.'
             : 'Send this code. In Sound Studio, they tap “Open a shared soundscape” and paste it.'}
         </SheetDescription>
 
-        <p className="mt-4 max-h-28 overflow-y-auto break-all rounded-2xl bg-surface p-3.5 font-mono text-label leading-relaxed text-ink-soft">
+        <p className="mt-4 max-h-28 overflow-y-auto break-all rounded-2xl bg-surface p-3.5 text-label tabular-nums leading-relaxed tracking-[0.04em] text-ink-soft">
           {text}
         </p>
         {hasRecordings ? (
@@ -129,9 +129,9 @@ export function OpenSharedSheet({ open, onOpenChange }: { open: boolean; onOpenC
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className={sheetClass}>
-        <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-overlay/30" />
-        <SheetTitle className="mt-5 text-[1.25rem] font-medium leading-tight">Open a shared soundscape</SheetTitle>
-        <SheetDescription className="mt-1 text-caption leading-relaxed text-ink-muted">
+        <SheetHandle />
+        <SheetTitle>Open a shared soundscape</SheetTitle>
+        <SheetDescription>
           Paste the link or code someone sent you. It opens in the mixer, to play or save as your own.
         </SheetDescription>
         <label htmlFor="shared-code" className="sr-only">
@@ -146,7 +146,7 @@ export function OpenSharedSheet({ open, onOpenChange }: { open: boolean; onOpenC
           }}
           rows={3}
           placeholder="Paste here"
-          className="mt-4 w-full resize-none rounded-2xl bg-surface px-4 py-3 font-mono text-label leading-relaxed text-ink placeholder:font-sans placeholder:text-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="mt-4 w-full resize-none rounded-2xl bg-surface px-4 py-3 text-label tabular-nums leading-relaxed tracking-[0.04em] text-ink placeholder:tracking-normal placeholder:text-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         />
         {failed ? (
           <p role="alert" className="mt-2 text-caption leading-snug text-destructive">

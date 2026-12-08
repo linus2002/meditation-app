@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 import Image, { type StaticImageData } from 'next/image';
-import { ChevronsLeft } from 'lucide-react';
 
 import { ResumeNote } from '@/components/session/resume-note';
 import { BreathingOrb } from '@/components/player/breathing-orb';
@@ -14,6 +13,7 @@ import { AddToMixButton } from '@/components/mixes/add-to-mix-button';
 import { DownloadButton } from '@/components/shared/download-button';
 import { FavoriteButton } from '@/components/shared/favorite-button';
 import { useBack } from '@/hooks/use-back';
+import { BackButton } from '@/components/shared/back-button';
 import { useLoop } from '@/hooks/use-loop';
 import { useBreath } from '@/hooks/use-breath';
 import { useListened } from '@/hooks/use-listened';
@@ -418,14 +418,7 @@ export function PlayerView({
       </div>
 
       <header className="relative flex items-center justify-between px-4 pt-[calc(var(--header-gap)-10px)] text-white">
-        <button
-          type="button"
-          onClick={goBack}
-          aria-label="Go back"
-          className="tap-target flex h-9 w-9 items-center justify-center rounded-full bg-black/25 backdrop-blur-md transition-colors hover:bg-black/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-        >
-          <ChevronsLeft className="h-5 w-5" strokeWidth={1.75} />
-        </button>
+        <BackButton tone="media" onClick={goBack} />
 
         <div className="flex items-center gap-1.5">
           <span className="flex rounded-full bg-black/25 backdrop-blur-md">
@@ -471,7 +464,7 @@ export function PlayerView({
         {/* The title floats over the foot of the artwork, poster-style. */}
         <div className="mt-[clamp(10px,1.8vh,16px)] text-center">
           <p className="text-caption font-medium leading-none text-ink-soft">{meditation.subtitle}</p>
-          <h1 className="mt-2 text-[clamp(1.625rem,8.4vw,2.125rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-ink drop-shadow-[0_2px_16px_rgba(0,0,0,0.25)]">
+          <h1 className="mt-2 text-[clamp(1.625rem,8.4vw,2.125rem)] font-medium leading-[1.08] tracking-[-0.02em] text-ink drop-shadow-[0_2px_16px_rgba(0,0,0,0.25)]">
             {meditation.title}
           </h1>
         </div>

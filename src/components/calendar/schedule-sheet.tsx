@@ -4,7 +4,8 @@ import * as React from 'react';
 import { Check, Search } from 'lucide-react';
 
 import { ScheduleThumb } from '@/components/calendar/schedule-thumb';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { ChipGroup } from '@/components/shared/chip';
+import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle } from '@/components/ui/sheet';
 import { scheduleCatalogue, scheduleKindLabel } from '@/data/schedule-items';
 import type { NewSchedule } from '@/hooks/use-schedule';
 import { fromDateKey, toDateKey } from '@/lib/date';
@@ -13,12 +14,6 @@ import { occurrenceAt, repeatLabel, type ScheduleKind, type ScheduleRepeat } fro
 import { cn } from '@/lib/utils';
 
 const KINDS: ScheduleKind[] = ['meditation', 'story', 'yoga', 'soundscape'];
-
-const pill = (on: boolean) =>
-  cn(
-    'rounded-full px-3.5 py-2 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-    on ? 'bg-aurora-blue text-white' : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-  );
 
 const field =
   'h-11 w-full rounded-2xl bg-surface px-4 text-body-sm text-ink [color-scheme:dark] [[data-theme=light]_&]:[color-scheme:light] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70';
@@ -95,33 +90,26 @@ export function ScheduleSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="mx-auto max-h-[92dvh] max-w-[430px] overflow-y-auto border-none bg-canvas px-5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-3 text-ink"
+        className="max-h-[92dvh] overflow-y-auto"
       >
-        <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-overlay/30" />
-        <SheetTitle className="mt-5 text-[1.25rem] font-semibold leading-tight">Schedule a session</SheetTitle>
-        <SheetDescription className="mt-1 text-caption leading-relaxed text-ink-muted">
+        <SheetHandle />
+        <SheetTitle>Schedule a session</SheetTitle>
+        <SheetDescription>
           You’ll get a notification at that time. Tap it to start.
         </SheetDescription>
 
         <form onSubmit={save} className="mt-5">
-          <div role="tablist" aria-label="What to schedule" className="rail -mx-5 flex gap-2 overflow-x-auto px-5">
-            {KINDS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={kind === value}
-                onClick={() => {
-                  setKind(value);
-                  setItemId(null);
-                  setQuery('');
-                }}
-                className={pill(kind === value)}
-              >
-                {scheduleKindLabel[value]}
-              </button>
-            ))}
-          </div>
+          <ChipGroup
+            label="What to schedule"
+            scroll
+            options={KINDS.map((value) => ({ value, label: scheduleKindLabel[value] }))}
+            value={kind}
+            onChange={(value) => {
+              setKind(value);
+              setItemId(null);
+              setQuery('');
+            }}
+          />
 
           <label className="mt-3 flex h-10 items-center gap-2 rounded-xl bg-surface px-3">
             <Search className="h-4 w-4 text-ink-faint" strokeWidth={1.8} aria-hidden="true" />
@@ -138,7 +126,7 @@ export function ScheduleSheet({
             {shown.map((item) => {
               const selected = item.id === itemId;
               return (
-                <li key={item.id}>
+                <li key={item.id} role="presentation">
                   <button
                     type="button"
                     role="option"
@@ -158,7 +146,7 @@ export function ScheduleSheet({
                       <span className="block text-label text-ink-muted">{formatMinutesLabel(item.seconds)}</span>
                     </span>
                     {selected ? (
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-aurora-blue text-white">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-aurora-blue-strong text-white">
                         <Check className="h-3.5 w-3.5" strokeWidth={2.4} />
                       </span>
                     ) : null}
@@ -166,10 +154,10 @@ export function ScheduleSheet({
                 </li>
               );
             })}
-            {shown.length === 0 ? (
-              <li className="px-2 py-3 text-center text-caption text-ink-muted">Nothing matches “{query}”.</li>
-            ) : null}
           </ul>
+          {shown.length === 0 ? (
+            <p className="px-2 py-3 text-center text-caption text-ink-muted">Nothing matches “{query}”.</p>
+          ) : null}
 
           <div className="mt-4 grid grid-cols-2 gap-3">
             <label className="block">
@@ -201,22 +189,20 @@ export function ScheduleSheet({
             </label>
           </div>
 
-          <fieldset className="mt-4">
-            <legend className="mb-1.5 text-label text-ink-muted">Repeat</legend>
-            <div className="flex flex-wrap gap-2">
-              {(['once', 'daily', 'weekdays', 'weekly'] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={repeat === value}
-                  onClick={() => setRepeat(value)}
-                  className={pill(repeat === value)}
-                >
-                  {repeatLabel({ repeat: value, date: date || today })}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          <div className="mt-4">
+            <p id="schedule-repeat-label" className="mb-1.5 text-label text-ink-muted">
+              Repeat
+            </p>
+            <ChipGroup
+              labelledBy="schedule-repeat-label"
+              options={(['once', 'daily', 'weekdays', 'weekly'] as const).map((value) => ({
+                value,
+                label: repeatLabel({ repeat: value, date: date || today }),
+              }))}
+              value={repeat}
+              onChange={setRepeat}
+            />
+          </div>
 
           {error ? (
             <p role="alert" className="mt-3 text-caption text-destructive">

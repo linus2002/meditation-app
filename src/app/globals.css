@@ -82,6 +82,8 @@
      */
     --overlay: 255 255 255;
     --focus: 255 255 255;
+    /* Brand blue as text (see tailwind `accent-text`): #1D9FDA, 7.0:1 on black. */
+    --accent-text: 29 159 218;
     /* Bottom-nav glyphs at rest, painted through an SVG stroke. */
     --nav-idle: 138 141 168;
     /*
@@ -135,6 +137,8 @@
 
     --overlay: 24 26 46;
     --focus: 76 79 150;
+    /* #0F6E9E: 5.6:1 on white, 5.2:1 on surface, where #1D9FDA is 3:1. */
+    --accent-text: 15 110 158;
     --nav-idle: 100 104 130;
     /* On white, a white pane vanishes; a pastel of its own colour frames it. */
     --tile-tint: 30%;
@@ -594,6 +598,27 @@ html[data-splash] .launch-splash {
       radial-gradient(45% 30% at 0% 60%, rgba(236, 168, 226, 0.9) 0%, rgba(236, 168, 226, 0) 100%),
       radial-gradient(70% 26% at 40% 100%, #6A4BE2 0%, rgba(106, 75, 226, 0) 100%),
       linear-gradient(180deg, #A877EA 0%, #C39AF0 25%, #E3BEEE 45%, #C9A6EE 65%, #8C6DE8 85%, #6B4FE0 100%);
+  }
+}
+
+@layer components {
+  /*
+   * A soft dark veil over the top and foot of a colour card, where its white
+   * title and small print sit; the figure in the middle stays clear. The
+   * lilac field is pale (white on #C39AF0 is 2.3:1, on #E3BEEE 1.6:1); with
+   * the veil white reaches 5.4:1 or more behind the title's lines and 6.0:1
+   * or more behind the footer, on every card style.
+   */
+  .card-scrim {
+    background: linear-gradient(
+      180deg,
+      rgb(16 10 36 / 0.5) 0%,
+      rgb(16 10 36 / 0.42) 38%,
+      rgb(16 10 36 / 0) 50%,
+      rgb(16 10 36 / 0) 55%,
+      rgb(16 10 36 / 0.55) 72%,
+      rgb(16 10 36 / 0.55) 100%
+    );
   }
 }
 

@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import { recordStoryFinished } from '@/lib/story-finishes';
 import Image from 'next/image';
-import { ChevronsLeft, Moon } from 'lucide-react';
+import { Moon } from 'lucide-react';
 
 import { AddToMixButton } from '@/components/mixes/add-to-mix-button';
 import { NarrationControls } from '@/components/stories/narration-controls';
@@ -12,6 +12,8 @@ import { StoryFavoriteButton } from '@/components/stories/story-favorite-button'
 import { ResumeNote } from '@/components/session/resume-note';
 import { EdgeCurves, WaveLines } from '@/components/shared/decor';
 import { useBack } from '@/hooks/use-back';
+import { BackButton } from '@/components/shared/back-button';
+import { chipClass } from '@/components/shared/chip';
 import { useKeepPlace } from '@/hooks/use-keep-place';
 import { useLoop } from '@/hooks/use-loop';
 import { useStoryPlayer } from '@/hooks/use-story-player';
@@ -252,14 +254,7 @@ export function StoryReader({ story, mix }: { story: Story; mix?: StoryMixMode }
       <EdgeCurves className="-right-4 top-[26%] h-[300px] w-[110px]" />
 
       <header className="relative flex items-center justify-between px-4 pt-[calc(var(--header-gap)-10px)]">
-        <button
-          type="button"
-          onClick={goBack}
-          aria-label="Go back"
-          className="tap-target flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-overlay/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-        >
-          <ChevronsLeft className="h-5 w-5" strokeWidth={1.75} />
-        </button>
+        <BackButton tone="media" onClick={goBack} />
         <p className="text-caption leading-none text-ink-muted">
           {estimatedMinutes(story)} Min. {story.narration ? 'listen' : 'read'}
         </p>
@@ -285,7 +280,7 @@ export function StoryReader({ story, mix }: { story: Story; mix?: StoryMixMode }
             className="object-cover"
           />
         </div>
-        <h1 className="mt-5 text-[clamp(1.25rem,6vw,1.4375rem)] font-semibold leading-tight tracking-[-0.01em] text-ink">
+        <h1 className="mt-5 text-[clamp(1.25rem,6vw,1.4375rem)] font-medium leading-tight tracking-[-0.01em] text-ink">
           {story.title}
         </h1>
         <p className="mt-2 text-caption leading-relaxed text-ink-muted">{story.description}</p>
@@ -376,13 +371,7 @@ export function StoryReader({ story, mix }: { story: Story; mix?: StoryMixMode }
                           chooseTimer(SLEEP_TIMER_OPTIONS[next].value),
                         )
                       }
-                      className={cn(
-                        'rounded-full px-3.5 py-2 text-caption font-medium transition-colors duration-150',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-                        selected
-                          ? 'bg-aurora-blue text-white'
-                          : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-                      )}
+                      className={chipClass(selected)}
                     >
                       {option.label}
                     </button>

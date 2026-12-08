@@ -40,7 +40,7 @@ export function StoryFavoriteButton({
       type="button"
       onClick={toggle}
       aria-pressed={saved}
-      aria-label={saved ? `Remove ${title} from saved` : `Save ${title}`}
+      aria-label={`Save ${title}`}
       className={cn(
         'flex shrink-0 items-center justify-center rounded-full transition-transform duration-150 hover:scale-110',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',

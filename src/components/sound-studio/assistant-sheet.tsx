@@ -6,7 +6,7 @@ import { Sparkles, X } from 'lucide-react';
 
 import { GradientButton } from '@/components/shared/gradient-button';
 import { SoundIcon } from '@/components/sound-studio/sound-art';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle } from '@/components/ui/sheet';
 import { Slider } from '@/components/ui/slider';
 import { getStudioSound } from '@/data/sound-library';
 import { localSuggester, type AssistantSuggestion } from '@/lib/sound-studio-assistant';
@@ -73,11 +73,11 @@ export function AssistantSheet({ open, onOpenChange }: { open: boolean; onOpenCh
     >
       <SheetContent
         side="bottom"
-        className="mx-auto max-h-[92dvh] max-w-[430px] overflow-y-auto border-none bg-canvas px-5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-3 text-ink"
+        className="max-h-[92dvh] overflow-y-auto"
       >
-        <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-overlay/30" />
-        <SheetTitle className="mt-5 text-[1.25rem] font-medium leading-tight">Describe your soundscape</SheetTitle>
-        <SheetDescription className="mt-1 text-caption leading-relaxed text-ink-muted">
+        <SheetHandle />
+        <SheetTitle>Describe your soundscape</SheetTitle>
+        <SheetDescription>
           Say where you’d like to be or how you want to feel. You’ll see the sounds and levels to change before anything plays.
         </SheetDescription>
 

@@ -15,7 +15,7 @@ export function StartGoalCard({ meditation }: { meditation: Meditation }) {
     >
       <div>
         <p className="text-label font-normal leading-none text-ink-muted">{meditation.subtitle}</p>
-        <p className="mt-2 text-[1rem] font-semibold leading-none tracking-[-0.01em] text-ink">
+        <p className="mt-2 text-[1rem] font-medium leading-none tracking-[-0.01em] text-ink">
           {meditation.title}
         </p>
         <p className="mt-2 text-label font-normal leading-none text-ink-muted">

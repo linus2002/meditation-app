@@ -55,7 +55,7 @@ export function MoodScale({ value, onChange, label, hideLabel, compact, classNam
                 className={cn(
                   'flex items-center justify-center rounded-full transition-all duration-150',
                   compact ? 'h-9 w-9' : 'h-11 w-11',
-                  selected ? 'scale-105 bg-aurora-blue text-white' : 'bg-overlay/[0.06] text-ink-muted group-hover:text-ink',
+                  selected ? 'scale-105 bg-aurora-blue-strong text-white' : 'bg-overlay/[0.06] text-ink-muted group-hover:text-ink',
                 )}
               >
                 <Icon className={compact ? 'h-[18px] w-[18px]' : 'h-5 w-5'} strokeWidth={1.8} aria-hidden="true" />

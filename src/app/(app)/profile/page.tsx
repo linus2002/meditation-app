@@ -8,6 +8,7 @@ import { AccountCard } from '@/components/auth/account-card';
 import { DeleteAccount } from '@/components/auth/delete-account';
 import { InstallPrompt } from '@/components/layout/install-prompt';
 import { ScreenHeader } from '@/components/layout/screen-header';
+import { ChipGroup } from '@/components/shared/chip';
 import { SectionTitle } from '@/components/shared/section-title';
 import { Skeleton } from '@/components/shared/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -19,7 +20,6 @@ import { useReminders } from '@/hooks/use-reminders';
 import { useSupportUnread } from '@/hooks/use-support-unread';
 import { formatDuration } from '@/lib/format';
 import { reminderDefinitions } from '@/lib/reminders';
-import { handleRovingKey } from '@/lib/roving';
 import {
   firstSessionDate,
   lifetimeTotals,
@@ -164,7 +164,7 @@ export default function ProfilePage() {
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="truncate text-[1.125rem] font-semibold leading-tight tracking-[-0.01em] text-ink">
+          <p className="truncate text-[1.125rem] font-medium leading-tight tracking-[-0.01em] text-ink">
             {hydrated && name ? name : 'Your practice'}
           </p>
           <p className="mt-1 text-caption leading-snug text-ink-muted">
@@ -200,7 +200,7 @@ export default function ProfilePage() {
           onKeyDown={(event) => {
             if (event.key === 'Enter') event.currentTarget.blur();
           }}
-          className="mt-2 h-12 w-full rounded-full border border-overlay/[0.12] bg-overlay/[0.04] px-4 text-body-sm text-ink outline-none placeholder:text-ink-faint focus:border-overlay/30"
+          className="mt-2 h-12 w-full rounded-full border border-overlay/[0.12] bg-overlay/[0.04] px-4 text-body-sm text-ink outline-none placeholder:text-ink-faint focus:border-accent-text"
         />
       </section>
 
@@ -211,7 +211,7 @@ export default function ProfilePage() {
       <section className="mt-5 grid grid-cols-3 gap-2.5 px-5">
         {stats.map((stat) => (
           <div key={stat.label} className="rounded-tile bg-surface px-2 py-3.5 text-center">
-            <p className="whitespace-nowrap text-[1.125rem] font-semibold leading-none tracking-[-0.02em] text-ink">
+            <p className="text-[clamp(0.9375rem,4.4vw,1.125rem)] font-medium leading-tight tracking-[-0.02em] text-ink">
               {stat.value}
             </p>
             <p className="mt-1.5 text-label leading-none text-ink-muted">{stat.label}</p>
@@ -226,39 +226,13 @@ export default function ProfilePage() {
           <p id="daily-goal-label" className="text-label leading-snug text-ink-muted">
             Mindful minutes a day
           </p>
-          <div
-            role="radiogroup"
-            aria-labelledby="daily-goal-label"
-            className="mt-2.5 flex flex-wrap gap-2"
-          >
-            {DAILY_GOAL_OPTIONS.map((minutes, index) => {
-              const selected = hydrated && goalMinutes === minutes;
-              return (
-                <button
-                  key={minutes}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => setGoalMinutes(minutes)}
-                  onKeyDown={(event) =>
-                    handleRovingKey(event, index, DAILY_GOAL_OPTIONS.length, (next) =>
-                      setGoalMinutes(DAILY_GOAL_OPTIONS[next]),
-                    )
-                  }
-                  className={cn(
-                    'rounded-full px-3.5 py-2 text-caption font-medium transition-colors duration-150',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-                    selected
-                      ? 'bg-aurora-blue text-white'
-                      : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-                  )}
-                >
-                  {minutes} min
-                </button>
-              );
-            })}
-          </div>
+          <ChipGroup
+            labelledBy="daily-goal-label"
+            className="mt-2.5"
+            options={DAILY_GOAL_OPTIONS.map((minutes) => ({ value: minutes, label: `${minutes} min` }))}
+            value={hydrated ? goalMinutes : null}
+            onChange={setGoalMinutes}
+          />
         </div>
       </section>
 
@@ -268,34 +242,18 @@ export default function ProfilePage() {
           <p id="weekly-goal-label" className="text-label leading-snug text-ink-muted">
             Days a week you’d like to sit
           </p>
-          <div role="radiogroup" aria-labelledby="weekly-goal-label" className="mt-2.5 flex flex-wrap gap-2">
-            {WEEKLY_GOAL_OPTIONS.map((days, index) => {
-              const selected = hydrated && weeklyGoalDays === days;
-              return (
-                <button
-                  key={days}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  aria-label={`${days} ${days === 1 ? 'day' : 'days'} a week`}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => setWeeklyGoalDays(days)}
-                  onKeyDown={(event) =>
-                    handleRovingKey(event, index, WEEKLY_GOAL_OPTIONS.length, (next) =>
-                      setWeeklyGoalDays(WEEKLY_GOAL_OPTIONS[next]),
-                    )
-                  }
-                  className={cn(
-                    'h-9 min-w-9 rounded-full px-3 text-caption font-medium transition-colors duration-150',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
-                    selected ? 'bg-aurora-blue text-white' : 'bg-overlay/[0.06] text-ink-muted hover:text-ink',
-                  )}
-                >
-                  {days}
-                </button>
-              );
-            })}
-          </div>
+          <ChipGroup
+            labelledBy="weekly-goal-label"
+            className="mt-2.5"
+            chipClassName="min-w-10 px-3"
+            options={WEEKLY_GOAL_OPTIONS.map((days) => ({
+              value: days,
+              label: days,
+              ariaLabel: `${days} ${days === 1 ? 'day' : 'days'} a week`,
+            }))}
+            value={hydrated ? weeklyGoalDays : null}
+            onChange={setWeeklyGoalDays}
+          />
           <p className="mt-3 text-label leading-relaxed text-ink-faint">
             One missed day a week is a rest day: it won’t break your streak.
           </p>

@@ -59,7 +59,7 @@ export function MoodSuggestion({
         <Image src={meditation.image} alt="" fill sizes="40px" placeholder="blur" className="object-cover" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-caption font-semibold leading-tight text-ink">{meditation.title}</span>
+        <span className="block truncate text-caption font-medium leading-tight text-ink">{meditation.title}</span>
         <span className="mt-0.5 block truncate text-label leading-tight text-ink-muted">
           {formatMinutesLabel(meditation.durationSeconds)} · suggested for now
         </span>

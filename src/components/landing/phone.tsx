@@ -51,7 +51,7 @@ export function Screen({
         className="relative flex w-full flex-col overflow-hidden bg-black"
         style={{ aspectRatio: ratio, borderRadius: `${radius}cqw` }}
       >
-        <div className="flex h-[11cqw] shrink-0 items-center justify-between px-[8cqw] text-[3.6cqw] font-semibold text-white">
+        <div className="flex h-[11cqw] shrink-0 items-center justify-between px-[8cqw] text-[3.6cqw] font-medium text-white">
           <span>9:41</span>
           <span className="flex items-center gap-[1.4cqw]" aria-hidden="true">
             <span className="flex items-end gap-[0.6cqw]">

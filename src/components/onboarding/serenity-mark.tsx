@@ -29,7 +29,7 @@ export function SerenityLogo({ className, priority }: { className?: string; prio
 export function SerenityMark({ className, priority }: { className?: string; priority?: boolean }) {
   return (
     <div className={cn('flex items-center justify-center gap-3', className)}>
-      <span className="text-[clamp(1.625rem,8.2vw,2.0625rem)] font-semibold leading-none tracking-[-0.02em] text-ink">
+      <span className="text-[clamp(1.625rem,8.2vw,2.0625rem)] font-medium leading-none tracking-[-0.02em] text-ink">
         Serenity
       </span>
       <SerenityLogo priority={priority} className="h-[clamp(22px,6.8vw,28px)] w-[clamp(22px,6.8vw,28px)]" />

@@ -43,7 +43,7 @@ function UnsupportedScreen() {
         </span>
       </div>
 
-      <h1 className="mt-7 text-[1.5rem] font-semibold leading-tight tracking-[-0.015em] text-ink">
+      <h1 className="mt-7 text-[1.5rem] font-medium leading-tight tracking-[-0.015em] text-ink">
         Made for phones and tablets
       </h1>
 

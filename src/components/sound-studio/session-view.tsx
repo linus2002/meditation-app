@@ -98,7 +98,7 @@ export function SessionView() {
       <Frame title={name} eyebrow="Session complete">
         <div className="px-5 pt-6">
           <div className="flex items-center gap-3 rounded-2xl bg-surface p-4">
-            <AudioLines className="h-5 w-5 shrink-0 text-aurora-blue" strokeWidth={1.8} aria-hidden="true" />
+            <AudioLines className="h-5 w-5 shrink-0 text-accent-text" strokeWidth={1.8} aria-hidden="true" />
             <p className="min-w-0 flex-1 text-caption leading-relaxed text-ink-soft">
               Your {Math.round(result.seconds / 60)} minutes are saved. The sound plays on until you stop it.
             </p>
@@ -191,18 +191,17 @@ export function SessionView() {
               isPlaying={running}
               className="h-[min(62vw,32vh,248px)] w-[min(62vw,32vh,248px)]"
             />
-            <p className="mt-4 text-[1.5rem] font-light leading-none tabular-nums text-ink" aria-label={timeLabel}>
-              {formatClock(Math.ceil(clock))}
+            <p className="mt-4 text-[1.5rem] font-light leading-none tabular-nums text-ink">
+              <span aria-hidden="true">{formatClock(Math.ceil(clock))}</span>
+              <span className="sr-only">{timeLabel}</span>
             </p>
             <p className="mt-1.5 text-label leading-none text-ink-muted">{state}</p>
           </>
         ) : (
           <TimerRing progress={progress} className="h-[min(62vw,32vh,248px)] w-[min(62vw,32vh,248px)]">
-            <p
-              className="text-[clamp(1.875rem,10vw,2.5rem)] font-light leading-none tabular-nums tracking-[-0.02em] text-ink"
-              aria-label={timeLabel}
-            >
-              {formatClock(Math.ceil(clock))}
+            <p className="text-[clamp(1.875rem,10vw,2.5rem)] font-light leading-none tabular-nums tracking-[-0.02em] text-ink">
+              <span aria-hidden="true">{formatClock(Math.ceil(clock))}</span>
+              <span className="sr-only">{timeLabel}</span>
             </p>
             <p className="mt-2 text-label leading-none text-ink-muted">{state}</p>
           </TimerRing>
@@ -219,7 +218,7 @@ export function SessionView() {
             type="button"
             onClick={studio.toggleMuted}
             aria-pressed={studio.muted}
-            aria-label={studio.muted ? 'Unmute' : 'Mute'}
+            aria-label="Mute"
             className={cn(iconButton, studio.muted && 'bg-overlay/[0.1] text-ink')}
           >
             {studio.muted ? <VolumeX className="h-4 w-4" strokeWidth={1.8} /> : <Volume2 className="h-4 w-4" strokeWidth={1.8} />}
@@ -243,7 +242,7 @@ export function SessionView() {
               type="button"
               onClick={studio.tapMala}
               aria-label={`Mala: ${studio.mala.count} of ${studio.mala.beads}. Tap to count one.`}
-              className="flex items-center gap-2 rounded-full bg-overlay/[0.08] px-4 py-2 text-caption font-medium text-ink-soft transition-colors hover:bg-overlay/[0.12]"
+              className="flex min-h-10 items-center gap-2 rounded-full bg-overlay/[0.08] px-4 text-caption font-medium text-ink-soft transition-colors hover:bg-overlay/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
             >
               <MalaRing count={studio.mala.count} beads={studio.mala.beads} />
               {studio.mala.count} / {studio.mala.beads}
@@ -252,7 +251,7 @@ export function SessionView() {
           <button
             type="button"
             onClick={() => setEyesClosed(true)}
-            className="flex items-center gap-2 rounded-full bg-overlay/[0.08] px-4 py-2 text-caption font-medium text-ink-soft transition-colors hover:bg-overlay/[0.12]"
+            className="flex min-h-10 items-center gap-2 rounded-full bg-overlay/[0.08] px-4 text-caption font-medium text-ink-soft transition-colors hover:bg-overlay/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           >
             <EyeOff className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
             Eyes closed
@@ -264,8 +263,9 @@ export function SessionView() {
             type="button"
             onClick={() => (studio.recording.active ? studio.stopRecording() : studio.startRecording())}
             aria-pressed={studio.recording.active}
+            aria-label="Record this session"
             className={cn(
-              'mt-5 flex items-center gap-2 rounded-full px-4 py-2 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
+              'mt-5 flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
               studio.recording.active ? 'bg-destructive text-white' : 'bg-overlay/[0.08] text-ink-soft hover:bg-overlay/[0.12]',
             )}
           >
@@ -374,7 +374,7 @@ function Frame({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-full flex-col pb-[calc(env(safe-area-inset-bottom,0px)+24px)]">
+    <div className="relative flex min-h-full flex-col pb-6">
       {scene ? (
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[70vh] overflow-hidden">
           <Image src={photos[scene]} alt="" fill sizes="430px" placeholder="blur" className="object-cover opacity-60" />
@@ -431,7 +431,7 @@ function SavedRecording({ className }: { className?: string }) {
           <button
             type="button"
             onClick={() => void navigator.share({ files: [file!], title: recording.name }).catch(() => undefined)}
-            className="rounded-full bg-aurora-blue px-4 py-2 text-caption font-medium text-white"
+            className="rounded-full bg-aurora-blue-strong px-4 py-2 text-caption font-medium text-white"
           >
             Save or share
           </button>
@@ -578,7 +578,7 @@ function EyesClosed({
         onPointerDown={(event) => event.stopPropagation()}
         onPointerUp={(event) => event.stopPropagation()}
         onClick={onOpen}
-        className="absolute right-4 top-[calc(env(safe-area-inset-top,0px)+16px)] flex items-center gap-1.5 rounded-full px-3 py-2 text-label text-white/30"
+        className="tap-target absolute right-4 top-[calc(env(safe-area-inset-top,0px)+16px)] flex min-h-10 items-center gap-1.5 rounded-full px-3 text-label text-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
       >
         <Eye className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
         Open eyes
