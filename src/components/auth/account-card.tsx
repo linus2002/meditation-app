@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { ChevronRight, LogOut, Mail } from 'lucide-react';
 
+import { loginHref } from '@/hooks/use-account';
 import { accountEmail, authErrorText, signOut } from '@/lib/auth';
 
 type State =
@@ -39,7 +40,7 @@ export function AccountCard() {
   if (state.kind === 'signed-out') {
     return (
       <Link
-        href="/login"
+        href={loginHref('/profile')}
         className="flex items-center gap-3.5 rounded-tile bg-surface px-4 py-3.5 transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
       >
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-overlay/[0.06]">

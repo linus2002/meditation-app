@@ -3,7 +3,6 @@
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Check, ChevronRight, Sparkles, X } from 'lucide-react';
 
 import { GradientButton } from '@/components/shared/gradient-button';
@@ -32,8 +31,8 @@ const TOTAL = ASSESSMENT_QUESTIONS.length;
  * A pushed screen like Daily Activities, so it carries no bottom navigation.
  */
 export default function AssessmentPage() {
-  const router = useRouter();
-  const goBack = useBack();
+  // Back to wherever it was opened from (home, Profile, the menu), or home when opened cold.
+  const goBack = useBack('/home');
   const { completeAssessment, assessment, hydrated } = useApp();
   // Finished before: show what it found rather than starting again at question 1.
   const saved = hydrated ? assessment : null;
@@ -87,10 +86,10 @@ export default function AssessmentPage() {
   // The phone's Back steps back a question, rather than out with every answer lost.
   useBackGuard(!done && step > 0, () => setStep((current) => Math.max(0, current - 1)));
 
-  if (done) return <AssessmentResult answers={answers} onFinish={() => router.replace('/home')} onRetake={retake} />;
+  if (done) return <AssessmentResult answers={answers} onFinish={goBack} onRetake={retake} />;
   if (!hydrated) return <div className="min-h-full bg-canvas" aria-hidden="true" />;
   if (saved && !retaking && step === 0 && Object.keys(answers).length === 0) {
-    return <AssessmentResult answers={saved.answers} onFinish={() => router.replace('/home')} onRetake={retake} />;
+    return <AssessmentResult answers={saved.answers} onFinish={goBack} onRetake={retake} />;
   }
 
   return (

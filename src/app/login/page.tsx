@@ -8,8 +8,10 @@ import { Mail } from 'lucide-react';
 import { CreateAccountSheet, EmailSignInSheet } from '@/components/auth/auth-sheets';
 import { SerenityMark } from '@/components/onboarding/serenity-mark';
 import { GradientButton } from '@/components/shared/gradient-button';
+import { useAccountStatus } from '@/hooks/use-account';
 import { useBack } from '@/hooks/use-back';
 import { followAccountChange } from '@/lib/account-change';
+import { loginLine } from '@/lib/login-copy';
 import { safePath } from '@/lib/safe-path';
 
 type OpenSheet = 'email' | 'create' | null;
@@ -45,6 +47,15 @@ export default function LoginPage() {
   const goHome = useBack('/home');
   const goOn = React.useCallback(() => router.replace(next ?? '/home'), [router, next]);
 
+  // Already signed in (an old link, or Back onto this screen): nothing to do
+  // here, so straight on to where they were headed. Read from the address
+  // itself, since `next` above is only set after the first render.
+  const accountStatus = useAccountStatus();
+  React.useEffect(() => {
+    if (accountStatus !== 'member') return;
+    router.replace(safePath(new URLSearchParams(window.location.search).get('next')) ?? '/home');
+  }, [accountStatus, router]);
+
   // Opening one sheet closes the other; the short pause lets the first slide
   // away before the next one slides up.
   const switchTo = (next: Exclude<OpenSheet, null>) => {
@@ -73,7 +84,7 @@ export default function LoginPage() {
 
       <div className="relative px-7 pb-7">
         <p className="text-center text-body-sm font-medium text-ink-soft">
-          {next ? 'Sign in to start your session.' : 'Quiet, wherever you are.'}
+          {loginLine(next)}
         </p>
 
         <GradientButton onClick={() => setSheet('email')} className="mt-5 h-[54px] w-full gap-2.5">

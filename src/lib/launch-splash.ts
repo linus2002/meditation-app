@@ -13,14 +13,21 @@ export const SPLASH_ATTRIBUTE = 'data-splash';
 export const SPLASH_SESSION_KEY = 'serenity.splash.session.v1';
 /** Set after the very first launch; the sound plays only then. */
 export const SPLASH_FIRST_KEY = 'serenity.splash.first.v1';
+/** Pages outside the app itself, where the launch animation never plays. */
+export const SPLASH_SKIP_PATHS = ['/landing', '/account-deletion'];
 
 /**
  * Runs in <head>, before anything is drawn, so the home screen never flashes
  * up first. It shows the animation once per launch in the installed app (the
  * Android or iPhone app, or a home-screen web app), and on the website only
- * the first time someone visits.
+ * the first time someone visits. Never over the public pages that aren't the
+ * app (SPLASH_SKIP_PATHS): someone reading about Serenity, or asking to have
+ * an account deleted, hasn't launched anything.
  */
 export const LAUNCH_SPLASH_SCRIPT = `(function(){try{
+var p=((window.location&&window.location.pathname)||'/').replace(/\\/+$/,'');
+var skip=${JSON.stringify(SPLASH_SKIP_PATHS)};
+for(var i=0;i<skip.length;i++){if(p===skip[i]||p.indexOf(skip[i]+'/')===0)return;}
 var s=window.sessionStorage,l=window.localStorage;
 if(s.getItem('${SPLASH_SESSION_KEY}'))return;
 var installed=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())

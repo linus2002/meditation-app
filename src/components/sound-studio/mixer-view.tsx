@@ -167,7 +167,7 @@ export function MixerView() {
   const hiddenInUse = simple ? advancedInUse(draft) : [];
 
   const start = async () => {
-    if (!requireAccount()) return;
+    if (!requireAccount(() => void start())) return;
     if (await studio.startSession()) router.push('/soundscape-player');
   };
 

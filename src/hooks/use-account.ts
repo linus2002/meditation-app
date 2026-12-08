@@ -78,13 +78,39 @@ export function currentPath(): string {
 /**
  * For a control that starts something in place (a soundscape, say): returns a
  * check that is true for a member, and otherwise sends a guest to sign in.
+ *
+ * A tap that lands while the account is still being read (the first moments
+ * after the app opens) isn't dropped: it waits for the answer. Pass `proceed`,
+ * the action to run once the reader turns out to be a member; a guest is sent
+ * to sign in either way. `proceed` only runs in that waiting case: when the
+ * check returns true the caller carries on itself, as before.
  */
-export function useRequireAccount(): () => boolean {
+export function useRequireAccount(): (proceed?: () => void) => boolean {
   const accountStatus = useAccountStatus();
   const router = useRouter();
-  return React.useCallback(() => {
-    if (accountStatus === 'member') return true;
-    if (accountStatus === 'guest') router.push(loginHref(currentPath()));
-    return false;
+  // The latest tap made while waiting, if any; null when nothing is waiting.
+  const pending = React.useRef<{ proceed?: () => void } | null>(null);
+  // Read when called, not when made, so a `proceed` from an earlier render
+  // that checks again sees the answer rather than the wait.
+  const statusRef = React.useRef(accountStatus);
+  statusRef.current = accountStatus;
+
+  React.useEffect(() => {
+    const waiting = pending.current;
+    if (!waiting || accountStatus === 'loading') return;
+    pending.current = null;
+    if (accountStatus === 'member') waiting.proceed?.();
+    else router.push(loginHref(currentPath()));
   }, [accountStatus, router]);
+
+  return React.useCallback(
+    (proceed?: () => void) => {
+      const now = statusRef.current;
+      if (now === 'member') return true;
+      if (now === 'guest') router.push(loginHref(currentPath()));
+      else pending.current = { proceed };
+      return false;
+    },
+    [router],
+  );
 }

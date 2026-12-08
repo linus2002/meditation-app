@@ -77,6 +77,13 @@ export function MeditationsView() {
   const [tab, setTabState] = React.useState<TabId>(fromAddress);
   const router = useRouter();
 
+  // A tab or mood this screen doesn't have (an old link, a typo): the plain library, not an empty list.
+  const unknownAddress =
+    (requestedTab !== null && !isTabId(requestedTab)) || (requestedCategory !== null && !linkedCategory);
+  React.useEffect(() => {
+    if (unknownAddress) router.replace('/meditations', { scroll: false });
+  }, [unknownAddress, router]);
+
   /*
    * The tab is written into the address (replacing, not adding, a history
    * entry), so Back from something opened here returns to the same tab. A new

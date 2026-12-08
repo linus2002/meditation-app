@@ -22,7 +22,13 @@ import { cn } from '@/lib/utils';
 export function DiscoverView() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const activeCategory = searchParams.get('category');
+  const requested = searchParams.get('category');
+  // A category this library doesn't have (an old link, a typo) shows everything.
+  const known = requested === null || categories.some((item) => item.slug === requested);
+  const activeCategory = known ? requested : null;
+  React.useEffect(() => {
+    if (!known) router.replace('/discover', { scroll: false });
+  }, [known, router]);
   const browseResults = React.useMemo(
     () =>
       activeCategory

@@ -63,7 +63,7 @@ export function SoundscapeCard({ meta }: { meta: SoundscapeMeta }) {
       <button
         type="button"
         disabled={!supported}
-        onClick={() => (active ? stop(1.5) : requireAccount() && void play(meta.id))}
+        onClick={() => (active ? stop(1.5) : requireAccount(() => void play(meta.id)) && void play(meta.id))}
         aria-pressed={active}
         className={cn(
           'flex w-full items-center gap-3.5 rounded-tile p-3 text-left transition-transform duration-200',

@@ -9,7 +9,13 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 import { MOOD_REPLIES } from '@/data/moods';
 import { useToday } from '@/hooks/use-today';
 import { SPLASH_ATTRIBUTE } from '@/lib/launch-splash';
-import { markAsked, readLastAsked, shouldAskMood } from '@/lib/mood-prompt';
+import {
+  answerOnOpen,
+  markAsked,
+  OPEN_MOOD_PROMPT_EVENT,
+  readLastAsked,
+  shouldAskMood,
+} from '@/lib/mood-prompt';
 import { checkinOn } from '@/lib/moods';
 import { useApp } from '@/providers/app-provider';
 
@@ -20,12 +26,14 @@ const GIVE_UP_MS = 30_000;
 
 /**
  * The day's mood question, opening over the app once a day (lib/mood-prompt).
- * It's the only place the question is asked: the home screen no longer has a
- * card for it. It waits for the launch animation and for any other sheet to
- * close. The answer stays on this phone, as the day's check-in that Insights
- * reads.
+ * It waits for the launch animation and for any other sheet to close. The
+ * answer stays on this phone, as the day's check-in that Insights reads.
+ *
+ * It also opens whenever `openMoodPrompt()` asks (Insights' "Today's mood"),
+ * with today's answer already chosen so it can be changed. With `auto` off it
+ * opens only then: for a screen outside the tabs, which has no daily prompt.
  */
-export function DailyMoodPrompt() {
+export function DailyMoodPrompt({ auto = true }: { auto?: boolean } = {}) {
   const { moods, logMood, hydrated } = useApp();
   const today = useToday();
   const [open, setOpen] = React.useState(false);
@@ -35,8 +43,23 @@ export function DailyMoodPrompt() {
   const checkedInRef = React.useRef(checkedInToday);
   checkedInRef.current = checkedInToday;
 
+  // Opened on request: straight away, today's answer chosen, once-a-day rule aside.
+  const latestRef = React.useRef({ moods, today });
+  latestRef.current = { moods, today };
   React.useEffect(() => {
-    if (!hydrated || !today) return undefined;
+    const openNow = () => {
+      const { moods: current, today: day } = latestRef.current;
+      if (!day) return;
+      markAsked(day);
+      setAnswer(answerOnOpen({ onDemand: true, todayScore: checkinOn(current, day)?.score ?? null }));
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_MOOD_PROMPT_EVENT, openNow);
+    return () => window.removeEventListener(OPEN_MOOD_PROMPT_EVENT, openNow);
+  }, []);
+
+  React.useEffect(() => {
+    if (!auto || !hydrated || !today) return undefined;
     if (!shouldAskMood({ today, lastAsked: readLastAsked(), checkedInToday: checkedInRef.current })) return undefined;
 
     let cancelled = false;
@@ -52,10 +75,10 @@ export function DailyMoodPrompt() {
         if (Date.now() - started < GIVE_UP_MS) timer = window.setTimeout(tryOpen, 1000);
         return;
       }
-      // Already answered today: nothing to ask.
-      if (checkedInRef.current) return;
+      // Already answered today, or asked on request meanwhile: nothing to ask.
+      if (checkedInRef.current || readLastAsked() === today) return;
       markAsked(today);
-      setAnswer(null);
+      setAnswer(answerOnOpen({ onDemand: false, todayScore: null }));
       setOpen(true);
     };
     timer = window.setTimeout(tryOpen, SETTLE_MS);
@@ -63,7 +86,7 @@ export function DailyMoodPrompt() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [hydrated, today]);
+  }, [auto, hydrated, today]);
 
   if (!today) return null;
 

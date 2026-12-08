@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChartNoAxesColumn } from 'lucide-react';
 
 import { DateStrip } from '@/components/activities/date-strip';
 import { ProgressArc } from '@/components/activities/progress-arc';
@@ -128,7 +128,15 @@ export default function ActivitiesPage() {
         </p>
       ) : null}
 
-      <div className="mt-auto flex justify-end pb-[clamp(16px,3.8vh,32px)]">
+      <div className="mt-auto flex items-center justify-between gap-3 pb-[clamp(16px,3.8vh,32px)] pl-5">
+        {/* The month as a whole: mood, sleep and habits in plain words. */}
+        <Link
+          href="/insights"
+          className="tap-target flex items-center gap-1.5 rounded-full py-2 text-caption font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+        >
+          <ChartNoAxesColumn className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+          Monthly insights
+        </Link>
         <GradientButton tone="analytics" asChild className="-mr-5 h-12 pl-7 pr-12 text-body-sm">
           <Link href="/sleep">
             Sleep Analytics

@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { adoptEarlierScreen, depthOf, withDepth } from '@/lib/history-depth';
+import {
+  adoptEarlierScreen,
+  cameFrom,
+  carriedDepth,
+  carryRecord,
+  depthOf,
+  previousScreenIs,
+  withDepth,
+} from '@/lib/history-depth';
 
 describe('history depth', () => {
   it('starts at zero for a screen opened cold', () => {
@@ -26,6 +34,42 @@ describe('history depth', () => {
   it('copes with state that is not an object', () => {
     expect(depthOf(withDepth(null, 'push', null))).toBe(1);
     expect(depthOf(withDepth('x', 'push', null))).toBe(1);
+  });
+});
+
+describe('the screen behind', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('notes the screen a push left, and keeps it through replaces', () => {
+    const profile = withDepth({}, 'replace', null);
+    const login = withDepth({}, 'push', profile, '/profile/');
+    expect(cameFrom(login)).toBe('/profile');
+    expect(cameFrom(withDepth({ __NA: true }, 'replace', login))).toBe('/profile');
+    expect(cameFrom(profile)).toBeNull();
+  });
+
+  it('knows when sign-in returns to the very screen it was opened from', () => {
+    const state = withDepth({}, 'push', withDepth({}, 'replace', null), '/profile');
+    vi.stubGlobal('window', { history: { state } });
+    expect(previousScreenIs('/profile/')).toBe(true);
+    expect(previousScreenIs('/player/x')).toBe(false);
+  });
+});
+
+describe('a depth carried across a sign-in', () => {
+  it('is taken up by the page it was meant for', () => {
+    const raw = carryRecord(2, '/player/morning-calm?from=home');
+    expect(carriedDepth(raw, '/player/morning-calm/', null)).toBe(2);
+    expect(carriedDepth(raw, '/player/morning-calm', { __NA: true })).toBe(2);
+  });
+
+  it('is ignored anywhere else, when there is none, or when the entry has its own', () => {
+    const raw = carryRecord(2, '/player/morning-calm');
+    expect(carriedDepth(raw, '/home', null)).toBeNull();
+    expect(carriedDepth(null, '/player/morning-calm', null)).toBeNull();
+    expect(carriedDepth('not json', '/player/morning-calm', null)).toBeNull();
+    expect(carriedDepth(carryRecord(0, '/home'), '/home', null)).toBeNull();
+    expect(carriedDepth(raw, '/player/morning-calm', withDepth({}, 'push', null))).toBeNull();
   });
 });
 

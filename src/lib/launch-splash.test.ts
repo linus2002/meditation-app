@@ -66,7 +66,7 @@ describe('the animation’s path', () => {
 });
 
 describe('when it plays', () => {
-  function run(opts: { session?: boolean; first?: boolean; installed?: boolean }) {
+  function run(opts: { session?: boolean; first?: boolean; installed?: boolean; path?: string }) {
     const session = new Map<string, string>();
     const local = new Map<string, string>();
     if (opts.session) session.set(SPLASH_SESSION_KEY, '1');
@@ -79,6 +79,7 @@ describe('when it plays', () => {
       Capacitor: opts.installed ? { isNativePlatform: () => true } : undefined,
       matchMedia: () => ({ matches: false }),
       navigator: {},
+      location: opts.path ? { pathname: opts.path } : undefined,
     };
     const document = { documentElement: { setAttribute: (k: string, v: string) => attributes.set(k, v) } };
     new Function('window', 'document', LAUNCH_SPLASH_SCRIPT)(window, document);
@@ -92,6 +93,14 @@ describe('when it plays', () => {
 
   it('plays quietly on each later launch of the installed app', () => {
     expect(run({ installed: true })).toBe('again');
+  });
+
+  it('never plays over the landing or account-deletion pages', () => {
+    expect(run({ first: true, path: '/landing' })).toBeNull();
+    expect(run({ first: true, path: '/landing/' })).toBeNull();
+    expect(run({ installed: true, path: '/account-deletion/' })).toBeNull();
+    expect(run({ first: true, path: '/landing-page' })).toBe('first');
+    expect(run({ first: true, path: '/home/' })).toBe('first');
   });
 
   it('doesn’t replay on the website, or twice in one launch', () => {

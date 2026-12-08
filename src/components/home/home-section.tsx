@@ -9,6 +9,11 @@ interface HomeSectionProps {
   /** Optional quiet link opposite the heading, e.g. "See all". */
   actionHref?: string;
   actionLabel?: string;
+  /**
+   * Swap the screen rather than stack it: for a link to a bottom-bar tab, which
+   * has no Back control of its own, the way the bar itself moves between tabs.
+   */
+  actionReplace?: boolean;
   className?: string;
   children: React.ReactNode;
 }
@@ -24,6 +29,7 @@ export function HomeSection({
   description,
   actionHref,
   actionLabel,
+  actionReplace = false,
   className,
   children,
 }: HomeSectionProps) {
@@ -37,6 +43,7 @@ export function HomeSection({
           {actionHref && actionLabel ? (
             <Link
               href={actionHref}
+              replace={actionReplace}
               className="tap-target shrink-0 text-caption font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
             >
               {actionLabel}

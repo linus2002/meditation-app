@@ -66,7 +66,7 @@ export function SessionView() {
               time.
             </p>
             <SavedRecording className="mt-6 w-full max-w-[340px] text-left" />
-            <GradientButton onClick={() => router.push('/sound-studio')} className="mt-8 h-12 w-full max-w-[320px]">
+            <GradientButton onClick={() => router.replace('/sound-studio')} className="mt-8 h-12 w-full max-w-[320px]">
               Back to Sound Studio
             </GradientButton>
           </div>
@@ -81,6 +81,7 @@ export function SessionView() {
             />
             <Link
               href="/sound-studio"
+              replace
               className="mt-2 block w-full rounded-full py-2 text-center text-caption font-medium text-ink-muted transition-colors hover:text-ink"
             >
               Back to Sound Studio
@@ -141,7 +142,7 @@ export function SessionView() {
             onClick={() =>
               status === 'previewing' && draft.layers.length > 0
                 ? void studio.startSession()
-                : router.push('/sound-studio')
+                : router.replace('/sound-studio')
             }
             className="mt-7 h-12 w-full max-w-[320px]"
           >
