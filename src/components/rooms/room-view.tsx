@@ -332,7 +332,7 @@ function LiveRoom({
         />
       </div>
 
-      <div className="space-y-3 px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)]">
+      <div className="space-y-3 px-5 pb-5">
         {room.playback ? (
           <SessionControls playback={room.playback} now={now} room={room} onChoose={() => setPickerOpen(true)}>
             {people}
