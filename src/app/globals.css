@@ -630,11 +630,10 @@ html[data-splash] .launch-splash {
     transform: scale(1.035);
   }
 }
-@keyframes room-sway {
-  from {
-    transform: rotate(-3deg);
-  }
+/* The dots circling the room's sphere. */
+@keyframes room-orbit {
   to {
-    transform: rotate(3deg);
+    transform: rotate(360deg);
   }
 }
+

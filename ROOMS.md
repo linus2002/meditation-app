@@ -23,7 +23,7 @@ Code: `src/lib/rooms.ts` (rules, tested), `src/hooks/use-room.ts` (the live room
 
 ## Setup
 
-1. **Rooms database.** In Vercel, open the Studio project → **Storage** → create or connect a **Neon** database (e.g. `serenity-rooms`). Set the environment variable prefix to **`ROOMS`**, so it adds `ROOMS_DATABASE_URL` and leaves support's `DATABASE_URL` alone. Connect it to Production, Preview and Development, then redeploy the Studio. The tables are created on first use. For `sanity dev`, put `ROOMS_DATABASE_URL` in `studio/.env.local`.
+1. **Rooms database.** In Vercel, open the Studio project → **Storage** → create or connect a **Neon** database (e.g. `serenity-rooms`). Set the environment variable prefix to **`ROOMS_DATABASE`**: Vercel adds `_URL` to the prefix, so this gives `ROOMS_DATABASE_URL` and leaves support's `DATABASE_URL` alone. (A prefix of `ROOMS` would give `ROOMS_URL`, which the Studio doesn't read.) Leave "Create Database Branch For Deployment" unticked, so every deployment writes to the one database. Connect it to Production and Preview, then redeploy the Studio. If the connection can't be made or edited, add `ROOMS_DATABASE_URL` by hand in the Studio project's environment variables, with the connection string from Neon's **Connect** button. The tables are created on first use. For `sanity dev`, put `ROOMS_DATABASE_URL` in `studio/.env.local`.
 2. **Supabase Realtime** must be on (Project Settings → Realtime). Nothing else is needed: rooms use no tables there.
 3. **Optional:** `NEXT_PUBLIC_ROOMS_API` points the app at a different rooms server. By default it uses the Studio's, next to `/api/support`. `NEXT_PUBLIC_SITE_URL` makes invitation links from the phone app point at the website.
 

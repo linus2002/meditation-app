@@ -15,15 +15,15 @@ import { cn } from '@/lib/utils';
  */
 
 /** The four colours of the dots and avatars. */
-const PALETTE = ['#0A84FF', '#FFC107', '#FF3D1F', '#12A574'] as const;
+export const PALETTE = ['#0A84FF', '#FFC107', '#FF3D1F', '#12A574'] as const;
 /** Dark text on yellow; white on the rest. */
-const INK = ['#FFFFFF', '#1A1400', '#FFFFFF', '#FFFFFF'] as const;
+export const INK = ['#FFFFFF', '#1A1400', '#FFFFFF', '#FFFFFF'] as const;
 /** Dot sizes along each arc, in px: small and large mixed, as in a scattered ring. */
 const DOT_SIZES = [4, 9, 14, 6, 12, 5, 10];
 /** Above this, the circle shows this many people and a "+N". */
 const MAX_SEATS = 14;
-/** The circle's usual width on a phone, in px, for judging how many dots fit. */
-const TYPICAL_SIZE = 350;
+/** How many dots circle the sphere. */
+const DOT_COUNT = 10;
 
 /** The same colour for a person every time, from their account id. */
 export function seatColour(userId: string): number {
@@ -62,31 +62,19 @@ export function RoomCircle({
 
   const angleOf = (index: number) => -Math.PI / 2 + (index / Math.max(1, seats)) * Math.PI * 2;
 
-  // Arcs of dots in the gaps between people (or all round, before anyone arrives),
-  // only as many as fit between two avatars, so a full room has few or none.
-  const gaps = seats > 0 ? seats : 8;
-  const dots = React.useMemo(() => {
-    const ringPx = (RING / 100) * TYPICAL_SIZE;
-    const span = (Math.PI * 2) / gaps;
-    // Clear of each avatar by half its width, the sway and a little air.
-    const margin = seats > 0 ? (avatar / 2 + 12) / ringPx : 0;
-    const room = Math.max(0, span - 2 * margin);
-    const count = Math.min(7, Math.floor((room * ringPx) / 15));
-    const out: { key: string; angle: number; size: number; colour: string }[] = [];
-    for (let gap = 0; gap < gaps; gap++) {
-      const from = -Math.PI / 2 + gap * span + margin;
-      for (let i = 0; i < count; i++) {
-        out.push({
-          key: `${gap}-${i}`,
-          angle: from + (room * (i + 0.5)) / count,
-          // Few dots in a gap: small ones, so a crowded circle stays calm.
-          size: count <= 2 ? 5 : DOT_SIZES[(gap * 5 + i * 3) % DOT_SIZES.length],
-          colour: PALETTE[(gap + i * 2) % PALETTE.length],
-        });
-      }
-    }
-    return out;
-  }, [gaps, seats, avatar]);
+  // A ring of dots, evenly spaced, a little in and out of the ring so it reads
+  // as scattered; the whole ring slowly circles the sphere.
+  const dots = React.useMemo(
+    () =>
+      Array.from({ length: DOT_COUNT }, (_, i) => ({
+        key: String(i),
+        angle: -Math.PI / 2 + ((i + 0.5) / DOT_COUNT) * Math.PI * 2,
+        radius: RING + (i % 3 === 0 ? 3 : i % 3 === 1 ? -2.5 : 0.5),
+        size: DOT_SIZES[(i * 3) % DOT_SIZES.length],
+        colour: PALETTE[(i * 2 + (i >> 1)) % PALETTE.length],
+      })),
+    [],
+  );
 
   const elapsed = playback ? playbackElapsed(playback, now) : 0;
   const progress = playback ? elapsed / playback.durationSeconds : 0;
@@ -101,14 +89,14 @@ export function RoomCircle({
       role="group"
       aria-label={`${members.length} ${members.length === 1 ? 'person' : 'people'} in the room`}
     >
-      {/* The dots, swaying gently back and forth within their gaps. */}
-      <div aria-hidden="true" className="absolute inset-0 motion-safe:animate-[room-sway_24s_ease-in-out_infinite_alternate]">
+      {/* The dots, circling the sphere. */}
+      <div aria-hidden="true" className="absolute inset-0 motion-safe:animate-[room-orbit_60s_linear_infinite]">
         {dots.map((dot) => (
           <span
             key={dot.key}
             className="absolute rounded-full"
             style={{
-              ...polar(dot.angle, RING),
+              ...polar(dot.angle, dot.radius),
               width: dot.size,
               height: dot.size,
               backgroundColor: dot.colour,
@@ -174,7 +162,7 @@ export function RoomCircle({
               style={polar(angleOf(index), RING)}
             >
               <span
-                className={cn('relative flex items-center justify-center rounded-full font-medium', isYou && 'ring-2 ring-white ring-offset-2 ring-offset-black')}
+                className="relative flex items-center justify-center rounded-full font-medium"
                 style={{ width: avatar, height: avatar, backgroundColor: PALETTE[colour], color: INK[colour], fontSize: Math.round(avatar * 0.34) }}
               >
                 {initials(member.name)}
@@ -184,7 +172,7 @@ export function RoomCircle({
                   </span>
                 ) : null}
               </span>
-              <span className="mt-1 max-w-[72px] truncate text-[0.625rem] leading-none text-white/80">{isYou ? 'You' : firstName}</span>
+              <span className="mt-2 max-w-[72px] truncate text-[0.625rem] leading-tight text-white/80">{isYou ? 'You' : firstName}</span>
             </li>
           );
         })}

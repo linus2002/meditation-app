@@ -3,20 +3,23 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Pause, Play, Send, Share2, Square, Volume2 } from 'lucide-react';
+import { Check, ChevronsLeft, Crown, ListMusic, MessageCircle, Pause, Play, Send, Share2, Square, Users, Volume2 } from 'lucide-react';
 
 import { ScreenHeader } from '@/components/layout/screen-header';
-import { RoomCircle } from '@/components/rooms/room-circle';
+import { INK, PALETTE, RoomCircle, seatColour } from '@/components/rooms/room-circle';
 import { creatorKey } from '@/components/rooms/rooms-home';
 import { GradientButton } from '@/components/shared/gradient-button';
 import { SkeletonList } from '@/components/shared/skeleton';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { meditations } from '@/data/meditations';
 import { currentPath, loginHref, useAccountStatus } from '@/hooks/use-account';
+import { useBack } from '@/hooks/use-back';
 import { useRoom, type RoomSession } from '@/hooks/use-room';
 import { useSessionTrack } from '@/hooks/use-session-track';
 import { currentUserId } from '@/lib/rooms-api';
 import {
   cleanDisplayName,
+  initials,
   MAX_CHAT_LENGTH,
   parseRoomInput,
   playbackElapsed,
@@ -46,6 +49,8 @@ export function RoomView() {
   const [name, setName] = React.useState('');
   const [joined, setJoined] = React.useState(false);
   const [opener, setOpener] = React.useState<{ creator: boolean; title?: string }>({ creator: false });
+  // The opener chooses what the room hears here, with their name; it starts as the room opens.
+  const [session, setSession] = React.useState<RoomSession | null>(null);
 
   React.useEffect(() => {
     if (account !== 'member') return;
@@ -112,25 +117,32 @@ export function RoomView() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            if (clean && userId) setJoined(true);
+            if (clean && userId && (!opener.creator || session)) setJoined(true);
           }}
-          className="mx-5 mt-6 rounded-tile bg-surface p-4"
+          className="mx-5 mt-6"
         >
-          <label className="block">
-            <span className="text-label text-ink-muted">Your name in the room</span>
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={32}
-              placeholder="How others will see you"
-              autoComplete="given-name"
-              className="mt-1.5 h-11 w-full rounded-xl bg-overlay/[0.05] px-3.5 text-body-sm text-ink placeholder:text-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-            />
-          </label>
-          <p className="mt-3 text-label leading-relaxed text-ink-faint">
-            Everyone in the room sees your name. Serenity records that you attended, with your name and when you joined and left.
-          </p>
-          <GradientButton type="submit" disabled={!clean || !userId} className="mt-4 h-12 w-full">
+          <div className="rounded-tile bg-surface p-4">
+            <label className="block">
+              <span className="text-label text-ink-muted">Your name in the room</span>
+              <input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                maxLength={32}
+                placeholder="How others will see you"
+                autoComplete="given-name"
+                className="mt-1.5 h-11 w-full rounded-xl bg-overlay/[0.05] px-3.5 text-body-sm text-ink placeholder:text-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+              />
+            </label>
+            <p className="mt-3 text-label leading-relaxed text-ink-faint">
+              Everyone in the room sees your name. Serenity records that you attended, with your name and when you joined and left.
+            </p>
+          </div>
+          {opener.creator ? (
+            <div className="mt-4 rounded-tile bg-surface p-4">
+              <SessionPicker selectedId={session?.id} onPick={setSession} />
+            </div>
+          ) : null}
+          <GradientButton type="submit" disabled={!clean || !userId || (opener.creator && !session)} className="mt-4 h-12 w-full">
             {opener.creator ? 'Open the room' : 'Join'}
           </GradientButton>
         </form>
@@ -138,16 +150,62 @@ export function RoomView() {
     );
   }
 
-  return <LiveRoom code={code} userId={userId} name={cleanDisplayName(name)} creator={opener.creator} title={opener.title} />;
+  return (
+    <LiveRoom
+      code={code}
+      userId={userId}
+      name={cleanDisplayName(name)}
+      creator={opener.creator}
+      title={opener.title}
+      firstSession={opener.creator ? session : null}
+    />
+  );
 }
 
-function LiveRoom({ code, userId, name, creator, title }: { code: string; userId: string; name: string; creator: boolean; title?: string }) {
+function LiveRoom({
+  code,
+  userId,
+  name,
+  creator,
+  title,
+  firstSession,
+}: {
+  code: string;
+  userId: string;
+  name: string;
+  creator: boolean;
+  title?: string;
+  firstSession: RoomSession | null;
+}) {
   const router = useRouter();
+  const goBack = useBack('/rooms');
   const room = useRoom({ code, userId, name, creator, title });
   const [notice, setNotice] = React.useState<string | null>(null);
   const now = useNow(250);
-  const hostName = room.members.find((member) => member.userId === room.hostId)?.name;
   const [confirmEnd, setConfirmEnd] = React.useState(false);
+  const [chatOpen, setChatOpen] = React.useState(false);
+  const [pickerOpen, setPickerOpen] = React.useState(false);
+  const [peopleOpen, setPeopleOpen] = React.useState(false);
+  const [seen, setSeen] = React.useState(0);
+  const unread = chatOpen ? 0 : room.messages.length - seen;
+
+  React.useEffect(() => {
+    if (chatOpen) setSeen(room.messages.length);
+  }, [chatOpen, room.messages.length]);
+
+  // The session the opener chose with their name starts once the room is live,
+  // after a beat for anything already playing there to arrive first.
+  const pendingRef = React.useRef(firstSession);
+  const { status, isHost, playback, start } = room;
+  React.useEffect(() => {
+    if (status !== 'live' || !isHost || !pendingRef.current) return undefined;
+    const timer = window.setTimeout(() => {
+      const session = pendingRef.current;
+      pendingRef.current = null;
+      if (session && !playback) start(session);
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [status, isHost, playback, start]);
 
   const share = async () => {
     const link = roomLink(code, process.env.NEXT_PUBLIC_SITE_URL || window.location.origin);
@@ -181,77 +239,171 @@ function LiveRoom({ code, userId, name, creator, title }: { code: string; userId
     );
   }
 
+  const people = (
+    <PeopleSummary members={room.members} userId={userId} onOpen={room.isHost ? () => setPeopleOpen(true) : undefined} />
+  );
+
+  const iconButton =
+    'tap-target flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70';
+
   return (
-    <div className="pb-[calc(env(safe-area-inset-bottom,0px)+24px)]">
-      <ScreenHeader
-        eyebrow={`Room ${code}`}
-        title={room.title ?? 'Meditation room'}
-        fallbackHref="/rooms"
-        action={
+    // The room fills the screen: a dark space you are inside, in both themes.
+    <div data-theme="dark" className="fixed inset-0 z-40 mx-auto flex max-w-[430px] flex-col overflow-hidden bg-black text-white">
+      <header className="flex items-start gap-2 px-4 pt-[calc(env(safe-area-inset-top,0px)+14px)]">
+        <button type="button" onClick={goBack} aria-label="Go back" className={iconButton}>
+          <ChevronsLeft className="h-[22px] w-[22px]" strokeWidth={1.75} />
+        </button>
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-[5px] pt-1 text-center">
+          <p className="max-w-full truncate text-label leading-none text-white/55">Room {code}</p>
+          <h1 className="max-w-full truncate text-[clamp(1rem,4.8vw,1.1875rem)] font-medium leading-tight text-white">
+            {room.title ?? 'Meditation room'}
+          </h1>
+        </div>
+        <button type="button" onClick={() => void share()} aria-label="Invite people" className={iconButton}>
+          <Share2 className="h-5 w-5" strokeWidth={1.8} />
+        </button>
+      </header>
+
+      <div className="px-5">
+        {notice ? (
+          <p role="status" className="mt-3 rounded-xl bg-white/10 px-3.5 py-2 text-center text-caption text-white">
+            {notice}
+          </p>
+        ) : null}
+        {room.status === 'connecting' ? (
+          <p role="status" className="mt-3 text-center text-caption text-white/60">
+            Connecting to the room…
+          </p>
+        ) : room.status === 'unavailable' || room.status === 'error' ? (
+          <div role="alert" className="mt-3 rounded-xl bg-white/10 px-3.5 py-3 text-caption leading-relaxed text-white">
+            {room.status === 'unavailable'
+              ? 'Rooms aren’t available in this version of the app.'
+              : 'The room’s connection dropped. Check your internet, then try again.'}
+            {room.status === 'error' ? (
+              <button type="button" onClick={() => window.location.reload()} className="ml-1 font-medium underline underline-offset-2">
+                Try again
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
+        <RoomCircle
+          members={room.members}
+          hostId={room.hostId}
+          userId={userId}
+          playback={room.playback}
+          now={now}
+          className="max-w-none rounded-none"
+        />
+      </div>
+
+      <div className="space-y-3 px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)]">
+        {room.playback ? (
+          <SessionControls playback={room.playback} now={now} room={room} onChoose={() => setPickerOpen(true)}>
+            {people}
+          </SessionControls>
+        ) : (
+          <ControlsRow
+            controls={
+              room.isHost && !pendingRef.current ? (
+                <IconControl label="Choose a session" onClick={() => setPickerOpen(true)}>
+                  <ListMusic className="h-5 w-5" strokeWidth={1.8} />
+                </IconControl>
+              ) : null
+            }
+          >
+            {people}
+          </ControlsRow>
+        )}
+
+        <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => void share()}
-            aria-label="Invite people"
-            className="tap-target flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-overlay/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+            onClick={() => setChatOpen(true)}
+            aria-label={unread > 0 ? `Chat, ${unread} new` : 'Chat'}
+            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           >
-            <Share2 className="h-5 w-5" strokeWidth={1.8} />
+            <MessageCircle className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            {unread > 0 ? (
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-aurora-blue px-1 text-[0.625rem] font-medium tabular-nums text-white">
+                {unread > 9 ? '9+' : unread}
+              </span>
+            ) : null}
           </button>
-        }
-      />
-
-      {notice ? (
-        <p role="status" className="mx-5 mt-3 rounded-xl bg-overlay/[0.06] px-3.5 py-2 text-center text-caption text-ink">
-          {notice}
-        </p>
-      ) : null}
-
-      {room.status === 'connecting' ? (
-        <p role="status" className="mx-5 mt-4 text-center text-caption text-ink-muted">
-          Connecting to the room…
-        </p>
-      ) : room.status === 'unavailable' || room.status === 'error' ? (
-        <div role="alert" className="mx-5 mt-4 rounded-xl bg-overlay/[0.06] px-3.5 py-3 text-caption leading-relaxed text-ink">
-          {room.status === 'unavailable'
-            ? 'Rooms aren’t available in this version of the app.'
-            : 'The room’s connection dropped. Check your internet, then try again.'}
-          {room.status === 'error' ? (
-            <button type="button" onClick={() => window.location.reload()} className="ml-1 font-medium underline underline-offset-2">
-              Try again
+          <button
+            type="button"
+            onClick={() => router.push('/rooms')}
+            className="h-10 flex-1 rounded-xl border border-white/20 text-caption font-medium text-white transition-colors hover:border-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          >
+            Leave
+          </button>
+          {room.isHost ? (
+            <button
+              type="button"
+              onClick={() => (confirmEnd ? room.endRoom() : setConfirmEnd(true))}
+              className="h-10 flex-1 rounded-xl bg-destructive/15 text-caption font-medium text-destructive transition-colors hover:bg-destructive/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+            >
+              {confirmEnd ? 'Tap again to end' : 'End for everyone'}
             </button>
           ) : null}
         </div>
-      ) : null}
-
-      <div className="mt-5 px-5">
-        <RoomCircle members={room.members} hostId={room.hostId} userId={userId} playback={room.playback} now={now} />
       </div>
-      <p className="mt-2.5 text-center text-label text-ink-muted">
-        {room.members.length} {room.members.length === 1 ? 'person' : 'people'} here
-        {hostName && room.hostId !== userId ? ` · ${hostName} is leading` : room.isHost ? ' · you’re leading' : ''}
-      </p>
 
-      <SessionPanel room={room} now={now} />
+      <Sheet open={chatOpen} onOpenChange={setChatOpen}>
+        <SheetContent data-theme="dark" className="mx-auto max-h-[80dvh] max-w-[430px] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-6">
+          <SheetTitle className="text-[1.0625rem] font-medium text-ink">Chat</SheetTitle>
+          <SheetDescription className="mt-1 text-label text-ink-faint">Only people here now see it, and it isn’t kept.</SheetDescription>
+          <Chat room={room} userId={userId} />
+        </SheetContent>
+      </Sheet>
 
-      <Chat room={room} userId={userId} />
+      <Sheet open={peopleOpen && room.isHost} onOpenChange={setPeopleOpen}>
+        <SheetContent data-theme="dark" className="mx-auto max-h-[80dvh] max-w-[430px] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-6">
+          <SheetTitle className="text-[1.0625rem] font-medium text-ink">In the room · {room.members.length}</SheetTitle>
+          <SheetDescription className="mt-1 text-label text-ink-faint">Everyone here right now.</SheetDescription>
+          <ul className="mt-4 max-h-[60dvh] space-y-1 overflow-y-auto">
+            {room.members.map((member) => {
+              const colour = seatColour(member.userId);
+              return (
+                <li key={member.userId} className="flex items-center gap-3 rounded-xl px-1 py-2">
+                  <span
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-label font-medium"
+                    style={{ backgroundColor: PALETTE[colour], color: INK[colour] }}
+                    aria-hidden="true"
+                  >
+                    {initials(member.name)}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-caption text-ink">
+                    {member.name}
+                    {member.userId === userId ? <span className="text-ink-faint"> (You)</span> : null}
+                  </span>
+                  {member.userId === room.hostId ? (
+                    <span className="flex shrink-0 items-center gap-1 text-label text-ink-muted">
+                      <Crown className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                      Host
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </SheetContent>
+      </Sheet>
 
-      <div className="mx-5 mt-8 flex gap-2.5">
-        <button
-          type="button"
-          onClick={() => router.push('/rooms')}
-          className="h-12 flex-1 rounded-full border border-overlay/20 text-[0.9375rem] font-medium text-ink transition-colors hover:border-overlay/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-        >
-          Leave
-        </button>
-        {room.isHost ? (
-          <button
-            type="button"
-            onClick={() => (confirmEnd ? room.endRoom() : setConfirmEnd(true))}
-            className="h-12 flex-1 rounded-full bg-destructive/10 text-[0.9375rem] font-medium text-destructive transition-colors hover:bg-destructive/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-          >
-            {confirmEnd ? 'Tap again to end' : 'End for everyone'}
-          </button>
-        ) : null}
-      </div>
+      <Sheet open={pickerOpen && room.isHost} onOpenChange={setPickerOpen}>
+        <SheetContent data-theme="dark" className="mx-auto max-h-[80dvh] max-w-[430px] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-6">
+          <SheetTitle className="sr-only">Choose a session</SheetTitle>
+          <SheetDescription className="sr-only">Everyone hears it from the same moment.</SheetDescription>
+          <SessionPicker
+            onPick={(session) => {
+              room.start(session);
+              setPickerOpen(false);
+            }}
+          />
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
@@ -268,22 +420,20 @@ function useNow(intervalMs: number): number {
   return now;
 }
 
-/**
- * Below the circle: what can be done about the session. The host picks one,
- * then pauses or stops it; anyone whose phone wouldn't start the sound gets a
- * button to. Where, and how far in, the circle itself shows.
- */
-function SessionPanel({ room, now }: { room: Room; now: number }) {
-  if (room.playback) return <SessionControls playback={room.playback} now={now} room={room} />;
-  if (!room.isHost) return null;
-  return (
-    <section aria-label="Choose a session" className="mx-5 mt-5 rounded-tile bg-surface p-4">
-      <SessionPicker onPick={room.start} />
-    </section>
-  );
-}
-
-function SessionControls({ playback, now, room }: { playback: RoomPlayback; now: number; room: Room }) {
+function SessionControls({
+  playback,
+  now,
+  room,
+  onChoose,
+  children,
+}: {
+  playback: RoomPlayback;
+  now: number;
+  room: Room;
+  onChoose: () => void;
+  /** Who is here, beside the controls. */
+  children: React.ReactNode;
+}) {
   const elapsed = playbackElapsed(playback, now);
   const startingIn = Math.ceil((playback.startedAt - now) / 1000);
   const finished = elapsed >= playback.durationSeconds;
@@ -302,10 +452,8 @@ function SessionControls({ playback, now, room }: { playback: RoomPlayback; now:
 
   const tap = needsTap && playing && track;
   const silent = !track && !finished;
-  if (!tap && !silent && !room.isHost) return null;
-
   return (
-    <section aria-label="Session" className="mx-5 mt-4 space-y-3">
+    <section aria-label="Session" className="space-y-3">
       {tap ? (
         <button
           type="button"
@@ -313,42 +461,117 @@ function SessionControls({ playback, now, room }: { playback: RoomPlayback; now:
             setNeedsTap(false);
             start(elapsed);
           }}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-aurora-blue py-3 text-caption font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-aurora-blue py-2.5 text-caption font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           <Volume2 className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
           Tap to listen
         </button>
       ) : null}
-      {silent ? <p className="text-center text-label leading-snug text-ink-faint">A silent sit: no sound, just the time together.</p> : null}
+      {silent ? <p className="text-center text-label leading-snug text-white/50">A silent sit: no sound, just the time together.</p> : null}
 
-      {room.isHost ? (
-        <div className="flex gap-2">
-          {!finished ? (
-            <button
-              type="button"
-              onClick={paused ? room.resume : room.pause}
-              className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-surface text-caption font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-            >
-              {paused ? <Play className="h-4 w-4 fill-current" aria-hidden="true" /> : <Pause className="h-4 w-4 fill-current" aria-hidden="true" />}
-              {paused ? 'Resume for everyone' : 'Pause for everyone'}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            onClick={room.stopSession}
-            className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-surface text-caption font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-          >
-            <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-            {finished ? 'Choose another' : 'Stop session'}
-          </button>
-        </div>
-      ) : null}
+      <ControlsRow
+        controls={
+          room.isHost ? (
+            <>
+              {!finished ? (
+                <IconControl label={paused ? 'Resume for everyone' : 'Pause for everyone'} onClick={paused ? room.resume : room.pause}>
+                  {paused ? <Play className="h-5 w-5 fill-current" /> : <Pause className="h-5 w-5 fill-current" />}
+                </IconControl>
+              ) : null}
+              {finished ? (
+                <IconControl label="Choose another session" onClick={onChoose}>
+                  <ListMusic className="h-5 w-5" strokeWidth={1.8} />
+                </IconControl>
+              ) : (
+                <IconControl label="Stop session" onClick={room.stopSession}>
+                  <Square className="h-[18px] w-[18px] fill-current" />
+                </IconControl>
+              )}
+            </>
+          ) : null
+        }
+      >
+        {children}
+      </ControlsRow>
     </section>
   );
 }
 
+/** Who is here on the left, the host's session controls on the right. */
+function ControlsRow({ children, controls }: { children: React.ReactNode; controls: React.ReactNode }) {
+  return (
+    <div className="flex min-h-10 items-center gap-2">
+      <div className="min-w-0 flex-1">{children}</div>
+      {controls ? <div className="flex shrink-0 items-center gap-1">{controls}</div> : null}
+    </div>
+  );
+}
+
+/** A bare icon the host taps: no background, no words. */
+function IconControl({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="tap-target flex h-10 w-10 items-center justify-center rounded-full text-white/85 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70 [&_svg]:pointer-events-none"
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
+ * Who is here, in a line: "Waiting for others", then "Jade Madigal and You",
+ * then "Jade Madigal, You and 3 others". The count beside it opens the full
+ * list for the host.
+ */
+function PeopleSummary({
+  members,
+  userId,
+  onOpen,
+}: {
+  members: readonly { userId: string; name: string }[];
+  userId: string;
+  onOpen?: () => void;
+}) {
+  const others = members.filter((member) => member.userId !== userId);
+  const rest = others.length - 1;
+  const text =
+    others.length === 0
+      ? 'Waiting for others'
+      : others.length === 1
+        ? `${others[0].name} and You`
+        : `${others[0].name}, You and ${rest} ${rest === 1 ? 'other' : 'others'}`;
+  const count = Math.max(1, members.length);
+  const body = (
+    <>
+      <span className="flex shrink-0 items-center gap-1 text-label tabular-nums text-white">
+        <Users className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
+        {count}
+      </span>
+      <span className="min-w-0 truncate text-caption text-white/75">{text}</span>
+    </>
+  );
+  return onOpen ? (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${count} in the room: ${text}. Show everyone`}
+      className="flex max-w-full items-center gap-2 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+    >
+      {body}
+    </button>
+  ) : (
+    <div className="flex max-w-full items-center gap-2" aria-label={`${count} in the room: ${text}`}>
+      {body}
+    </div>
+  );
+}
+
 /** The host chooses what the room hears: a recorded session, or a silent sit. */
-function SessionPicker({ onPick }: { onPick: (session: RoomSession) => void }) {
+function SessionPicker({ onPick, selectedId }: { onPick: (session: RoomSession) => void; selectedId?: string }) {
   const recorded = React.useMemo(
     () =>
       meditations
@@ -361,19 +584,30 @@ function SessionPicker({ onPick }: { onPick: (session: RoomSession) => void }) {
       <p className="text-body-sm font-medium leading-tight text-ink">Choose a session for the room</p>
       <p className="mt-1 text-label leading-snug text-ink-muted">Everyone hears it from the same moment. You can pause it for the room.</p>
       <ul className="mt-3 max-h-72 space-y-1.5 overflow-y-auto">
-        {[...SILENT_SITS, ...recorded].map((session) => (
-          <li key={session.id}>
-            <button
-              type="button"
-              onClick={() => onPick(session)}
-              className="flex w-full items-center gap-3 rounded-xl bg-overlay/[0.04] px-3 py-2.5 text-left transition-colors hover:bg-overlay/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-            >
-              <Play className="h-3.5 w-3.5 shrink-0 fill-current text-ink-muted" aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate text-caption text-ink">{session.title}</span>
-              <span className="shrink-0 text-label tabular-nums text-ink-faint">{Math.round(session.durationSeconds / 60)} min</span>
-            </button>
-          </li>
-        ))}
+        {[...SILENT_SITS, ...recorded].map((session) => {
+          const selected = session.id === selectedId;
+          return (
+            <li key={session.id}>
+              <button
+                type="button"
+                onClick={() => onPick(session)}
+                aria-pressed={selectedId === undefined ? undefined : selected}
+                className={cn(
+                  'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
+                  selected ? 'bg-aurora-blue/15 ring-1 ring-aurora-blue/60' : 'bg-overlay/[0.04] hover:bg-overlay/[0.08]',
+                )}
+              >
+                {selected ? (
+                  <Check className="h-3.5 w-3.5 shrink-0 text-aurora-blue" strokeWidth={2.4} aria-hidden="true" />
+                ) : (
+                  <Play className="h-3.5 w-3.5 shrink-0 fill-current text-ink-muted" aria-hidden="true" />
+                )}
+                <span className="min-w-0 flex-1 truncate text-caption text-ink">{session.title}</span>
+                <span className="shrink-0 text-label tabular-nums text-ink-faint">{Math.round(session.durationSeconds / 60)} min</span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -388,13 +622,9 @@ function Chat({ room, userId }: { room: Room; userId: string }) {
   }, [room.messages.length]);
 
   return (
-    <section aria-labelledby="room-chat" className="mx-5 mt-6">
-      <h2 id="room-chat" className="text-[0.9375rem] font-semibold leading-none text-ink-soft">
-        Chat
-      </h2>
-      <p className="mt-1.5 text-label text-ink-faint">Only people here now see it, and it isn’t kept.</p>
+    <section aria-label="Chat" className="mt-3">
       {room.messages.length > 0 ? (
-        <ul ref={listRef} aria-live="polite" className="mt-3 max-h-60 space-y-2 overflow-y-auto">
+        <ul ref={listRef} aria-live="polite" className="max-h-[50dvh] space-y-2 overflow-y-auto">
           {room.messages.map((message) => (
             <li key={message.id} className={cn('flex flex-col', message.userId === userId ? 'items-end' : 'items-start')}>
               <span className="text-label text-ink-faint">
@@ -412,7 +642,9 @@ function Chat({ room, userId }: { room: Room; userId: string }) {
             </li>
           ))}
         </ul>
-      ) : null}
+      ) : (
+        <p className="py-6 text-center text-caption text-ink-faint">No messages yet. Say hello.</p>
+      )}
       <form
         onSubmit={(event) => {
           event.preventDefault();
