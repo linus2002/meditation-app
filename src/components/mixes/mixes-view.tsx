@@ -217,7 +217,7 @@ function MixDetail({ id }: { id: string }) {
   if (!mix) {
     return (
       <div className="pb-6">
-        <ScreenHeader title="Mix not found" />
+        <ScreenHeader title="Mix not found" fallbackHref="/mixes" />
         <p className="mt-6 px-5 text-center text-body-sm text-ink-muted">
           This mix may have been deleted.{" "}
           <Link
@@ -255,6 +255,7 @@ function MixDetail({ id }: { id: string }) {
       <ScreenHeader
         eyebrow={totalLabel(items)}
         title="Mix"
+        fallbackHref="/mixes"
         action={
           <button
             type="button"

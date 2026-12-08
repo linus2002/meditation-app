@@ -9,6 +9,7 @@ import {
   WelcomeIntro,
   WelcomeLibrary,
 } from '@/components/onboarding/welcome-steps';
+import { useAccountStatus } from '@/hooks/use-account';
 import { dotAt, easeInOutCubic, glideMs, stepsInView } from '@/lib/slides';
 import { cn } from '@/lib/utils';
 import { useApp } from '@/providers/app-provider';
@@ -45,7 +46,14 @@ function reducedMotion(): boolean {
  */
 export default function WelcomePage() {
   const router = useRouter();
-  const { completeOnboarding } = useApp();
+  const { completeOnboarding, onboarded, hydrated } = useApp();
+  const accountStatus = useAccountStatus();
+
+  // Someone signed in who has had the tour already (an old link, or Back onto
+  // it): the tour has nothing for them.
+  React.useEffect(() => {
+    if (hydrated && onboarded && accountStatus === 'member') router.replace('/home');
+  }, [hydrated, onboarded, accountStatus, router]);
   const trackRef = React.useRef<HTMLDivElement>(null);
   const dotRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
   const [step, setStep] = React.useState(0);

@@ -37,6 +37,7 @@ export default function HomePage() {
         title="Yoga for today"
         actionHref="/yoga"
         actionLabel="See all"
+        actionReplace
       >
         <YogaRail />
       </HomeSection>
@@ -45,6 +46,7 @@ export default function HomePage() {
         title="Free programs for you"
         actionHref="/meditations?tab=programs"
         actionLabel="See all"
+        actionReplace
       >
         <ProgramRail programs={featuredPrograms} />
       </HomeSection>
@@ -52,7 +54,7 @@ export default function HomePage() {
       {featuredStories.length > 0 ? (
         <HomeSection
           title="Featured stories"
-          actionHref="/meditations?tab=stories"
+          actionHref="/stories"
           actionLabel="See all"
         >
           <StoryRail stories={featuredStories} />

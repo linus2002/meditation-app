@@ -1,5 +1,6 @@
 import { accountHasChanged, storedAccount } from '@/lib/account-scope';
 import { track } from '@/lib/analytics';
+import { carryDepthTo, previousScreenIs, returnAndReload } from '@/lib/history-depth';
 import { safePath } from '@/lib/safe-path';
 
 const JUST_SIGNED_IN = 'serenity.just-signed-in';
@@ -28,9 +29,19 @@ export function followAccountChange(): boolean {
 
   const { pathname, search } = window.location;
   const here = pathname.replace(/\/$/, '');
+  // The new page replaces this entry, so it keeps this entry's depth: Back
+  // from it still returns to the screen before (lib/history-depth).
   if (here === '/login' || here === '/welcome') {
-    window.location.replace(safePath(new URLSearchParams(search).get('next')) ?? '/home');
+    const destination = safePath(new URLSearchParams(search).get('next')) ?? '/home';
+    if (previousScreenIs(destination)) {
+      // Opened from that very screen: step back onto it rather than stack it again.
+      returnAndReload();
+    } else {
+      carryDepthTo(destination);
+      window.location.replace(destination);
+    }
   } else {
+    carryDepthTo(pathname);
     window.location.reload();
   }
   return true;

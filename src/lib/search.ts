@@ -1,4 +1,4 @@
-import { Compass, Flower2, MessageCircleHeart, MessageCircleQuestion, PersonStanding, UserRound } from 'lucide-react';
+import { Compass, Flower2, MessageCircleHeart, MessageCircleQuestion, Moon, PersonStanding, UserRound } from 'lucide-react';
 
 import { onContentChange } from '@/content';
 import { allSessions } from '@/data/meditations';
@@ -28,6 +28,13 @@ const PAGES: (Shortcut & { keywords?: string })[] = [
     description: 'Gentle guided yoga, one pose at a time',
     icon: PersonStanding,
     keywords: 'stretch poses movement',
+  },
+  {
+    href: '/sleep',
+    label: 'Sleep',
+    description: 'Wind-downs, sleep sounds, timers and your nights',
+    icon: Moon,
+    keywords: 'night bedtime timer wind down',
   },
   {
     href: '/kapwa',

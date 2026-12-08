@@ -123,12 +123,12 @@ export function StudioHome() {
 
   /** Plays straight away, then opens the session screen. */
   const playNow = async (draft: SoundscapeDraft) => {
-    if (!requireAccount()) return;
+    if (!requireAccount(() => void playNow(draft))) return;
     if (await studio.startSession(draft)) router.push('/soundscape-player');
   };
 
   const create = () => {
-    if (!requireAccount()) return;
+    if (!requireAccount(create)) return;
     router.push('/soundscape-mixer?new=1');
   };
 
@@ -143,7 +143,7 @@ export function StudioHome() {
 
   return (
     <div className="pb-6">
-      <ScreenHeader eyebrow="Make your own" title="Sound Studio" fallbackHref="/discover" />
+      <ScreenHeader eyebrow="Make your own" title="Sound Studio" fallbackHref="/home" />
 
       <p className="mx-auto mt-3 max-w-[330px] px-5 text-center text-caption leading-relaxed text-ink-muted">
         Layer rain, water, wind and gentle instruments into the atmosphere that feels like peace to you.
@@ -176,7 +176,7 @@ export function StudioHome() {
         </button>
         <button
           type="button"
-          onClick={() => requireAccount() && setAssistantOpen(true)}
+          onClick={() => requireAccount(() => setAssistantOpen(true)) && setAssistantOpen(true)}
           className="flex items-center gap-3 rounded-tile bg-surface p-3.5 text-left transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-overlay/[0.08] text-ink">
@@ -191,7 +191,7 @@ export function StudioHome() {
 
       <button
         type="button"
-        onClick={() => requireAccount() && setOpenShared(true)}
+        onClick={() => requireAccount(() => setOpenShared(true)) && setOpenShared(true)}
         className="mx-auto mt-1.5 block rounded-full px-4 py-2 text-caption font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
       >
         Open a shared soundscape

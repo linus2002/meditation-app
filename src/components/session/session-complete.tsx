@@ -166,6 +166,8 @@ export function SessionComplete({
           <p className="mb-3 text-caption leading-none text-ink-muted">If you want to keep going</p>
           <Link
             href={`/player/${nextUp.id}`}
+            // In place of the finished session, so Back leads to where it was started from.
+            replace
             className="flex items-center gap-3.5 rounded-tile bg-surface p-3 transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           >
             <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl">

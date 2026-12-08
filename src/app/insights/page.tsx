@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { ScreenHeader } from '@/components/layout/screen-header';
+import { DailyMoodPrompt } from '@/components/mood/daily-mood-prompt';
 import { SectionTitle } from '@/components/shared/section-title';
 import { Skeleton } from '@/components/shared/skeleton';
 import { getMeditation } from '@/data/meditations';
@@ -13,6 +14,8 @@ import { UNGUIDED_ID } from '@/data/timer';
 import { studioSessionTitle } from '@/hooks/use-soundscapes';
 import { useToday } from '@/hooks/use-today';
 import { fromDateKey } from '@/lib/date';
+import { openMoodPrompt } from '@/lib/mood-prompt';
+import { checkinOn } from '@/lib/moods';
 import {
   formatShift,
   formatTotal,
@@ -73,6 +76,7 @@ export default function InsightsPage() {
   );
 
   const ready = hydrated && insights !== null && today !== null && month !== null;
+  const todayCheckin = today ? checkinOn(moods, today) : undefined;
   const currentMonth = today ? monthKeyOf(today) : null;
   const canGoBack = ready && firstMonth !== null && month > firstMonth;
   const canGoForward = ready && currentMonth !== null && month < currentMonth;
@@ -81,7 +85,11 @@ export default function InsightsPage() {
 
   return (
     <div className="relative flex min-h-full flex-col pb-8">
-      <ScreenHeader eyebrow="Monthly insights" title={month ? monthName(month) : 'This month'} />
+      <ScreenHeader
+        eyebrow="Monthly insights"
+        title={month ? monthName(month) : 'This month'}
+        fallbackHref="/profile"
+      />
 
       <div className="mt-4 flex items-center justify-between px-5">
         <button
@@ -160,6 +168,22 @@ export default function InsightsPage() {
           {/* Mood: the month by day, and what changes across a session. */}
           <section>
             <SectionTitle>Mood</SectionTitle>
+            {/* Today's check-in, given or changed here at any time. */}
+            <Card className="mt-3 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-caption font-medium leading-tight text-ink">Today’s mood</p>
+                <p className="mt-1 text-label leading-snug text-ink-muted">
+                  {todayCheckin ? moodLabel(todayCheckin.score) : 'Not given yet'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={openMoodPrompt}
+                className="shrink-0 rounded-full bg-overlay/[0.06] px-4 py-2 text-caption font-medium text-ink transition-colors hover:bg-overlay/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+              >
+                {todayCheckin ? 'Change' : 'Check in'}
+              </button>
+            </Card>
             <Card className="mt-3">
               <div
                 role="img"
@@ -191,7 +215,7 @@ export default function InsightsPage() {
               <p className="mt-3 text-caption leading-relaxed text-ink">
                 {insights.averageMood !== null
                   ? `On average you felt ${moodLabel(insights.averageMood).toLowerCase()}, on the ${plural(insights.moodDays, 'day')} you gave a mood.`
-                  : 'Check in on the home screen to see your mood here, day by day.'}
+                  : 'Give today’s mood above, or answer when the app asks, to see your mood here day by day.'}
               </p>
 
               <div className="mt-3 border-t border-overlay/[0.08] pt-3">
@@ -293,6 +317,9 @@ export default function InsightsPage() {
           </p>
         </div>
       )}
+
+      {/* Opens only from "Today's mood": this screen has no daily prompt of its own. */}
+      <DailyMoodPrompt auto={false} />
     </div>
   );
 }

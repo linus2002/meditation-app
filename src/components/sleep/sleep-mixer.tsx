@@ -48,7 +48,7 @@ export function SleepMixer() {
             <button
               key={id}
               type="button"
-              onClick={() => (active ? stop(1.5) : requireAccount() && void play(id))}
+              onClick={() => (active ? stop(1.5) : requireAccount(() => void play(id)) && void play(id))}
               aria-pressed={active}
               className={cn(
                 'flex items-center gap-3 rounded-xl px-3.5 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70',
