@@ -49,7 +49,7 @@ export function RatingStars({
           <Star
             key={score}
             aria-hidden="true"
-            className={cn(box, score <= shown ? 'fill-aurora-lime text-aurora-lime' : 'text-ink-faint')}
+            className={cn(box, score <= shown ? 'fill-star text-star' : 'text-ink-faint')}
             strokeWidth={score <= shown ? 0 : 1.6}
           />
         ))}
@@ -89,7 +89,7 @@ export function RatingStars({
               className={cn(
                 box,
                 'transition-colors',
-                filled ? 'fill-aurora-lime text-aurora-lime' : 'text-ink-faint',
+                filled ? 'fill-star text-star' : 'text-ink-faint',
               )}
               strokeWidth={filled ? 0 : 1.6}
             />

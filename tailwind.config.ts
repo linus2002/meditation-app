@@ -102,6 +102,11 @@ const config: Config = {
          * the grey surface). `text-accent-text`.
          */
         'accent-text': 'rgb(var(--accent-text) / <alpha-value>)',
+        /* Theme-aware: bright lime/mint on dark, deeper amber/green on light (globals.css). */
+        star: 'rgb(var(--star) / <alpha-value>)',
+        success: 'rgb(var(--success) / <alpha-value>)',
+        'warning-text': 'rgb(var(--warning-text) / <alpha-value>)',
+        'success-text': 'rgb(var(--success-text) / <alpha-value>)',
         aurora: {
           lime: '#E8F27A',
           mint: '#7DD69B',

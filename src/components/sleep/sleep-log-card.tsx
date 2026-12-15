@@ -108,7 +108,7 @@ export function SleepLogCard() {
 
         {justSaved ? (
           <p className="mt-3 flex items-center gap-1.5 text-label leading-none text-ink-muted">
-            <Check className="h-3.5 w-3.5 text-aurora-mint" strokeWidth={2.2} />
+            <Check className="h-3.5 w-3.5 text-success" strokeWidth={2.2} />
             Saved to this device.
           </p>
         ) : null}

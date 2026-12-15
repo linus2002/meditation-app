@@ -61,8 +61,8 @@ const statusLabel: Record<SupportStatus, string> = {
 };
 
 const statusClass: Record<SupportStatus, string> = {
-  open: 'bg-[#E39B2D]/15 text-[#D58A1C]',
-  answered: 'bg-[#61A644]/15 text-[#5A9E3E]',
+  open: 'bg-[#E39B2D]/15 text-warning-text',
+  answered: 'bg-[#61A644]/15 text-success-text',
   closed: 'bg-overlay/[0.08] text-ink-muted',
 };
 

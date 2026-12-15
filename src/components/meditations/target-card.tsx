@@ -74,7 +74,7 @@ export function TargetCard() {
             opacity={day && day.completion > 0 ? 1 : 0}
           />
         </svg>
-        <Sprout className="h-5 w-5 text-aurora-lime" strokeWidth={1.9} />
+        <Sprout className="h-5 w-5 text-star" strokeWidth={1.9} />
       </span>
 
       <span className="relative min-w-0 flex-1">

@@ -529,7 +529,8 @@ export function KapwaChat() {
           <KapwaIcon className="h-10 w-10" />
         </span>
         <p className="mt-2 text-label leading-relaxed text-ink-faint">
-          {kapwaAiEnabled
+          {/* The AI only ever answers in English; other languages are the built-in guide. */}
+          {kapwaAiEnabled && lang === 'en'
             ? 'An AI guide — not a person or a therapist. Messages are sent to our AI service to reply, and the chat history is kept on this phone.'
             : tr(lang, 'A simple built-in guide — not a person or an AI. Your chat stays on this phone.')}
         </p>
@@ -591,7 +592,11 @@ export function KapwaChat() {
                     ))}
                   </div>
                 ) : null}
-                {message.id !== 'welcome' && !message.id.endsWith('-next') ? (
+                {/*
+                  Not under private replies (crisis lines, medical): reporting one
+                  would copy what someone said in a crisis into a support ticket.
+                */}
+                {message.id !== 'welcome' && !message.id.endsWith('-next') && !message.private ? (
                   <button
                     type="button"
                     onClick={() => report(message)}

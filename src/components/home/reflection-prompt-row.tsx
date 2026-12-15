@@ -40,7 +40,7 @@ export function ReflectionPromptRow() {
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-overlay/[0.06]">
         {written ? (
-          <Check className="h-[17px] w-[17px] text-aurora-mint" strokeWidth={2.2} />
+          <Check className="h-[17px] w-[17px] text-success" strokeWidth={2.2} />
         ) : (
           <NotebookPen className="h-[17px] w-[17px] text-ink-soft" strokeWidth={1.7} />
         )}

@@ -61,7 +61,7 @@ export function TodayRail() {
                   {rating}
                   <Star
                     aria-hidden="true"
-                    className="h-3 w-3 fill-aurora-lime text-aurora-lime"
+                    className="h-3 w-3 fill-star text-star"
                     strokeWidth={0}
                   />
                   <span className="sr-only">out of 5,</span>

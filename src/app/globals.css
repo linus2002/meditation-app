@@ -84,6 +84,12 @@
     --focus: 255 255 255;
     /* Brand blue as text (see tailwind `accent-text`): #1D9FDA, 7.0:1 on black. */
     --accent-text: 29 159 218;
+    /* Rating stars and goal sprout (#E8F27A), done ticks (#7DD69B): bright on the dark canvas. */
+    --star: 232 242 122;
+    --success: 125 214 155;
+    /* Status text on its own 15% tint (help tickets): open amber, answered green. */
+    --warning-text: 213 138 28;
+    --success-text: 90 158 62;
     /* Bottom-nav glyphs at rest, painted through an SVG stroke. */
     --nav-idle: 138 141 168;
     /*
@@ -139,6 +145,15 @@
     --focus: 76 79 150;
     /* #0F6E9E: 5.6:1 on white, 5.2:1 on surface, where #1D9FDA is 3:1. */
     --accent-text: 15 110 158;
+    /*
+     * The lime and mint vanish on white (1.2:1, 1.9:1). #A16207 is 4.9:1 on
+     * white and 4.4:1 on surface; #2F7D46 is 5.1:1 and 4.5:1.
+     */
+    --star: 161 98 7;
+    --success: 47 125 70;
+    /* On their 15% tints over white: #8A5300 5.6:1, #336B22 5.6:1 (were 2.5:1, 2.9:1). */
+    --warning-text: 138 83 0;
+    --success-text: 51 107 34;
     --nav-idle: 100 104 130;
     /* On white, a white pane vanishes; a pastel of its own colour frames it. */
     --tile-tint: 30%;
