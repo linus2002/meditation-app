@@ -296,6 +296,12 @@ export function StoryReader({ story, mix }: { story: Story; mix?: StoryMixMode }
       <div className="relative mt-6 px-6">
         {narration.supported ? (
           <>
+            {narration.fellBack ? (
+              <p role="status" className="mb-3 text-center text-label leading-relaxed text-ink-soft">
+                The recording couldn’t load, so your phone’s voice is reading instead. It will try the
+                recording again when you’re back online.
+              </p>
+            ) : null}
             {resumeAt !== null ? (
               <ResumeNote
                 label={unit === 'seconds' ? formatClock(resumeAt) : `sentence ${resumeAt + 1}`}

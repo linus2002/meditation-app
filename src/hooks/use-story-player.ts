@@ -30,6 +30,8 @@ export interface StoryPlayer {
   resume: () => void;
   stop: () => void;
   skip: (seconds: number) => void;
+  /** The recording couldn't be played, so the device's voice is reading instead. */
+  fellBack: boolean;
 }
 
 /** Shown on the lock screen and in the notification shade while it plays. */
@@ -58,6 +60,8 @@ function useRecording(
   const [paused, setPaused] = React.useState(false);
   const [elapsed, setElapsed] = React.useState(0);
   const [failed, setFailed] = React.useState(false);
+  /** Asked to play and not since paused or stopped: only then is a load error a failure. */
+  const wantRef = React.useRef(false);
 
   const src = recording?.src;
 
@@ -68,6 +72,7 @@ function useRecording(
     audio.src = src;
     audioRef.current = audio;
     setFailed(false);
+    wantRef.current = false;
 
     const onTime = () => setElapsed(audio.currentTime);
     const onPlay = () => {
@@ -84,13 +89,18 @@ function useRecording(
         void audio.play().catch(() => setPaused(true));
         return;
       }
+      wantRef.current = false;
       setSpeaking(false);
       setPaused(false);
       setElapsed(0);
       audio.currentTime = 0;
       endedRef.current?.();
     };
-    const onError = () => setFailed(true);
+    // A preload that fails (briefly offline, say) is tried again on play; only
+    // a recording that won't play when asked hands over to the device voice.
+    const onError = () => {
+      if (wantRef.current) setFailed(true);
+    };
 
     audio.addEventListener('timeupdate', onTime);
     audio.addEventListener('play', onPlay);
@@ -112,12 +122,39 @@ function useRecording(
   }, [src]);
 
   const play = React.useCallback(() => {
-    void audioRef.current?.play().catch(() => setPaused(true));
+    const audio = audioRef.current;
+    if (!audio) return;
+    wantRef.current = true;
+    // An element that failed stays failed: load it again to retry.
+    if (audio.error) audio.load();
+    void audio.play().catch((error: unknown) => {
+      const name = error instanceof DOMException ? error.name : '';
+      // Interrupted by our own pause or a seek: nothing wrong.
+      if (name === 'AbortError') return;
+      // The browser wants a tap first: wait for it, paused.
+      if (name === 'NotAllowedError') {
+        setPaused(true);
+        return;
+      }
+      setFailed(true);
+    });
   }, []);
-  const pause = React.useCallback(() => audioRef.current?.pause(), []);
+  const pause = React.useCallback(() => {
+    wantRef.current = false;
+    audioRef.current?.pause();
+  }, []);
+  /** Tries the recording again, after a failure (the connection is back). */
+  const retry = React.useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    wantRef.current = false;
+    audio.load();
+    setFailed(false);
+  }, []);
   const stop = React.useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
+    wantRef.current = false;
     audio.pause();
     audio.currentTime = 0;
     setSpeaking(false);
@@ -172,7 +209,7 @@ function useRecording(
     };
   }, [speaking, title, artist, artwork, play, pause, skip]);
 
-  return { speaking, paused, elapsed, failed, play, pause, stop, seekTo, skip };
+  return { speaking, paused, elapsed, failed, wanted: wantRef, play, pause, stop, seekTo, skip, retry };
 }
 
 /**
@@ -192,6 +229,36 @@ export function useStoryPlayer(story: Story, loop = false, onEnded?: () => void)
     artist: `Read by ${story.voice}`,
     artwork: (story.cover ?? story.image).src,
   }, loop, onEnded);
+
+  // The recording failed: the device voice takes over at the same place in the
+  // story, and carries on reading if the recording was meant to be playing.
+  const handOver = React.useRef({ recording, narration, segments, starts: story.narration?.paragraphStarts ?? [] });
+  handOver.current = { recording, narration, segments, starts: story.narration?.paragraphStarts ?? [] };
+  React.useEffect(() => {
+    if (!recording.failed) return;
+    const { recording: rec, narration: voice, segments: parts, starts } = handOver.current;
+    // From the start of the paragraph the recording had reached.
+    let paragraph = -1;
+    starts.forEach((start, index) => {
+      if (rec.elapsed >= start) paragraph = index;
+    });
+    const at = Math.max(0, parts.findIndex((segment) => segment.paragraph === paragraph));
+    const wasPlaying = rec.speaking || rec.wanted.current;
+    // Stopped outright, so its lock-screen controls let go too.
+    rec.stop();
+    if (wasPlaying) voice.play(at);
+    else voice.seekTo(at);
+  }, [recording.failed]);
+
+  // Back online after a failure, between readings: the recording gets another go.
+  React.useEffect(() => {
+    if (!recording.failed) return undefined;
+    const onOnline = () => {
+      if (!handOver.current.narration.speaking) handOver.current.recording.retry();
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [recording.failed]);
 
   if (story.narration && !recording.failed) {
     const { paragraphStarts, duration } = story.narration;
@@ -215,6 +282,7 @@ export function useStoryPlayer(story: Story, loop = false, onEnded?: () => void)
       resume: recording.play,
       stop: recording.stop,
       skip: recording.skip,
+      fellBack: false,
     };
   }
 
@@ -237,5 +305,6 @@ export function useStoryPlayer(story: Story, loop = false, onEnded?: () => void)
     stop: narration.stop,
     skip: (seconds) =>
       narration.seekTo(segmentAfterSeconds(segments, narration.index, seconds, narration.rate)),
+    fellBack: Boolean(story.narration),
   };
 }

@@ -143,7 +143,12 @@ export function YogaPlayer({ session }: { session: YogaSession }) {
       stopMusic(4);
       setPhase('done');
     },
-    onFrozen: () => voice.stop(),
+    // The clock has already stopped; the music has to stop with it, or it plays
+    // on under a session that says "Resume" when the phone wakes.
+    onFrozen: () => {
+      voice.stop();
+      pauseMusic(0.8);
+    },
   });
 
   const pose = session.poses[clock.index];

@@ -137,11 +137,20 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const fadeStopRef = React.useRef<number | undefined>(undefined);
   const cancelFadeStop = () => window.clearTimeout(fadeStopRef.current);
 
+  /*
+   * Bumped by every play and stop. Waking the audio can take a moment on
+   * Android, and a stop (a pause, or the screen closing) made meanwhile has
+   * to win: without this the waiting play would start the bed afterwards,
+   * with no screen left to stop it.
+   */
+  const playGenRef = React.useRef(0);
+
   const play = React.useCallback(
     async (id: SoundscapeId, level?: number) => {
       cancelFadeStop();
+      const gen = ++playGenRef.current;
       const running = await audioEngine.resume();
-      if (!running) return;
+      if (!running || gen !== playGenRef.current) return;
       // Re-assert the level in case a previous fade-out left the master down.
       audioEngine.setVolume(volume);
       audioEngine.play(id, level);
@@ -152,6 +161,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
 
   const stop = React.useCallback((fadeSeconds?: number) => {
     cancelFadeStop();
+    playGenRef.current += 1;
     audioEngine.stop(fadeSeconds);
     setPlaying(null);
   }, []);
