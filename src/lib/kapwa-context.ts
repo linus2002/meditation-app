@@ -46,6 +46,11 @@ export interface KapwaContextInput {
   streakDays: number;
   settings: { label: string; description: string }[];
   shortcuts: { label: string; href: string; description: string }[];
+  /**
+   * False when the reader hasn't agreed to Kapwa using their activity: no
+   * progress, history or saved list goes in, only the library. Default true.
+   */
+  activityShared?: boolean;
 }
 
 type Status = 'done' | 'started' | 'new';
@@ -88,6 +93,28 @@ export function buildKapwaContext(input: KapwaContextInput): string {
 
   const completed = input.sessions.filter((s) => s.completed);
   const totalMinutes = minutes(input.sessions.reduce((sum, s) => sum + s.seconds, 0));
+
+  if (input.activityShared === false) {
+    return [
+      'APP FEATURES',
+      appFeatures(input.settings, input.shortcuts),
+      '',
+      'READER PROGRESS',
+      'The reader has not shared their activity with Kapwa, so nothing is known about what they have done or saved. Do not guess; if asked, say they can turn activity on in Kapwa.',
+      '',
+      `MEDITATIONS (${input.meditations.length}):`,
+      ...list(input.meditations),
+      '',
+      'PROGRAMMES (free, multi-session, in Meditations):',
+      ...input.programs.map((program) => `- ${program.title} (${program.level}): ${program.sessions.length} sessions`),
+      '',
+      'STORIES (in Stories):',
+      ...input.stories.map((s) => `- ${s.title} (${s.category})`),
+      '',
+      'YOGA (in Yoga):',
+      ...input.yoga.map((y) => `- ${y.title} (${y.focus}, ${y.level})`),
+    ].join('\n');
+  }
 
   return [
     'APP FEATURES',

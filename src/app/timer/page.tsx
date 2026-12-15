@@ -29,6 +29,7 @@ import { soundscapes, type SoundscapeId } from '@/lib/audio/soundscapes';
 import { formatClock } from '@/lib/format';
 import { useBackgroundHold } from '@/hooks/use-background-hold';
 import { useLockScreen } from '@/hooks/use-lock-screen';
+import { useQuietStudioMix } from '@/hooks/use-quiet-studio-mix';
 import { useAudio, useOnAudioInterrupted } from '@/providers/audio-provider';
 
 type Phase = 'setup' | 'warmup' | 'running' | 'done';
@@ -111,6 +112,8 @@ export default function TimerPage() {
   // The screen stays lit while a sit is under way.
   useWakeLock(phase === 'warmup' || phase === 'running');
   useBackgroundHold(countdown.running);
+  // "Silence" means silence: a Sound Studio mix stops when the sit starts.
+  useQuietStudioMix(phase === 'warmup' || countdown.running);
 
   // Sound cut off by a call or the like: hold the sit rather than run on in silence.
   useOnAudioInterrupted(() => {

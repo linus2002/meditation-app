@@ -1,6 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { accountIn, prepareStorage, scopeOf, scopedKey } from '@/lib/account-scope';
+import { GUEST_CARRY_KEYS, accountIn, prepareStorage, scopeOf, scopedKey } from '@/lib/account-scope';
 
 class MemoryStorage {
   data = new Map<string, string>();
@@ -79,6 +82,54 @@ describe('a shared phone', () => {
     storage.setItem(scopedKey(STATE, 'guest'), JSON.stringify({ favorites: ['ocean-drift'] }));
     open(ben);
     expect(stateFor(ben)).toBeNull();
+  });
+
+  it('carries a guest’s things into an account they just made, even on a phone used before', () => {
+    open(anna);
+    const guest = JSON.stringify({ favorites: ['ocean-drift'] });
+    storage.setItem(scopedKey(STATE, 'guest'), guest);
+    storage.setItem(scopedKey('serenity.storiesFinished.v1', 'guest'), '{"2026-12-01":["a"]}');
+    prepareStorage(storage, ben, true, { newAccount: true });
+    expect(stateFor(ben)).toBe(guest);
+    expect(storage.getItem(scopedKey('serenity.storiesFinished.v1', ben))).toBe('{"2026-12-01":["a"]}');
+    expect(stateFor('guest')).toBeNull();
+  });
+
+  it('does not pour a guest’s things into a new account that already has its own', () => {
+    open(anna);
+    storage.setItem(scopedKey(STATE, ben), diary);
+    storage.setItem(scopedKey(STATE, 'guest'), JSON.stringify({ favorites: ['ocean-drift'] }));
+    prepareStorage(storage, ben, true, { newAccount: true });
+    expect(stateFor(ben)).toBe(diary);
+  });
+});
+
+describe('what a guest can carry', () => {
+  it('names every store kept with personalKey', () => {
+    const root = path.resolve(__dirname, '..');
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.tsx?$/.test(entry.name) && !entry.name.includes('.test.')) files.push(full);
+      }
+    };
+    walk(root);
+    const missing = new Set<string>();
+    for (const file of files) {
+      const source = fs.readFileSync(file, 'utf8');
+      for (const [, name] of source.matchAll(/personalKey\((\w+)\)/g)) {
+        const declared = new RegExp(`const ${name} = '(serenity\\.[^']+)'`).exec(source);
+        if (declared && !GUEST_CARRY_KEYS.includes(declared[1])) missing.add(declared[1]);
+      }
+      for (const [, literal] of source.matchAll(/personalKey\('(serenity\.[^']+)'\)/g)) {
+        if (!GUEST_CARRY_KEYS.includes(literal)) missing.add(literal);
+      }
+    }
+    // An IndexedDB database's name, not a localStorage key: it can't be moved like the others.
+    missing.delete('serenity.voice-clips');
+    expect([...missing]).toEqual([]);
   });
 });
 

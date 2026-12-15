@@ -10,7 +10,7 @@ import { formatClock } from '@/lib/format';
 import { useSoundStudio } from '@/providers/sound-studio-provider';
 
 /** Screens with their own controls for the sound, or a message box where the bar would sit. */
-const HIDDEN_ON = ['/sound-studio', '/kapwa'];
+const HIDDEN_ON = ['/sound-studio', '/kapwa', '/help'];
 
 /**
  * A slim bar above the tabs while a soundscape plays, so it can be paused or

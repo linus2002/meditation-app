@@ -554,6 +554,17 @@ function EyesClosed({
   onOpen: () => void;
 }) {
   const startRef = React.useRef<{ y: number; at: number } | null>(null);
+  // Escape — and Android's Back, which the app turns into Escape for an open
+  // dialog — opens the eyes again, as the button does. The session plays on.
+  const openRef = React.useRef(onOpen);
+  openRef.current = onOpen;
+  React.useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') openRef.current();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
   return (
     <div
       role="dialog"

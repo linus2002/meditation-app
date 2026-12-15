@@ -46,12 +46,37 @@ const PERSONAL_KEYS = [
   'serenity.likedVideos.pending.v1',
 ];
 
+/**
+ * Everything a guest can make, carried into the account they sign up with.
+ * Wider than PERSONAL_KEYS, which also names what builds before owners wrote
+ * under bare keys: these newer stores were only ever written with an owner.
+ * Every base passed to `personalKey` belongs here (a test checks).
+ */
+export const GUEST_CARRY_KEYS = [
+  ...PERSONAL_KEYS,
+  'serenity.soundstudio.v1',
+  'serenity.mixer-mode.v1',
+  'serenity.activity.v1',
+  'serenity.kapwa.personal.v1',
+  'serenity.kapwa.language.v1',
+  'serenity.mood-prompt.v1',
+  'serenity.ratings.pending.v1',
+  'serenity.ratings.backfilled.v1',
+  'serenity.storiesFinished.v1',
+  'serenity.named.v1',
+];
+
+/** How recently an account must have been made to count as just signed up. */
+const NEW_ACCOUNT_MS = 24 * 60 * 60 * 1000;
+
 export type Scope = 'guest' | 'unclaimed' | `user:${string}`;
 
 export interface Account {
   id: string;
   email: string;
   firstName?: string;
+  /** When the account was made, in ms; absent when the session doesn't say. */
+  createdAt?: number;
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -60,6 +85,7 @@ interface AuthUser {
   id?: string;
   email?: string;
   is_anonymous?: boolean;
+  created_at?: unknown;
   user_metadata?: { first_name?: unknown };
 }
 
@@ -89,10 +115,12 @@ export function accountIn(raw: string | null): Account | null {
   const user = parse<{ user?: AuthUser }>(raw)?.user;
   if (!user || scopeOf(user) === 'guest') return null;
   const first = user.user_metadata?.first_name;
+  const created = typeof user.created_at === 'string' ? Date.parse(user.created_at) : NaN;
   return {
     id: user.id!,
     email: user.email!,
     firstName: typeof first === 'string' && first.trim() ? first.trim() : undefined,
+    ...(Number.isFinite(created) ? { createdAt: created } : {}),
   };
 }
 
@@ -149,10 +177,17 @@ function holdsPrivateData(store: Store): boolean {
  * synced with, else to whoever is signed in. Failing both, anything private is
  * set aside under `unclaimed`: shown to nobody, and not erased.
  *
- * What a guest does carries into the first account this phone sees, and only
- * the first: later, it could be anyone's.
+ * What a guest does carries into the first account this phone sees, or into
+ * an account made in the last day that has nothing on this phone yet — the
+ * guest signing up. An older account signing in for the first time on a
+ * shared phone gets none of it: the guest could be anyone.
  */
-export function prepareStorage(store: Store, scope: Scope, accounts: boolean): void {
+export function prepareStorage(
+  store: Store,
+  scope: Scope,
+  accounts: boolean,
+  { newAccount = false }: { newAccount?: boolean } = {},
+): void {
   const meta = parse<{ legacyOwner?: Scope; hadAccount?: boolean }>(store.getItem(META_KEY)) ?? {};
   const old = PERSONAL_KEYS.filter((key) => store.getItem(key) !== null);
 
@@ -182,10 +217,13 @@ export function prepareStorage(store: Store, scope: Scope, accounts: boolean): v
     for (const key of old) move(store, key, scopedKey(key, meta.legacyOwner));
   }
 
-  if (scope !== 'guest' && !meta.hadAccount) {
+  if (scope === 'guest' || scope === 'unclaimed') return;
+  const firstAccount = !meta.hadAccount;
+  const signingUp = newAccount && store.getItem(scopedKey(STATE_KEY, scope)) === null;
+  if (firstAccount || signingUp) {
     meta.hadAccount = true;
     store.setItem(META_KEY, JSON.stringify(meta));
-    for (const key of PERSONAL_KEYS) move(store, scopedKey(key, 'guest'), scopedKey(key, scope));
+    for (const key of GUEST_CARRY_KEYS) move(store, scopedKey(key, 'guest'), scopedKey(key, scope));
   }
 }
 
@@ -198,7 +236,9 @@ export function personalScope(): Scope {
   if (typeof window === 'undefined') return 'guest';
   if (opened) return opened;
 
-  opened = scopeOf(storedAccount());
+  const account = storedAccount();
+  opened = account ? (`user:${account.id}` as Scope) : 'guest';
+  const newAccount = account?.createdAt !== undefined && Date.now() - account.createdAt < NEW_ACCOUNT_MS;
   const accounts =
     TEST_ACCOUNT !== null ||
     Boolean(
@@ -206,7 +246,7 @@ export function personalScope(): Scope {
         (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
     );
   try {
-    prepareStorage(window.localStorage, opened, accounts);
+    prepareStorage(window.localStorage, opened, accounts, { newAccount });
   } catch {
     // Storage is blocked or full: whatever could not move stays where it was.
   }

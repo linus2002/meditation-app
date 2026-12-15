@@ -156,8 +156,8 @@ interface StudioContextValue {
   startSession: (draft?: SoundscapeDraft) => Promise<boolean>;
   pause: () => void;
   resume: () => Promise<void>;
-  /** Ends the session now, keeping what was heard. */
-  endSession: () => void;
+  /** Ends the session now, keeping what was heard; the sound fades over `fadeSeconds` (1.5 by default). */
+  endSession: (fadeSeconds?: number) => void;
   /** Stops any sound and clears a finished session's summary. */
   stopAll: () => void;
   dismissResult: () => void;
@@ -944,12 +944,12 @@ export function SoundStudioProvider({ children }: { children: React.ReactNode })
     setStatus('running');
   }, [fadeFor, layersNow, mixOptions, takeSpeakers]);
 
-  const endSession = React.useCallback(() => {
+  const endSession = React.useCallback((fadeSeconds = 1.5) => {
     const current = statusRef.current;
     if (current !== 'running' && current !== 'paused') return;
     // An open-ended session has no end but the one the reader chooses.
     const summary = closeSession(sessionRef.current?.settings.mode === 'continuous', false);
-    audioEngine.stopMix(1.5);
+    audioEngine.stopMix(fadeSeconds);
     if (summary && summary.seconds >= MIN_RECENT_SECONDS) {
       setResult(summary);
       setStatus('finished');

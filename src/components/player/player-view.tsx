@@ -31,6 +31,7 @@ import { clearResume, readResume, saveResume } from '@/lib/resume';
 import { useApp } from '@/providers/app-provider';
 import { useBackgroundHold } from '@/hooks/use-background-hold';
 import { useLockScreen } from '@/hooks/use-lock-screen';
+import { useQuietStudioMix } from '@/hooks/use-quiet-studio-mix';
 import { soundscapes } from '@/lib/audio/soundscapes';
 import { useAudio, useOnAudioInterrupted } from '@/providers/audio-provider';
 import type { Meditation } from '@/types';
@@ -124,15 +125,19 @@ export function PlayerView({
   // While a recording loads the clock holds, so nothing is skipped and the
   // time is not counted as listened.
   const [trackState, setTrackState] = React.useState<'ok' | 'loading' | 'failed'>('ok');
+  // In the app, the phone is checked for a saved copy first; the clock waits for it too.
+  const { isSaved } = useDownloads();
+  const { src: trackSrc, resolving: findingCopy } = useSavedRecording(meditation.track, isSaved(meditation.id));
+  const trackHeld = trackState === 'loading' || findingCopy;
 
   const player = usePlayer({
     durationSeconds: meditation.durationSeconds,
     onComplete: handleComplete,
     loop,
     onLoop: handleLoop,
-    held: trackState === 'loading',
+    held: trackHeld,
   });
-  listened.follow(player.elapsed, player.isPlaying && trackState !== 'loading');
+  listened.follow(player.elapsed, player.isPlaying && !trackHeld);
   const breath = useBreath(meditation.breathPattern, player.elapsed);
   // Music (Quiet Hours): no pacer. The orb only glows slowly, once every 12 s.
   const music = isMusicSession(meditation);
@@ -150,8 +155,6 @@ export function PlayerView({
 
   // A session with a recording plays it, following the session clock: in the
   // app, from the copy saved on the phone when there is one.
-  const { isSaved } = useDownloads();
-  const trackSrc = useSavedRecording(meditation.track, isSaved(meditation.id));
   const { start: startTrack } = useSessionTrack(trackSrc, {
     isPlaying,
     elapsed: player.elapsed,
@@ -167,6 +170,8 @@ export function PlayerView({
 
   // A session keeps going with the screen off, even a silent one, and ends with its bell.
   useBackgroundHold(isPlaying);
+  // A Sound Studio mix left playing would sound under the session.
+  useQuietStudioMix(isPlaying);
 
   // Browsers — iOS and installed PWAs above all — only let audio start inside
   // the tap itself. The bed is started later, from an effect, so the context
@@ -516,9 +521,9 @@ export function PlayerView({
           />
         ) : null}
 
-        {trackState !== 'ok' ? (
+        {trackState !== 'ok' || (findingCopy && isPlaying) ? (
           <p role="status" className="mb-3 text-center text-label leading-relaxed text-ink-soft">
-            {trackState === 'loading'
+            {trackState !== 'failed'
               ? 'Loading the recording…'
               : 'The recording couldn’t load. Check your connection, then press play to try again.'}
           </p>

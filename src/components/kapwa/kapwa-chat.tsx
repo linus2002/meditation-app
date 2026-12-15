@@ -142,7 +142,11 @@ export function KapwaChat() {
   const [running, setRunning] = React.useState<string | null>(null);
   /** The language Kapwa replies in. Messages are understood in any of them. */
   const [lang, setLang] = React.useState<KapwaLanguage>('en');
-  /** What the AI knows about the app and this reader's progress. */
+  /**
+   * What the AI knows about the app, and — only once the reader has said yes
+   * to Kapwa using their activity — about their own practice.
+   */
+  const sharesActivity = consent === 'yes';
   const appContext = React.useMemo(
     () =>
       buildKapwaContext({
@@ -150,13 +154,14 @@ export function KapwaChat() {
         programs,
         stories,
         yoga: yogaSessions,
-        sessions,
-        favorites,
-        streakDays: currentStreak(sessions, new Date()),
+        sessions: sharesActivity ? sessions : [],
+        favorites: sharesActivity ? favorites : [],
+        streakDays: sharesActivity ? currentStreak(sessions, new Date()) : 0,
         settings: settingToggles,
         shortcuts: appShortcuts,
+        activityShared: sharesActivity,
       }),
-    [sessions, favorites],
+    [sessions, favorites, sharesActivity],
   );
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [hydrated, setHydrated] = React.useState(false);

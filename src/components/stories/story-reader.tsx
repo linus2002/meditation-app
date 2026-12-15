@@ -24,6 +24,7 @@ import { handleRovingKey } from '@/lib/roving';
 import { cn } from '@/lib/utils';
 import { useBackgroundHold } from '@/hooks/use-background-hold';
 import { useLockScreen } from '@/hooks/use-lock-screen';
+import { useQuietStudioMix } from '@/hooks/use-quiet-studio-mix';
 import { useAudio } from '@/providers/audio-provider';
 import { musicSrc } from '@/lib/audio/music';
 import type { Story } from '@/types';
@@ -129,6 +130,8 @@ export function StoryReader({ story, mix }: { story: Story; mix?: StoryMixMode }
 
   // A sleep story is listened to with the screen off, music fading out or not.
   useBackgroundHold((speaking && !paused) || timerRunning);
+  // A Sound Studio mix left playing would sound under the story.
+  useQuietStudioMix(speaking && !paused);
 
   // The sleep timer: ticks the countdown, and when it runs out stops the
   // reading and lets the music fall away slowly.

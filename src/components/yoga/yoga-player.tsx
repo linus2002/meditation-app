@@ -35,6 +35,7 @@ import {
 import { useApp } from '@/providers/app-provider';
 import { useBackgroundHold } from '@/hooks/use-background-hold';
 import { useLockScreen } from '@/hooks/use-lock-screen';
+import { useQuietStudioMix } from '@/hooks/use-quiet-studio-mix';
 import { useAudio, useOnAudioInterrupted } from '@/providers/audio-provider';
 import { yogaMusic } from '@/lib/audio/music';
 
@@ -155,6 +156,8 @@ export function YogaPlayer({ session }: { session: YogaSession }) {
 
   useWakeLock(phase === 'running');
   useBackgroundHold(phase === 'running' && clock.running);
+  // A Sound Studio mix left playing would sound under the session.
+  useQuietStudioMix(phase === 'running' && clock.running);
   React.useEffect(
     () => () => {
       stop(0.4);

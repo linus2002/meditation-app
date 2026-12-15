@@ -19,6 +19,7 @@ import { formatMinutesLabel } from '@/lib/format';
 import type { SupportListen } from '@/lib/support-history';
 import { cn } from '@/lib/utils';
 import { useBack } from '@/hooks/use-back';
+import { useBackGuard } from '@/hooks/use-back-guard';
 import { useBackgroundHold } from '@/hooks/use-background-hold';
 import { useLockScreen } from '@/hooks/use-lock-screen';
 import { soundscapes } from '@/lib/audio/soundscapes';
@@ -202,6 +203,8 @@ export function SupportPlayer({
       player.play();
     }
   };
+  // Android's Back asks too, as the corner button does, rather than leaving mid-session.
+  useBackGuard(stage === 'playing', askToEnd);
 
   const keepGoing = () => {
     void prime();

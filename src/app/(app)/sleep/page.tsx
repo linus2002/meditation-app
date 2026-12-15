@@ -19,6 +19,7 @@ import { formatPercent } from '@/lib/format';
 import { recentNights, summariseSleep } from '@/lib/sleep-stats';
 import { useApp } from '@/providers/app-provider';
 import { useAudio } from '@/providers/audio-provider';
+import { useSoundStudio } from '@/providers/sound-studio-provider';
 
 /** How long the ambience takes to fall away once the wind-down timer ends. */
 const WIND_DOWN_FADE_SECONDS = 20;
@@ -31,7 +32,14 @@ export default function SleepPage() {
 
   // The timer ends by fading the sound out rather than cutting it, and never
   // rings a bell — the point is to be asleep by then.
+  const studio = useSoundStudio();
+  const studioRef = React.useRef(studio);
+  studioRef.current = studio;
   const handleTimerComplete = React.useCallback(() => {
+    // A Sound Studio mix (its mini player shows here) winds down with the rest.
+    const mixer = studioRef.current;
+    if (mixer.status === 'running' || mixer.status === 'paused') mixer.endSession(WIND_DOWN_FADE_SECONDS);
+    else if (mixer.status === 'previewing') mixer.stopAll();
     if (!playing) return;
     // A sound picked during the fade cancels the stop, rather than being silenced by it.
     fadeOutThenStop(WIND_DOWN_FADE_SECONDS);
