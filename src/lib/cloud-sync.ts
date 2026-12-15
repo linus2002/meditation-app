@@ -1,6 +1,6 @@
 import { isThisReader } from '@/lib/account-scope';
 import { getSupabase } from '@/lib/supabase/client';
-import { isDeviceOnly, onResumeChange, type ResumeEntry, type ResumeMap } from '@/lib/resume';
+import { isDeviceOnly, onResumeChange, RESUME_TTL_MS, type ResumeEntry, type ResumeMap } from '@/lib/resume';
 import type { SessionRecord } from '@/types';
 
 /*
@@ -176,7 +176,8 @@ export async function syncSessions(readLocal: () => SessionRecord[]): Promise<Se
     const local = readLocal();
 
     await upsertSessions(userId, sessionsToSend(local, remote));
-    return mergeSessionLists(local, remote).slice(0, MAX_SESSIONS);
+    // Not trimmed here: the provider trims, and counts what it lets go (lib/session-store).
+    return mergeSessionLists(local, remote);
   } catch {
     return null;
   }
@@ -248,17 +249,37 @@ async function upsertResume(userId: string, entries: ResumeMap): Promise<void> {
   if (cleared.length > 0) await client.from('resume_points').delete().in('item_key', cleared);
 }
 
-/** All places kept in the account, cleared markers included. */
+/** The most places an account can hold (supabase/migrations/…_storage_limits.sql). */
+const MAX_RESUME_ROWS = 2000;
+
+/**
+ * All places kept in the account, cleared markers included. Read a page at a
+ * time, since PostgREST answers at most 1,000 rows at once; and rows past
+ * RESUME_TTL_MS are deleted on the way, as nothing would ever use them. Left
+ * there, they would fill the account's allowance until new places failed.
+ */
 export async function fetchResume(): Promise<ResumeMap | null> {
   try {
     const client = getSupabase();
     const userId = await memberId();
     if (!client || !userId) return null;
-    // `*`: cleared_at only exists once its migration has run.
-    const { data, error } = await client.from('resume_points').select('*');
-    if (error || (await memberId()) !== userId) return null;
+    const staleBefore = new Date(Date.now() - RESUME_TTL_MS).toISOString();
+    // Best effort: a failed prune leaves the rows for the next sync.
+    await client.from('resume_points').delete().eq('user_id', userId).lt('saved_at', staleBefore);
+    // `*`: cleared_at only exists once its migration has run. Newest first, `item_key` to keep pages apart.
+    const data = await fetchAllPages<ResumeRow>(
+      (from, to) =>
+        client
+          .from('resume_points')
+          .select('*')
+          .order('saved_at', { ascending: false })
+          .order('item_key', { ascending: true })
+          .range(from, to),
+      MAX_RESUME_ROWS,
+    );
+    if (!data || (await memberId()) !== userId) return null;
     const map: ResumeMap = {};
-    for (const row of data as ResumeRow[]) map[row.item_key] = fromResumeRow(row);
+    for (const row of data) map[row.item_key] = fromResumeRow(row);
     return map;
   } catch {
     return null;

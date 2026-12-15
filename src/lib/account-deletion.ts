@@ -1,5 +1,6 @@
 import { personalAccountId, AUTH_STORAGE_KEY } from '@/lib/account-scope';
 import { getSupabase } from '@/lib/supabase/client';
+import { eraseNativeDownloads } from '@/lib/native-downloads';
 import { deleteAccountClips } from '@/lib/voice-clips';
 
 /**
@@ -65,5 +66,8 @@ export async function deleteAccount(): Promise<AnalyticsOutcome> {
   if (!res.ok) throw new AccountDeletionError(body.error ?? 'Your account could not be deleted just now. Please try again.');
 
   eraseLocal(userId);
+  // Sessions saved for offline play in the app, in the WebView's cache. Awaited:
+  // the page reloads once this returns.
+  await eraseNativeDownloads(`user:${userId}`);
   return body.analytics ?? 'not-configured';
 }

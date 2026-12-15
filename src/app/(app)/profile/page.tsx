@@ -42,6 +42,7 @@ export default function ProfilePage() {
     settings,
     setSetting,
     sessions,
+    retiredSessions,
     hydrated,
     name,
     setName,
@@ -109,13 +110,13 @@ export default function ProfilePage() {
     () => (today ? weeklyMinutes(sessions, today) : []),
     [sessions, today],
   );
-  const totals = React.useMemo(() => lifetimeTotals(sessions), [sessions]);
+  const totals = React.useMemo(() => lifetimeTotals(sessions, retiredSessions), [sessions, retiredSessions]);
   const startedOn = React.useMemo(() => {
-    const first = firstSessionDate(sessions);
+    const first = firstSessionDate(sessions, retiredSessions.firstAt);
     return first
       ? first.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
       : null;
-  }, [sessions]);
+  }, [sessions, retiredSessions]);
   const streakInfo = React.useMemo(
     () => (today ? streakDetail(sessions, today) : null),
     [sessions, today],

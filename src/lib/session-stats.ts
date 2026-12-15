@@ -188,18 +188,24 @@ export function weeksInARow(sessions: SessionRecord[], today: Date, goal: number
   return weeks;
 }
 
-export function lifetimeTotals(sessions: SessionRecord[]): {
+/** `retired`: totals for sittings no longer kept on the phone (lib/session-store). */
+export function lifetimeTotals(
+  sessions: SessionRecord[],
+  retired: { sessions: number; seconds: number } = { sessions: 0, seconds: 0 },
+): {
   minutes: number;
   sessions: number;
 } {
-  const seconds = sessions.reduce((total, session) => total + session.seconds, 0);
-  return { minutes: Math.round(seconds / 60), sessions: sessions.length };
+  const seconds = sessions.reduce((total, session) => total + session.seconds, 0) + retired.seconds;
+  return { minutes: Math.round(seconds / 60), sessions: sessions.length + retired.sessions };
 }
 
 /** The date of the first recorded sitting, or null before there is one. */
-export function firstSessionDate(sessions: SessionRecord[]): Date | null {
-  if (sessions.length === 0) return null;
-  return new Date(Math.min(...sessions.map((session) => session.startedAt)));
+export function firstSessionDate(sessions: SessionRecord[], retiredFirstAt = 0): Date | null {
+  const starts = sessions.map((session) => session.startedAt);
+  if (retiredFirstAt > 0) starts.push(retiredFirstAt);
+  if (starts.length === 0) return null;
+  return new Date(Math.min(...starts));
 }
 
 /** Last seven days for the profile bar chart, oldest first. */

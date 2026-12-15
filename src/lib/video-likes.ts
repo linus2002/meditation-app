@@ -181,22 +181,28 @@ interface Claim {
   until: number;
 }
 
-/** Called just before signing in: notes the guest's likes, if any, to move. */
-export async function rememberGuestLikes(): Promise<void> {
+/**
+ * Called just before checking a sign-in code, while the guest's session is
+ * still the phone's: reads the guest's token, if any, and returns what to call
+ * once the code is accepted. Nothing is kept until then, so a wrong code
+ * followed by another account's sign-in can't hand this guest's likes to it.
+ */
+export async function rememberGuestLikes(): Promise<() => void> {
   const client = getSupabase();
-  if (!client) return;
+  if (!client) return () => undefined;
   const { data } = await client.auth.getSession();
   const session = data.session as { access_token: string; expires_at?: number; user?: { is_anonymous?: boolean } } | null;
-  try {
-    if (session?.user?.is_anonymous) {
-      const until = session.expires_at ? session.expires_at * 1000 : Date.now() + 3600_000;
-      window.sessionStorage.setItem(CLAIM_KEY, JSON.stringify({ token: session.access_token, until } satisfies Claim));
-    } else {
-      window.sessionStorage.removeItem(CLAIM_KEY);
+  const claim: Claim | null = session?.user?.is_anonymous
+    ? { token: session.access_token, until: session.expires_at ? session.expires_at * 1000 : Date.now() + 3600_000 }
+    : null;
+  return () => {
+    try {
+      if (claim) window.sessionStorage.setItem(CLAIM_KEY, JSON.stringify(claim));
+      else window.sessionStorage.removeItem(CLAIM_KEY);
+    } catch {
+      // Without storage the likes stay with the guest.
     }
-  } catch {
-    // Without storage the likes stay with the guest.
-  }
+  };
 }
 
 function readClaim(): Claim | null {

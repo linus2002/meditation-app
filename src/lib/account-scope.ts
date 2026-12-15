@@ -69,6 +69,16 @@ export const GUEST_CARRY_KEYS = [
 /** How recently an account must have been made to count as just signed up. */
 const NEW_ACCOUNT_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * The reader's answer, given on the sign-in screen, to "add this phone's
+ * activity to your account?": `{ scope, carry }`, read once by the next load.
+ */
+const GUEST_CARRY_KEY = 'serenity.guest-carry.v1';
+
+function isNewAccount(account: Account | null, now: number = Date.now()): boolean {
+  return account?.createdAt !== undefined && now - account.createdAt < NEW_ACCOUNT_MS;
+}
+
 export type Scope = 'guest' | 'unclaimed' | `user:${string}`;
 
 export interface Account {
@@ -177,10 +187,12 @@ function holdsPrivateData(store: Store): boolean {
  * synced with, else to whoever is signed in. Failing both, anything private is
  * set aside under `unclaimed`: shown to nobody, and not erased.
  *
- * What a guest does carries into the first account this phone sees, or into
- * an account made in the last day that has nothing on this phone yet — the
- * guest signing up. An older account signing in for the first time on a
- * shared phone gets none of it: the guest could be anyone.
+ * What a guest does carries into an account made in the last day that has
+ * nothing on this phone yet — the guest signing up. An older account is asked
+ * on the sign-in screen (guestCarryQuestion), since on a shared phone the
+ * guest could be anyone; its answer is followed here. With no answer (signed
+ * in from another tab, say) the first account this phone sees takes it, as
+ * before, and no later one.
  */
 export function prepareStorage(
   store: Store,
@@ -218,11 +230,17 @@ export function prepareStorage(
   }
 
   if (scope === 'guest' || scope === 'unclaimed') return;
+  const answer = parse<{ scope?: string; carry?: boolean }>(store.getItem(GUEST_CARRY_KEY));
+  if (answer) store.removeItem(GUEST_CARRY_KEY);
+  const answered = answer?.scope === scope && typeof answer.carry === 'boolean';
   const firstAccount = !meta.hadAccount;
   const signingUp = newAccount && store.getItem(scopedKey(STATE_KEY, scope)) === null;
-  if (firstAccount || signingUp) {
+  const carry = signingUp || (answered ? answer!.carry === true : firstAccount);
+  if (firstAccount || carry) {
     meta.hadAccount = true;
     store.setItem(META_KEY, JSON.stringify(meta));
+  }
+  if (carry) {
     for (const key of GUEST_CARRY_KEYS) move(store, scopedKey(key, 'guest'), scopedKey(key, scope));
   }
 }
@@ -238,7 +256,7 @@ export function personalScope(): Scope {
 
   const account = storedAccount();
   opened = account ? (`user:${account.id}` as Scope) : 'guest';
-  const newAccount = account?.createdAt !== undefined && Date.now() - account.createdAt < NEW_ACCOUNT_MS;
+  const newAccount = isNewAccount(account);
   const accounts =
     TEST_ACCOUNT !== null ||
     Boolean(
@@ -251,6 +269,46 @@ export function personalScope(): Scope {
     // Storage is blocked or full: whatever could not move stays where it was.
   }
   return opened;
+}
+
+/**
+ * Asked on the sign-in screen, still a guest's page, once the code is checked:
+ * whether to offer to add what was done here as a guest to the account just
+ * signed in to. Null when there is nothing to ask — no guest activity, an
+ * account made in the last day (that is the guest, signing up), or an account
+ * that already has its own things on this phone (nothing would move).
+ */
+export function guestCarryQuestion(store: Store = window.localStorage, now: number = Date.now()): { sittings: number } | null {
+  try {
+    const account = storedAccount();
+    if (!account || isNewAccount(account, now)) return null;
+    const scope: Scope = `user:${account.id}`;
+    if (store.getItem(scopedKey(STATE_KEY, scope)) !== null) return null;
+    const state = parse<Record<string, unknown>>(store.getItem(scopedKey(STATE_KEY, 'guest')));
+    const count = (field: string) => (Array.isArray(state?.[field]) ? (state![field] as unknown[]).length : 0);
+    const activity =
+      ['sessions', 'reflections', 'sleepLogs', 'favorites', 'favoriteStories', 'moods'].some((field) => count(field) > 0) ||
+      Object.keys((state?.ratings as object | undefined) ?? {}).length > 0 ||
+      ['serenity.mixes.v1', 'serenity.schedule.v1', 'serenity.soundstudio.v1', 'serenity.storiesFinished.v1'].some(
+        (key) => store.getItem(scopedKey(key, 'guest')) !== null,
+      ) ||
+      // More than Kapwa's own welcome.
+      (parse<unknown[]>(store.getItem(scopedKey('serenity.kapwa.v1', 'guest')))?.length ?? 0) > 1;
+    return activity ? { sittings: count('sessions') } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The reader's answer to guestCarryQuestion, for the next load to follow. */
+export function answerGuestCarry(carry: boolean, store: Store = window.localStorage): void {
+  const account = storedAccount();
+  if (!account) return;
+  try {
+    store.setItem(GUEST_CARRY_KEY, JSON.stringify({ scope: `user:${account.id}`, carry }));
+  } catch {
+    // Not recorded: the first account on the phone takes it, as before.
+  }
 }
 
 /** The storage key for one of this reader's personal stores. */

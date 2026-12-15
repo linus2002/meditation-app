@@ -104,6 +104,37 @@ describe('a shared phone', () => {
   });
 });
 
+describe('the answer given on the sign-in screen', () => {
+  const ANSWER = 'serenity.guest-carry.v1';
+  const guest = JSON.stringify({ sessions: [{ id: 'x' }] });
+
+  it('keeps a guest’s things apart when the reader says so, even for the first account', () => {
+    storage.setItem(scopedKey(STATE, 'guest'), guest);
+    storage.setItem(ANSWER, JSON.stringify({ scope: anna, carry: false }));
+    open(anna);
+    expect(stateFor(anna)).toBeNull();
+    expect(stateFor('guest')).toBe(guest);
+    expect(storage.getItem(ANSWER)).toBeNull();
+  });
+
+  it('carries them into a later account when the reader says they were theirs', () => {
+    open(anna);
+    storage.setItem(scopedKey(STATE, 'guest'), guest);
+    storage.setItem(ANSWER, JSON.stringify({ scope: ben, carry: true }));
+    open(ben);
+    expect(stateFor(ben)).toBe(guest);
+  });
+
+  it('ignores an answer given for someone else', () => {
+    open(anna);
+    storage.setItem(scopedKey(STATE, 'guest'), guest);
+    storage.setItem(ANSWER, JSON.stringify({ scope: anna, carry: true }));
+    open(ben);
+    expect(stateFor(ben)).toBeNull();
+    expect(storage.getItem(ANSWER)).toBeNull();
+  });
+});
+
 describe('what a guest can carry', () => {
   it('names every store kept with personalKey', () => {
     const root = path.resolve(__dirname, '..');

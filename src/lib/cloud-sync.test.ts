@@ -39,13 +39,24 @@ describe('mergeResumeMaps', () => {
   it('keeps the newer place for each session and reports what to send up', () => {
     const local = { a: { seconds: 60, savedAt: 10 }, b: { seconds: 30, savedAt: 1 } };
     const remote = { b: { seconds: 90, savedAt: 5 }, c: { seconds: 45, savedAt: 3 } };
-    const { merged, newerLocally } = mergeResumeMaps(local, remote);
+    const { merged, newerLocally } = mergeResumeMaps(local, remote, 20);
     expect(merged).toEqual({
       a: { seconds: 60, savedAt: 10 },
       b: { seconds: 90, savedAt: 5 },
       c: { seconds: 45, savedAt: 3 },
     });
     expect(newerLocally).toEqual({ a: { seconds: 60, savedAt: 10 } });
+  });
+
+  it('drops a place too old to resume, on either side', () => {
+    const now = RESUME_TTL_MS + 100;
+    const { merged, newerLocally } = mergeResumeMaps(
+      { old: { seconds: 60, savedAt: 1 }, fresh: { seconds: 30, savedAt: now - 5 } },
+      { gone: { seconds: 45, savedAt: 2 } },
+      now,
+    );
+    expect(merged).toEqual({ fresh: { seconds: 30, savedAt: now - 5 } });
+    expect(newerLocally).toEqual({ fresh: { seconds: 30, savedAt: now - 5 } });
   });
 
   it('never sends a support-track place up', () => {

@@ -8,9 +8,11 @@ import { Mail } from 'lucide-react';
 import { CreateAccountSheet, EmailSignInSheet } from '@/components/auth/auth-sheets';
 import { SerenityMark } from '@/components/onboarding/serenity-mark';
 import { GradientButton } from '@/components/shared/gradient-button';
+import { Sheet, SheetContent, SheetDescription, SheetHandle, SheetTitle } from '@/components/ui/sheet';
 import { useAccountStatus } from '@/hooks/use-account';
 import { useBack } from '@/hooks/use-back';
 import { followAccountChange } from '@/lib/account-change';
+import { answerGuestCarry, guestCarryQuestion } from '@/lib/account-scope';
 import { loginLine } from '@/lib/login-copy';
 import { safePath } from '@/lib/safe-path';
 
@@ -51,8 +53,12 @@ export default function LoginPage() {
   // here, so straight on to where they were headed. Read from the address
   // itself, since `next` above is only set after the first render.
   const accountStatus = useAccountStatus();
+  // Once a sign-in sheet has opened, finishing is `signedIn`'s job: it may ask
+  // a question first, which this jump would skip past.
+  const signingInRef = React.useRef(false);
+  if (sheet !== null) signingInRef.current = true;
   React.useEffect(() => {
-    if (accountStatus !== 'member') return;
+    if (accountStatus !== 'member' || signingInRef.current) return;
     router.replace(safePath(new URLSearchParams(window.location.search).get('next')) ?? '/home');
   }, [accountStatus, router]);
 
@@ -65,8 +71,25 @@ export default function LoginPage() {
 
   // A new account means a fresh page, which also picks up the name on it
   // (see AppProvider). Writing the name here would save it as the guest's.
-  const signedIn = () => {
+  const finish = () => {
     if (!followAccountChange()) goOn();
+  };
+  // Signed in to an existing account on a phone used as a guest: whose that
+  // activity was is the reader's to say, before the page moves it.
+  const [carryAsk, setCarryAsk] = React.useState<{ sittings: number } | null>(null);
+  const signedIn = () => {
+    const question = guestCarryQuestion();
+    if (!question) {
+      finish();
+      return;
+    }
+    setSheet(null);
+    setCarryAsk(question);
+  };
+  const answer = (carry: boolean) => {
+    answerGuestCarry(carry);
+    setCarryAsk(null);
+    finish();
   };
 
   return (
@@ -137,6 +160,37 @@ export default function LoginPage() {
         onCreated={signedIn}
         onUseEmailSignIn={() => switchTo('email')}
       />
+
+      <Sheet
+        open={carryAsk !== null}
+        // Dismissed: kept apart, the choice that gives nothing of anyone's away.
+        onOpenChange={(open) => {
+          if (!open && carryAsk) answer(false);
+        }}
+      >
+        <SheetContent side="bottom" data-theme="dark" className="px-6 pb-[calc(env(safe-area-inset-bottom,0px)+28px)]">
+          <SheetHandle />
+          <SheetTitle className="mt-4 text-center">Add this phone’s activity to your account?</SheetTitle>
+          <SheetDescription className="mx-auto mt-2 max-w-[320px] text-center text-body-sm leading-relaxed">
+            {carryAsk && carryAsk.sittings > 0
+              ? `Before you signed in, this phone recorded ${carryAsk.sittings} ${carryAsk.sittings === 1 ? 'sitting' : 'sittings'} and other activity.`
+              : 'Before you signed in, this phone saved some activity.'}{' '}
+            If it was you, add it to your account. If someone else used the phone, keep it separate.
+          </SheetDescription>
+          <div className="mt-6 flex flex-col gap-2">
+            <GradientButton onClick={() => answer(true)} className="h-12 w-full">
+              Add it to my account
+            </GradientButton>
+            <button
+              type="button"
+              onClick={() => answer(false)}
+              className="h-12 w-full rounded-full text-body-sm font-medium text-ink-soft transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+            >
+              Keep it separate
+            </button>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

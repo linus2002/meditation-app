@@ -139,14 +139,15 @@ export function mergeRemoteResume(remote: ResumeMap): ResumeMap {
 /**
  * The newer of the two copies wins for each session, a cleared marker
  * included: a place cleared after another phone saved it stays cleared.
- * Markers past RESUME_TTL_MS are dropped from both results.
+ * Anything past RESUME_TTL_MS is dropped from both results: a marker hides
+ * only places as old, and a place that old is never resumed (resumePoint).
  */
 export function mergeResumeMaps(
   local: ResumeMap,
   remote: ResumeMap,
   now: number = Date.now(),
 ): { merged: ResumeMap; newerLocally: ResumeMap } {
-  const expired = (entry: ResumeEntry) => entry.cleared === true && now - entry.savedAt > RESUME_TTL_MS;
+  const expired = (entry: ResumeEntry) => now - entry.savedAt > RESUME_TTL_MS;
   const merged: ResumeMap = { ...local };
   const newerLocally: ResumeMap = {};
   for (const [key, entry] of Object.entries(remote)) {

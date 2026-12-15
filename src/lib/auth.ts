@@ -191,14 +191,16 @@ export async function verifyEmailCode(email: string, code: string): Promise<void
     setTestSignedIn(true);
     return;
   }
-  // A guest's likes are kept for the account this signs in to (lib/video-likes).
-  await rememberGuestLikes().catch(() => undefined);
+  // A guest's likes go to the account this signs in to (lib/video-likes): read
+  // now, while the guest is still signed in, and kept only if the code is right.
+  const keepGuestLikes = await rememberGuestLikes().catch(() => null);
   const { error } = await client().auth.verifyOtp({
     email: normaliseEmail(email),
     token: code.trim(),
     type: 'email',
   });
   if (error) throw toError(error);
+  keepGuestLikes?.();
 }
 
 /**

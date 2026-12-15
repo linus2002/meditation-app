@@ -76,7 +76,9 @@ describe('a guest who signs in', () => {
   it('takes their likes along, without counting them twice', async () => {
     reader = 'guest';
     session = { access_token: ANON, user: { id: 'anon-1', is_anonymous: true } };
-    await likes.rememberGuestLikes();
+    const keep = await likes.rememberGuestLikes();
+    // The code was right.
+    keep();
 
     // The sign-in: a fresh page for the member.
     reader = 'member-1';
@@ -101,7 +103,18 @@ describe('a guest who signs in', () => {
   it('leaves likes alone when the guest had none to move', async () => {
     reader = 'guest';
     session = null;
-    await likes.rememberGuestLikes();
+    (await likes.rememberGuestLikes())();
+    reader = 'member-1';
+    session = { access_token: 'member', user: { id: 'member-1', is_anonymous: false, email: 'm@example.com' } };
+    await likes.claimGuestLikes(() => {});
+    expect(anonCalls).toEqual([]);
+    expect(memberRpc).not.toHaveBeenCalled();
+  });
+
+  it('keeps nothing for anyone when the code was wrong', async () => {
+    reader = 'guest';
+    session = { access_token: ANON, user: { id: 'anon-1', is_anonymous: true } };
+    await likes.rememberGuestLikes(); // and never kept: the code was refused
     reader = 'member-1';
     session = { access_token: 'member', user: { id: 'member-1', is_anonymous: false, email: 'm@example.com' } };
     await likes.claimGuestLikes(() => {});

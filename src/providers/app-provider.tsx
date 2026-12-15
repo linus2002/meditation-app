@@ -10,7 +10,7 @@ import type { AssessmentAnswers } from '@/lib/assessment';
 import { mergeSessionLists, pushSession } from '@/lib/cloud-sync';
 import { loadRatings, queueRating } from '@/lib/ratings';
 import { validMoods, withMood } from '@/lib/moods';
-import { MAX_SESSIONS, saveSessionNow, withSession } from '@/lib/session-store';
+import { capSessions, NO_RETIRED, saveSessionNow, validRetired, withSession, type RetiredSessions } from '@/lib/session-store';
 import { WEEKLY_GOAL_DAYS, WEEKLY_GOAL_OPTIONS } from '@/lib/session-stats';
 import type { MoodEntry, Reflection, SessionRecord, SleepLog } from '@/types';
 
@@ -27,6 +27,8 @@ interface PersistedState {
   reflections: Reflection[];
   /** Every recorded sitting, newest first. Drives all progress figures. */
   sessions: SessionRecord[];
+  /** Totals for the oldest sittings, once there are more than the phone keeps. */
+  retiredSessions: RetiredSessions;
   /** Saved stories. Kept apart from session favourites so ids cannot collide. */
   favoriteStories: string[];
   /** Self-reported nights, newest first, one per date. */
@@ -108,6 +110,7 @@ const initialState: PersistedState = {
   onboarded: false,
   reflections: [],
   sessions: [],
+  retiredSessions: NO_RETIRED,
   favoriteStories: [],
   // Both start empty on purpose: a seeded night or score would be a number the
   // reader never gave, on a screen whose whole job is to report what they did.
@@ -120,20 +123,46 @@ const initialState: PersistedState = {
   moods: [],
 };
 
+/*
+ * Stored state is checked for shape before it is used: one damaged or
+ * hand-edited field (a list that isn't a list) would otherwise break every
+ * screen on every launch, with no way back short of clearing the app.
+ */
+const listOf = <T,>(value: unknown, item: (entry: unknown) => boolean): T[] | null =>
+  Array.isArray(value) ? (value.filter(item) as T[]) : null;
+const isText = (value: unknown) => typeof value === 'string';
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const isSession = (value: unknown) =>
+  isObject(value) && typeof value.id === 'string' && typeof value.seconds === 'number' && typeof value.startedAt === 'number';
+const isDated = (value: unknown) => isObject(value) && typeof value.date === 'string';
+
+function validRatings(value: unknown): Record<string, number> | null {
+  if (!isObject(value)) return null;
+  return Object.fromEntries(Object.entries(value).filter(([, score]) => typeof score === 'number')) as Record<string, number>;
+}
+
+function validSettings(value: unknown): Record<string, boolean> | null {
+  if (!isObject(value)) return null;
+  return Object.fromEntries(Object.entries(value).filter(([, on]) => typeof on === 'boolean')) as Record<string, boolean>;
+}
+
 /** A stored copy laid over the current state, field by field, with only valid values taken. */
 function fromStored(current: PersistedState, parsed: Partial<PersistedState>): PersistedState {
+  if (!isObject(parsed)) return current;
   return {
-    favorites: parsed.favorites ?? current.favorites,
-    recents: parsed.recents ?? current.recents,
-    settings: { ...current.settings, ...(parsed.settings ?? {}) },
-    onboarded: parsed.onboarded ?? current.onboarded,
-    reflections: parsed.reflections ?? current.reflections,
-    sessions: parsed.sessions ?? current.sessions,
-    favoriteStories: parsed.favoriteStories ?? current.favoriteStories,
-    sleepLogs: parsed.sleepLogs ?? current.sleepLogs,
-    ratings: parsed.ratings ?? current.ratings,
-    name: parsed.name ?? current.name,
-    assessment: parsed.assessment ?? current.assessment,
+    favorites: listOf<string>(parsed.favorites, isText) ?? current.favorites,
+    recents: listOf<string>(parsed.recents, isText) ?? current.recents,
+    settings: { ...current.settings, ...(validSettings(parsed.settings) ?? {}) },
+    onboarded: typeof parsed.onboarded === 'boolean' ? parsed.onboarded : current.onboarded,
+    reflections: listOf<Reflection>(parsed.reflections, isDated) ?? current.reflections,
+    sessions: listOf<SessionRecord>(parsed.sessions, isSession) ?? current.sessions,
+    retiredSessions: validRetired(parsed.retiredSessions) ?? current.retiredSessions,
+    favoriteStories: listOf<string>(parsed.favoriteStories, isText) ?? current.favoriteStories,
+    sleepLogs: listOf<SleepLog>(parsed.sleepLogs, isDated) ?? current.sleepLogs,
+    ratings: validRatings(parsed.ratings) ?? current.ratings,
+    name: typeof parsed.name === 'string' ? parsed.name : current.name,
+    assessment: parsed.assessment === null || isObject(parsed.assessment) ? (parsed.assessment ?? null) : current.assessment,
     goalMinutes: validGoal(parsed.goalMinutes) ?? current.goalMinutes,
     weeklyGoalDays: validWeeklyGoal(parsed.weeklyGoalDays) ?? current.weeklyGoalDays,
     moods: validMoods(parsed.moods) ?? current.moods,
@@ -277,16 +306,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     saveSessionNow(window.localStorage, personalKey(STORAGE_KEY), record);
     // To the reader's account too, when signed in. Repeat sends are harmless.
     if (!options?.interim || !previous) void pushSession(record);
-    setState((current) => ({ ...current, sessions: withSession(current.sessions, record) }));
+    setState((current) => {
+      const next = withSession(current.sessions, record, current.retiredSessions);
+      return { ...current, sessions: next.sessions, retiredSessions: next.retired };
+    });
   }, []);
 
   // Merged into the history as it is now: a sitting may have been saved while
   // the account was being asked.
   const mergeSessions = React.useCallback((records: SessionRecord[]) => {
-    setState((current) => ({
-      ...current,
-      sessions: mergeSessionLists(current.sessions, records).slice(0, MAX_SESSIONS),
-    }));
+    setState((current) => {
+      const next = capSessions(mergeSessionLists(current.sessions, records), current.retiredSessions);
+      return { ...current, sessions: next.sessions, retiredSessions: next.retired };
+    });
   }, []);
 
   const toggleFavoriteStory = React.useCallback((id: string) => {

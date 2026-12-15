@@ -11,10 +11,25 @@
  *
  * The truth is the cache itself: an index stored beside the recordings says
  * which sessions are saved and what each cost, so the two cannot drift apart.
+ *
+ * Each reader on the phone (an account, or the guest) has an index of their
+ * own, so Downloads shows only what they saved: what someone keeps for grief
+ * or sleep is nobody else's business on a shared phone. The recordings
+ * themselves are shared, one copy each, and only deleted once no reader's
+ * index names them.
  */
 
+import { personalScope } from '@/lib/account-scope';
+
 export const NATIVE_CACHE = 'serenity-recordings-v1';
-const INDEX_KEY = '/__serenity/saved-recordings.json';
+/** Builds before indexes had owners kept one for the whole phone here. */
+const LEGACY_INDEX_KEY = '/__serenity/saved-recordings.json';
+const INDEX_PREFIX = '/__serenity/saved-recordings.';
+
+/** Where `scope`'s index is kept in the cache. */
+export function indexKeyFor(scope: string): string {
+  return `${INDEX_PREFIX}${encodeURIComponent(scope)}.json`;
+}
 
 export interface NativeEntry {
   /** The recording, or null for a session that has none (it plays from sound made on the phone). */
@@ -72,19 +87,50 @@ export function nativeCacheAvailable(): boolean {
   return typeof window !== 'undefined' && 'caches' in window;
 }
 
-async function readIndex(cache: Cache): Promise<NativeIndex> {
+async function readIndexAt(cache: Cache, key: string): Promise<NativeIndex | null> {
   try {
-    const response = await cache.match(INDEX_KEY);
-    if (!response) return emptyIndex();
+    const response = await cache.match(key);
+    if (!response) return null;
     const value = (await response.json()) as NativeIndex;
-    return value && typeof value.sessions === 'object' ? value : emptyIndex();
+    return value && value.sessions && typeof value.sessions === 'object' ? value : emptyIndex();
   } catch {
     return emptyIndex();
   }
 }
 
-async function writeIndex(cache: Cache, index: NativeIndex): Promise<void> {
-  await cache.put(INDEX_KEY, new Response(JSON.stringify(index), { headers: { 'Content-Type': 'application/json' } }));
+/**
+ * This reader's index. The phone-wide index from before goes to the first
+ * reader to open it: there is no telling whose it was, and the phone's owner
+ * is the likeliest to be first.
+ */
+async function readIndex(cache: Cache, scope: string = personalScope()): Promise<NativeIndex> {
+  const own = await readIndexAt(cache, indexKeyFor(scope));
+  if (own) return own;
+  const legacy = await readIndexAt(cache, LEGACY_INDEX_KEY);
+  if (!legacy) return emptyIndex();
+  await writeIndex(cache, legacy, scope);
+  await cache.delete(LEGACY_INDEX_KEY);
+  return legacy;
+}
+
+async function writeIndex(cache: Cache, index: NativeIndex, scope: string = personalScope()): Promise<void> {
+  await cache.put(
+    indexKeyFor(scope),
+    new Response(JSON.stringify(index), { headers: { 'Content-Type': 'application/json' } }),
+  );
+}
+
+/** The recordings other readers' indexes still name, which must stay. */
+async function usedByOthers(cache: Cache, scope: string): Promise<Set<string>> {
+  const used = new Set<string>();
+  const own = indexKeyFor(scope);
+  for (const request of await cache.keys()) {
+    const path = new URL(request.url).pathname;
+    if (path === own || !(path.startsWith(INDEX_PREFIX) || path === LEGACY_INDEX_KEY)) continue;
+    const index = await readIndexAt(cache, path);
+    for (const entry of Object.values(index?.sessions ?? {})) if (entry.url) used.add(entry.url);
+  }
+  return used;
 }
 
 /** Room for `bytes` more, when the WebView will say; otherwise assume there is. */
@@ -144,9 +190,31 @@ export async function saveNative(id: string, media: string[]): Promise<void> {
 
 export async function removeNative(id: string): Promise<void> {
   const cache = await caches.open(NATIVE_CACHE);
-  const { index, unused } = withoutSaved(await readIndex(cache), id);
-  for (const url of unused) await cache.delete(url);
-  await writeIndex(cache, index);
+  const scope = personalScope();
+  const { index, unused } = withoutSaved(await readIndex(cache, scope), id);
+  const keep = unused.length > 0 ? await usedByOthers(cache, scope) : new Set<string>();
+  for (const url of unused) if (!keep.has(url)) await cache.delete(url);
+  await writeIndex(cache, index, scope);
+}
+
+/**
+ * Removes one reader's downloads, when their account is deleted: their index,
+ * and each recording no other reader has saved.
+ */
+export async function eraseNativeDownloads(scope: string): Promise<void> {
+  if (!nativeCacheAvailable()) return;
+  try {
+    const cache = await caches.open(NATIVE_CACHE);
+    const own = await readIndexAt(cache, indexKeyFor(scope));
+    if (!own) return;
+    const keep = await usedByOthers(cache, scope);
+    for (const entry of Object.values(own.sessions)) {
+      if (entry.url && !keep.has(entry.url)) await cache.delete(entry.url);
+    }
+    await cache.delete(indexKeyFor(scope));
+  } catch {
+    // Left for the app's data to be cleared with the app.
+  }
 }
 
 export async function nativeStatus() {

@@ -179,7 +179,18 @@ export function KapwaChat() {
     setLang(language);
     try {
       const raw = window.localStorage.getItem(personalKey(STORAGE_KEY));
-      const saved = raw ? (JSON.parse(raw) as ChatMessage[]) : [];
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      // Only messages with the fields the chat reads: a damaged store starts afresh rather than breaking it.
+      const saved = Array.isArray(parsed)
+        ? (parsed.filter(
+            (item) =>
+              item &&
+              typeof item === 'object' &&
+              typeof (item as ChatMessage).id === 'string' &&
+              typeof (item as ChatMessage).text === 'string' &&
+              ((item as ChatMessage).from === 'you' || (item as ChatMessage).from === 'kapwa'),
+          ) as ChatMessage[])
+        : [];
       setMessages(saved.length > 0 ? saved : [welcome(app.name, language)]);
     } catch {
       setMessages([welcome(app.name, language)]);

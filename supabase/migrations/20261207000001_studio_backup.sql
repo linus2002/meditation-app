@@ -9,7 +9,8 @@
 --
 -- Voice recordings are deliberately absent: they never leave the phone.
 
-create table public.studio_backups (
+-- Safe to run twice, like the others: the table and policy are only made once.
+create table if not exists public.studio_backups (
   user_id uuid primary key references auth.users (id) on delete cascade,
   data jsonb not null
     check (jsonb_typeof(data) = 'object' and octet_length(data::text) <= 2097152),
@@ -20,6 +21,7 @@ create table public.studio_backups (
 alter table public.studio_backups enable row level security;
 
 -- Signed in with a real account: not anonymous, as for practice sync.
+drop policy if exists "studio backups: own row" on public.studio_backups;
 create policy "studio backups: own row" on public.studio_backups
   for all to authenticated
   using (
