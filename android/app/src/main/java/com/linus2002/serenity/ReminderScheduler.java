@@ -42,6 +42,8 @@ final class ReminderScheduler {
     private static final String PREFS = "serenity_reminders";
     private static final String GROUP_PREFIX = "group.";
     private static final String FIRED = "fired";
+    /** Per rule, the last date its notification was actually posted (not just due). */
+    private static final String SHOWN = "shown";
     private static final String CHANNEL_ID = "reminders";
     /** Notification ids, clear of the background sound card and the notification plugin's. */
     private static final int NOTIFICATION_BASE = 60000;
@@ -67,11 +69,30 @@ final class ReminderScheduler {
     }
 
     private static JSONObject readFired(Context context) {
+        return readObject(context, FIRED);
+    }
+
+    /** What the Notifications screen shows as "delivered today": only posted notices count. */
+    static JSONObject readShown(Context context) {
+        return readObject(context, SHOWN);
+    }
+
+    private static JSONObject readObject(Context context, String name) {
         try {
-            return new JSONObject(prefs(context).getString(FIRED, "{}"));
+            return new JSONObject(prefs(context).getString(name, "{}"));
         } catch (JSONException error) {
             return new JSONObject();
         }
+    }
+
+    private static void markShown(Context context, String key, String dateKey) {
+        JSONObject shown = readShown(context);
+        try {
+            shown.put(key, dateKey);
+        } catch (JSONException ignored) {
+            return;
+        }
+        prefs(context).edit().putString(SHOWN, shown.toString()).apply();
     }
 
     private static void markFired(Context context, String key, String dateKey) {
@@ -297,14 +318,15 @@ final class ReminderScheduler {
         String day = dateKey(due > 0 ? due : now);
         if (!day.equals(readFired(context).optString(key, ""))) {
             markFired(context, key, day);
-            show(context, group, index, alarm, day);
+            if (show(context, group, index, alarm, day)) markShown(context, key, day);
         }
         // From a minute past the occurrence, so the same one is never armed again.
         armNext(context, group, alarm, false, Math.max(now, due) + 60_000L);
     }
 
-    private static void show(Context context, String group, int index, JSONObject alarm, String day) {
-        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return;
+    /** Posts the notice; false when notifications are off and nothing appeared. */
+    private static boolean show(Context context, String group, int index, JSONObject alarm, String day) {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false;
         createChannel(context);
 
         JSONObject bodies = alarm.optJSONObject("bodies");
@@ -331,8 +353,10 @@ final class ReminderScheduler {
         int base = "schedule".equals(group) ? NOTIFICATION_BASE + 1000 : NOTIFICATION_BASE;
         try {
             NotificationManagerCompat.from(context).notify(base + Math.max(0, index), notification);
+            return true;
         } catch (SecurityException error) {
             // Notifications withdrawn: nothing to show.
+            return false;
         }
     }
 

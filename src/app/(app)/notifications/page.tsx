@@ -16,7 +16,7 @@ import { inspirationThemes, type InspirationReason } from '@/lib/inspiration';
 import { addDays, toDateKey } from '@/lib/date';
 import { markInspirationSeen } from '@/lib/inspiration-seen';
 import {
-  deliveredLog,
+  deliveredLogEverywhere,
   openReminderTiming,
   reminderTiming,
   sendTestNotification,
@@ -80,13 +80,19 @@ export default function NotificationsPage() {
   const [now, setNow] = React.useState<Date | null>(null);
   const [delivered, setDelivered] = React.useState<Record<string, string>>({});
   React.useEffect(() => {
+    let live = true;
     const refresh = () => {
       setNow(new Date());
-      setDelivered(deliveredLog());
+      void deliveredLogEverywhere().then((log) => {
+        if (live) setDelivered(log);
+      });
     };
     refresh();
     const timer = window.setInterval(refresh, 60 * 1000);
-    return () => window.clearInterval(timer);
+    return () => {
+      live = false;
+      window.clearInterval(timer);
+    };
   }, []);
 
   // Today's inspiration, chosen for this reader and settled for the day, so it

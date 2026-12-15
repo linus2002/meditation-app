@@ -9,7 +9,7 @@ import {
   upcomingDaily,
   type ReminderDefinition,
 } from '@/lib/reminders';
-import { reminderAlarms, scheduleAlarms, type NativeReminderAlarm } from '@/lib/reminder-alarms';
+import { mergeNativeDelivered, reminderAlarms, scheduleAlarms, type NativeReminderAlarm } from '@/lib/reminder-alarms';
 import { isScheduleDue, upcomingOccurrences, type ScheduledSession } from '@/lib/schedule';
 
 /**
@@ -75,6 +75,8 @@ interface NativeListener {
 interface NativeReminderAlarms {
   set(options: { group: 'reminders' | 'schedule'; alarms: NativeReminderAlarm[] }): Promise<void>;
   timing(): Promise<{ exact: boolean; canAsk: boolean }>;
+  /** Missing from builds before it was added. */
+  delivered?(): Promise<{ delivered?: unknown }>;
   openTimingSettings(): Promise<void>;
   addListener(event: 'tap', handler: (event: { url?: unknown }) => void): NativeListener | Promise<NativeListener>;
 }
@@ -239,6 +241,22 @@ function markDelivered(id: string, key: string): void {
     window.localStorage.setItem(DELIVERED_KEY, JSON.stringify({ ...readDelivered(), [id]: key }));
   } catch {
     // Losing the stamp risks a repeated nudge, never a missed one.
+  }
+}
+
+/**
+ * As deliveredLog, plus what the Android app posted while Serenity was closed:
+ * there the phone delivers reminders, so the web layer never sees them go.
+ */
+export async function deliveredLogEverywhere(): Promise<Record<string, string>> {
+  const web = deliveredLog();
+  const alarms = alarmsPlugin();
+  if (!alarms?.delivered) return web;
+  try {
+    const { delivered } = await alarms.delivered();
+    return mergeNativeDelivered(web, delivered);
+  } catch {
+    return web;
   }
 }
 

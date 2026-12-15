@@ -93,3 +93,27 @@ export function scheduleAlarms(
     ];
   });
 }
+
+/**
+ * The Android scheduler's "posted on" record, keyed the way the web ticker
+ * keys its own (`reminder-x` → `x`, `schedule-x` → `schedule:x`), and merged
+ * with it so the later date wins. Anything not a rule key or a date is dropped.
+ */
+export function mergeNativeDelivered(
+  web: Record<string, string>,
+  native: unknown,
+): Record<string, string> {
+  const merged = { ...web };
+  if (!native || typeof native !== 'object') return merged;
+  for (const [rule, date] of Object.entries(native as Record<string, unknown>)) {
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const key = rule.startsWith('reminder-')
+      ? rule.slice('reminder-'.length)
+      : rule.startsWith('schedule-')
+        ? `schedule:${rule.slice('schedule-'.length)}`
+        : null;
+    if (!key) continue;
+    if (!merged[key] || merged[key] < date) merged[key] = date;
+  }
+  return merged;
+}

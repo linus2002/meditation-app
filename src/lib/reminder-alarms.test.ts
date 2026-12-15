@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DAILY_BODY_DAYS, reminderAlarms, scheduleAlarms } from '@/lib/reminder-alarms';
+import { DAILY_BODY_DAYS, mergeNativeDelivered, reminderAlarms, scheduleAlarms } from '@/lib/reminder-alarms';
 import { reminderDefinitions, type ReminderDefinition } from '@/lib/reminders';
 import type { ScheduledSession } from '@/lib/schedule';
 
@@ -53,5 +53,28 @@ describe('scheduleAlarms', () => {
 
   it('leaves out sessions whose content has gone', () => {
     expect(scheduleAlarms([entry()], () => null)).toEqual([]);
+  });
+});
+
+describe('mergeNativeDelivered', () => {
+  it('keys what Android posted the way the web ticker does', () => {
+    expect(
+      mergeNativeDelivered({}, { 'reminder-morning': '2026-12-15', 'schedule-abc': '2026-12-14' }),
+    ).toEqual({ morning: '2026-12-15', 'schedule:abc': '2026-12-14' });
+  });
+
+  it('keeps the later date of the two', () => {
+    expect(
+      mergeNativeDelivered(
+        { morning: '2026-12-15', evening: '2026-12-10' },
+        { 'reminder-morning': '2026-12-12', 'reminder-evening': '2026-12-15' },
+      ),
+    ).toEqual({ morning: '2026-12-15', evening: '2026-12-15' });
+  });
+
+  it('ignores anything that is not a rule key and a date', () => {
+    const web = { morning: '2026-12-15' };
+    expect(mergeNativeDelivered(web, null)).toEqual(web);
+    expect(mergeNativeDelivered(web, { other: '2026-12-15', 'reminder-x': 5, 'reminder-y': 'soon' })).toEqual(web);
   });
 });

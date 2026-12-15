@@ -62,6 +62,18 @@ public class ReminderAlarmsPlugin extends Plugin {
         call.resolve();
     }
 
+    /** The last date each rule's notification was posted, by rule key: {"reminder-…": "YYYY-MM-DD"}. */
+    @PluginMethod
+    public void delivered(PluginCall call) {
+        JSObject result = new JSObject();
+        try {
+            result.put("delivered", new JSObject(ReminderScheduler.readShown(getContext()).toString()));
+        } catch (JSONException error) {
+            result.put("delivered", new JSObject());
+        }
+        call.resolve(result);
+    }
+
     /** Whether reminders can arrive on the minute, or may be up to an hour late. */
     @PluginMethod
     public void timing(PluginCall call) {
