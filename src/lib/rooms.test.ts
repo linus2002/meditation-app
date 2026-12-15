@@ -185,8 +185,7 @@ describe('trusting other phones', () => {
   it('shows chat only from people in the room, under the name the room sees', () => {
     const members = [member('jade', 1)];
     const at = 1_000;
-    expect(chatFromMember({ id: 'm1', userId: 'jade', name: 'The Host', text: ' hi  there ' }, members, at)).toEqual({
-      id: 'm1',
+    expect(chatFromMember({ id: 'm1', userId: 'jade', name: 'The Host', text: ' hi  there ' }, members, at)).toMatchObject({
       userId: 'jade',
       name: 'jade',
       text: 'hi there',
@@ -194,6 +193,14 @@ describe('trusting other phones', () => {
     });
     expect(chatFromMember({ id: 'm2', userId: 'ghost', name: 'Jade', text: 'hi' }, members, at)).toBeNull();
     expect(chatFromMember({ id: 'm3', userId: 'jade', text: '   ' }, members, at)).toBeNull();
+  });
+
+  it('gives each message its own id, whatever id the sender sent', () => {
+    const members = [member('jade', 1)];
+    const first = chatFromMember({ id: 'same', userId: 'jade', text: 'one' }, members, 5);
+    const second = chatFromMember({ id: 'same', userId: 'jade', text: 'two' }, members, 5);
+    expect(first?.id).not.toBe('same');
+    expect(first?.id).not.toBe(second?.id);
   });
 
   it('believes only the first person it saw claim to have opened the room', () => {

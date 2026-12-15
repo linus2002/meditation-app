@@ -8,6 +8,7 @@ import {
   acceptClosed,
   acceptPlayback,
   chatFromMember,
+  chatId,
   cleanChat,
   cleanRoomTitle,
   fromHost,
@@ -380,14 +381,17 @@ export function useRoom({
     }
   }, [clearPending, code, creator, recordLeave, setStatus, userId]);
 
+  /** Sends a chat message; false when it couldn't go (empty, or the room isn't connected). */
   const send = React.useCallback(
-    (text: string) => {
+    (text: string): boolean => {
       const clean = cleanChat(text);
-      if (!clean || statusRef.current !== 'live') return;
-      const message: ChatMessage = { id: `${userId}-${Date.now()}`, userId, name, text: clean, at: Date.now() };
+      if (!clean || statusRef.current !== 'live') return false;
+      const at = Date.now();
+      const message: ChatMessage = { id: chatId(userId, at), userId, name, text: clean, at };
       setMessages((current) => [...current, message].slice(-MAX_CHAT_MESSAGES));
       setMessageCount((count) => count + 1);
       void channelRef.current?.send({ type: 'broadcast', event: 'chat', payload: message });
+      return true;
     },
     [userId, name],
   );

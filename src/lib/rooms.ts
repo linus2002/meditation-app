@@ -341,8 +341,16 @@ export function chatFromMember(payload: unknown, members: readonly RoomMember[],
   if (!sender) return null;
   const text = cleanChat(message.text);
   if (!text) return null;
-  const id = typeof message.id === 'string' && message.id.length <= 80 ? message.id : `${sender.userId}-${receivedAt}`;
-  return { id, userId: sender.userId, name: sender.name, text, at: receivedAt };
+  // Made here, never taken from the sender: a repeated or forged id would collide in the list.
+  return { id: chatId(sender.userId, receivedAt), userId: sender.userId, name: sender.name, text, at: receivedAt };
+}
+
+let chatCount = 0;
+
+/** A chat message's id on this phone: unique, whatever arrives or how fast. */
+export function chatId(userId: string, at: number): string {
+  chatCount += 1;
+  return `${userId}-${at}-${chatCount}`;
 }
 
 export function cleanChat(text: string): string | null {

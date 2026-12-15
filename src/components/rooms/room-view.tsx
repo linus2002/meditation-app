@@ -34,6 +34,9 @@ import { useApp } from '@/providers/app-provider';
 import { useAudio } from '@/providers/audio-provider';
 import { useSoundStudio } from '@/providers/sound-studio-provider';
 
+/** How long "Tap again to end" waits for the second tap. */
+const END_CONFIRM_MS = 4000;
+
 /** A quiet sit with no recording, for rooms that just want to be still together. */
 const SILENT_SITS: RoomSession[] = [5, 10, 20].map((minutes) => ({
   id: `silent-${minutes}`,
@@ -53,7 +56,8 @@ export function RoomView() {
   const [userId, setUserId] = React.useState<string | null | undefined>(undefined);
   const [name, setName] = React.useState('');
   const [joined, setJoined] = React.useState(false);
-  const [opener, setOpener] = React.useState<{ creator: boolean; title?: string }>({ creator: false });
+  /** `opened`: this tab has opened the room already, so coming back needs no session picked. */
+  const [opener, setOpener] = React.useState<{ creator: boolean; title?: string; opened?: boolean }>({ creator: false });
   // The opener chooses what the room hears here, with their name; it starts as the room opens.
   const [session, setSession] = React.useState<RoomSession | null>(null);
 
@@ -69,8 +73,12 @@ export function RoomView() {
   React.useEffect(() => {
     if (!code || !userId) return;
     try {
-      const saved = JSON.parse(window.sessionStorage.getItem(creatorKey(code)) ?? 'null') as { userId?: string; title?: string } | null;
-      if (saved?.userId === userId) setOpener({ creator: true, title: saved.title });
+      const saved = JSON.parse(window.sessionStorage.getItem(creatorKey(code)) ?? 'null') as {
+        userId?: string;
+        title?: string;
+        opened?: boolean;
+      } | null;
+      if (saved?.userId === userId) setOpener({ creator: true, title: saved.title, opened: saved.opened === true });
     } catch {
       // Not the opener, as far as this tab knows.
     }
@@ -121,15 +129,26 @@ export function RoomView() {
 
   if (!joined) {
     const clean = cleanDisplayName(name);
+    // Only opening the room needs a session chosen; the opener coming back can pick one, or not.
+    const needsSession = opener.creator && !opener.opened && !session;
     return (
       <div className="pb-6">
         <ScreenHeader eyebrow={`Room ${code}`} title={opener.title ?? 'Join the room'} fallbackHref="/rooms" />
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            if (!clean || (opener.creator && !session)) return;
+            if (!clean || needsSession) return;
             // This tap is the phone's permission to play the room's sound later.
             unlockAudio();
+            if (opener.creator && !opener.opened) {
+              try {
+                const key = creatorKey(code);
+                const saved = JSON.parse(window.sessionStorage.getItem(key) ?? 'null') as Record<string, unknown> | null;
+                if (saved) window.sessionStorage.setItem(key, JSON.stringify({ ...saved, opened: true }));
+              } catch {
+                // Coming back will ask for a session again; nothing worse.
+              }
+            }
             setJoined(true);
           }}
           className="mx-5 mt-6"
@@ -155,8 +174,8 @@ export function RoomView() {
               <SessionPicker selectedId={session?.id} onPick={setSession} />
             </div>
           ) : null}
-          <GradientButton type="submit" disabled={!clean || (opener.creator && !session)} className="mt-4 h-12 w-full">
-            {opener.creator ? 'Open the room' : 'Join'}
+          <GradientButton type="submit" disabled={!clean || needsSession} className="mt-4 h-12 w-full">
+            {opener.creator ? (opener.opened ? 'Back to the room' : 'Open the room') : 'Join'}
           </GradientButton>
         </form>
       </div>
@@ -213,6 +232,12 @@ function LiveRoom({
   const [notice, setNotice] = React.useState<string | null>(null);
   const now = useNow(250);
   const [confirmEnd, setConfirmEnd] = React.useState(false);
+  // The second tap has to follow the first: after a few seconds it asks afresh.
+  React.useEffect(() => {
+    if (!confirmEnd) return undefined;
+    const timer = window.setTimeout(() => setConfirmEnd(false), END_CONFIRM_MS);
+    return () => window.clearTimeout(timer);
+  }, [confirmEnd]);
   const [chatOpen, setChatOpen] = React.useState(false);
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const [peopleOpen, setPeopleOpen] = React.useState(false);
@@ -367,7 +392,7 @@ function LiveRoom({
           </button>
           <button
             type="button"
-            onClick={() => router.push('/rooms')}
+            onClick={() => router.replace('/rooms')}
             className="h-10 flex-1 rounded-xl border border-white/20 text-caption font-medium text-white transition-colors hover:border-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           >
             Leave
@@ -710,8 +735,8 @@ function Chat({ room, userId }: { room: Room; userId: string }) {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          room.send(draft);
-          setDraft('');
+          // Kept in the box when it can't go yet, so nothing typed is lost.
+          if (room.send(draft)) setDraft('');
         }}
         className="mt-3 flex gap-2"
       >
@@ -721,13 +746,13 @@ function Chat({ room, userId }: { room: Room; userId: string }) {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             maxLength={MAX_CHAT_LENGTH}
-            placeholder="Say something to the room"
+            placeholder={room.status === 'live' ? 'Say something to the room' : 'Connecting…'}
             className="h-11 w-full rounded-xl bg-surface px-3.5 text-caption text-ink placeholder:text-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           />
         </label>
         <button
           type="submit"
-          disabled={!draft.trim()}
+          disabled={!draft.trim() || room.status !== 'live'}
           aria-label="Send"
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-aurora-blue-strong text-white disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
