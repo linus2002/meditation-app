@@ -28,12 +28,18 @@ export function ScrollFrame({
   const ref = React.useRef<HTMLDivElement>(null);
   const pathname = usePathname() ?? '/';
   const keyRef = React.useRef(pathname);
-  const traversing = React.useRef(false);
+  /**
+   * The page a Back/Forward step landed on, or null. Kept as the page rather
+   * than a flag: a step that stays on the same screen (a back guard's own
+   * history entry, a cleared search) must not make the next screen opened
+   * reopen at an old scroll position.
+   */
+  const traversing = React.useRef<string | null>(null);
 
   // Back/Forward (system button, router.back, swipe) all fire popstate.
   React.useEffect(() => {
     const onPop = () => {
-      traversing.current = true;
+      traversing.current = samePage(window.location.pathname);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -53,8 +59,8 @@ export function ScrollFrame({
     // Switch keys first, so scroll events from here on belong to the new screen.
     keyRef.current = pathname;
 
-    const target = traversing.current ? (positions.get(pathname) ?? 0) : 0;
-    traversing.current = false;
+    const target = traversing.current === samePage(pathname) ? (positions.get(pathname) ?? 0) : 0;
+    traversing.current = null;
     el.scrollTop = target;
     if (target === 0) return;
 
@@ -77,4 +83,9 @@ export function ScrollFrame({
       {children}
     </div>
   );
+}
+
+/** A path as the router and the address bar both give it: no trailing slash. */
+function samePage(path: string): string {
+  return path.length > 1 ? path.replace(/\/+$/, '') : path;
 }

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import NotFound from '@/app/not-found';
 import { allowForward, exportedPageExists, withTrailingSlash } from '@/lib/entry-forward';
-import { isNativeShell } from '@/lib/notifications';
+import { isNativeShell, notificationTapRouted } from '@/lib/notifications';
 import { safePath } from '@/lib/safe-path';
 import { useApp } from '@/providers/app-provider';
 
@@ -59,6 +59,8 @@ export default function EntryPage() {
         cancelled = true;
       };
     }
+    // A tapped reminder that launched the app has already gone where it points.
+    if (notificationTapRouted()) return;
     router.replace(onboarded ? '/home' : '/welcome');
   }, [hydrated, onboarded, router]);
 

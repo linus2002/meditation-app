@@ -1,5 +1,7 @@
 'use client';
 
+import * as React from 'react';
+
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Pause, Play, X } from 'lucide-react';
@@ -21,8 +23,15 @@ export function StudioMiniPlayer() {
   const studio = useSoundStudio();
   const { status, draft } = studio;
 
-  if (status !== 'running' && status !== 'paused' && status !== 'previewing') return null;
-  if (HIDDEN_ON.includes(pathname)) return null;
+  const visible = (status === 'running' || status === 'paused' || status === 'previewing') && !HIDDEN_ON.includes(pathname);
+  // Toasts read this to sit above the bar rather than over its pause button.
+  React.useEffect(() => {
+    if (!visible) return undefined;
+    document.documentElement.setAttribute('data-mini-player', '');
+    return () => document.documentElement.removeAttribute('data-mini-player');
+  }, [visible]);
+
+  if (!visible) return null;
 
   const inSession = status !== 'previewing';
   const detail =

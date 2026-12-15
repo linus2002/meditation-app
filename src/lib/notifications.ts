@@ -639,9 +639,24 @@ export function startScheduledSessions(
  * returns the teardown. A tap that launched the app is held by the plugin until
  * this listens. The web's equivalent lives in `sw.js`.
  */
-export function onNotificationTap(open: (url: string) => void): () => void {
+let tapRouted = false;
+
+/**
+ * Whether a tapped notification has already sent this page somewhere. A cold
+ * launch from a tap opens on the entry page, whose own "go home" could land
+ * after the tap's navigation and win; it checks this first.
+ */
+export function notificationTapRouted(): boolean {
+  return tapRouted;
+}
+
+export function onNotificationTap(handle: (url: string) => void): () => void {
   const native = nativePlugin();
   if (!native) return () => {};
+  const open = (url: string) => {
+    tapRouted = true;
+    handle(url);
+  };
 
   const subscriptions = [
     native.addListener('localNotificationActionPerformed', (action) => {

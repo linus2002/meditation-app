@@ -59,7 +59,7 @@ export function Analytics() {
       aria-labelledby="analytics-consent-title"
       // Hidden wherever the app itself is (the desktop gate in DeviceStage).
       // Where the undo toast sits (layout/undo-toast), or stacked just above it while one shows.
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+var(--nav-h,72px)+20px)] z-50 flex justify-center px-4 transition-[bottom] duration-200 desktop:hidden [html[data-undo-toast]_&]:bottom-[calc(env(safe-area-inset-bottom,0px)+var(--nav-h,72px)+84px)]"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+var(--nav-h,72px)+20px)] z-50 flex justify-center px-4 transition-[bottom] duration-200 desktop:hidden [html[data-undo-toast]_&]:bottom-[calc(env(safe-area-inset-bottom,0px)+var(--nav-h,72px)+84px)] [html[data-mini-player]_&]:bottom-[calc(env(safe-area-inset-bottom,0px)+var(--nav-h,72px)+96px)] [html[data-mini-player][data-undo-toast]_&]:bottom-[calc(env(safe-area-inset-bottom,0px)+var(--nav-h,72px)+160px)]"
     >
       <div className="pointer-events-auto w-full max-w-[398px] rounded-tile bg-surface px-4 py-3.5 shadow-pill">
         <div className="flex items-start gap-3.5">

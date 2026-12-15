@@ -10,6 +10,7 @@ import {
   WelcomeLibrary,
 } from '@/components/onboarding/welcome-steps';
 import { useAccountStatus } from '@/hooks/use-account';
+import { useBackGuard } from '@/hooks/use-back-guard';
 import { dotAt, easeInOutCubic, glideMs, stepsInView } from '@/lib/slides';
 import { cn } from '@/lib/utils';
 import { useApp } from '@/providers/app-provider';
@@ -144,6 +145,11 @@ export default function WelcomePage() {
     },
     [markSeen, stopGlide, unsettle],
   );
+
+  // Android's Back steps back through the tour rather than leaving the app.
+  const stepRef = React.useRef(step);
+  stepRef.current = step;
+  useBackGuard(step > 0, () => goTo(stepRef.current - 1));
 
   // Where the strip is, read on every scroll frame: the step (for the dots and
   // screen readers), the text to bring in, and the dots, drawn straight onto

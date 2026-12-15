@@ -65,7 +65,7 @@ export function SearchResults({ query, results }: { query: string; results: Resu
       <p className="mt-10 text-center text-body-sm leading-relaxed text-ink-muted">
         Nothing matches “{query}”.
         <br />
-        Try a different word, or one of the suggestions.
+        Try a different word, or one of these.
       </p>
     );
   }

@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import { Trash2 } from 'lucide-react';
 
 import { useAccountStatus } from '@/hooks/use-account';
@@ -96,7 +97,10 @@ export function DeleteAccount() {
       <p className="mt-1.5 text-label leading-relaxed text-ink-muted">
         This removes your sign-in, the sessions and places synced to it, your ratings and likes,
         your support conversations and your usage data, and everything this account kept on this
-        phone. It can’t be undone.
+        phone. It can’t be undone.{' '}
+        <Link href="/account-deletion" className="font-medium text-ink-soft underline underline-offset-2">
+          More about deleting
+        </Link>
       </p>
       <label htmlFor="delete-confirm" className="mt-3 block text-label text-ink-muted">
         Type {CONFIRM_WORD} to confirm

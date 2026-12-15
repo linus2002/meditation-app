@@ -140,9 +140,12 @@ export default function SearchPage() {
       </header>
 
       {trimmed ? (
-        <div className="mt-3 px-5">
-          <SearchResults query={trimmed} results={results} />
-        </div>
+        <>
+          <div className="mt-3 px-5">
+            <SearchResults query={trimmed} results={results} />
+          </div>
+          {results.total === 0 ? <MoodSuggestions onSuggest={fill} className="mt-6" /> : null}
+        </>
       ) : (
         // Pulled up by the header's height (its top gap, the 40px bar and its padding) so the slider starts at the very top.
         <div className="mt-[calc(-1*(var(--header-gap)+39px))]">
@@ -150,6 +153,31 @@ export default function SearchPage() {
         </div>
       )}
     </div>
+  );
+}
+
+/** The moods, each typed into the field with a tap: under Browse, and when nothing matched. */
+function MoodSuggestions({ onSuggest, className }: { onSuggest: (term: string) => void; className?: string }) {
+  return (
+    <section className={className}>
+      <p className="px-5 text-body-sm text-ink-muted">Try searching for</p>
+      <div className="rail mt-3 flex gap-2 overflow-x-auto px-5">
+        {categories.map((category) => {
+          const Icon = category.icon;
+          return (
+            <button
+              key={category.slug}
+              type="button"
+              onClick={() => onSuggest(category.name)}
+              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-overlay/[0.06] px-4 py-2 text-caption font-medium text-ink-soft transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+            >
+              <Icon aria-hidden="true" className="h-4 w-4 text-ink-muted" strokeWidth={1.8} />
+              {category.name}
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -171,26 +199,7 @@ function Browse({ onSuggest }: { onSuggest: (term: string) => void }) {
     <>
       <SearchHero slides={slides} />
 
-      {/* The moods, each typed into the field with a tap. */}
-      <section className="mt-7">
-        <p className="px-5 text-body-sm text-ink-muted">Try searching for</p>
-        <div className="rail mt-3 flex gap-2 overflow-x-auto px-5">
-          {categories.map((category) => {
-            const Icon = category.icon;
-            return (
-              <button
-                key={category.slug}
-                type="button"
-                onClick={() => onSuggest(category.name)}
-                className="flex shrink-0 items-center gap-2 rounded-full bg-overlay/[0.06] px-4 py-2 text-caption font-medium text-ink-soft transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-              >
-                <Icon aria-hidden="true" className="h-4 w-4 text-ink-muted" strokeWidth={1.8} />
-                {category.name}
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      <MoodSuggestions onSuggest={onSuggest} className="mt-7" />
 
       <IdeaRail eyebrow="Ideas for you" title="Most people played" tiles={mostPlayed} />
       <IdeaRail eyebrow="Picked for you" title="Recommendations" tiles={recommendations} />

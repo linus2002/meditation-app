@@ -98,8 +98,9 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        // 20px above the tab bar (--nav-h, from BottomNav; 72px where there is none).
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+var(--nav-h,72px)+20px)] z-50 flex justify-center px-4 desktop:hidden"
+        // 20px above the tab bar (--nav-h, from BottomNav; 72px where there is none),
+        // or above Sound Studio's mini player when it shows, so its pause stays reachable.
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+var(--nav-h,72px)+20px)] z-50 flex justify-center px-4 desktop:hidden [html[data-mini-player]_&]:bottom-[calc(env(safe-area-inset-bottom,0px)+var(--nav-h,72px)+96px)]"
       >
         {current ? (
           <div

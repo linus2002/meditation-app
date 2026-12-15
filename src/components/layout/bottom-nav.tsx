@@ -32,6 +32,18 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/sleep', label: 'Sleep', icon: Moon },
 ];
 
+/** Screens under a tab without being inside its path, lit as that tab. */
+const PARENT_TAB: { prefix: string; tab: string }[] = [
+  { prefix: '/programs', tab: '/meditations' },
+  { prefix: '/discover', tab: '/meditations' },
+  { prefix: '/stories', tab: '/sleep' },
+];
+
+function tabFor(path: string): string {
+  const parent = PARENT_TAB.find(({ prefix }) => path === prefix || path.startsWith(`${prefix}/`));
+  return parent ? parent.tab : path;
+}
+
 export function BottomNav() {
   const pathname = usePathname();
 
@@ -40,7 +52,7 @@ export function BottomNav() {
   const [tapped, setTapped] = React.useState<string | null>(null);
   React.useEffect(() => setTapped(null), [pathname]);
 
-  const activePath = normalizePath(tapped ?? pathname);
+  const activePath = tabFor(normalizePath(tapped ?? pathname));
 
   // Hopping between tabs swaps the screen instead of stacking it, so Back
   // doesn't replay every tab visited. Leaving a deeper screen (a program, say)

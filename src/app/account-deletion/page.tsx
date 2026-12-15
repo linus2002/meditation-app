@@ -18,12 +18,12 @@ export const metadata: Metadata = {
 export default function AccountDeletionPage() {
   return (
     <main className="min-h-full bg-canvas px-6 pb-12 pt-[calc(env(safe-area-inset-top,0px)+16px)] text-ink">
-      {/* Opened from Profile, Back returns there; opened from a store listing, it goes to Profile too. */}
+      {/* Opened from Profile (Delete account's "More about deleting"), Back returns there; opened from a store listing, it goes to Profile too. */}
       <BackButton fallbackHref="/profile" className="-ml-2.5 mb-3" />
       <h1 className="text-[1.5rem] font-medium leading-tight">Delete your Serenity account</h1>
 
       <ol className="mt-6 list-decimal space-y-2 pl-5 text-body-sm leading-relaxed text-ink-soft">
-        <li>Open Serenity on your phone, or on the web at this site.</li>
+        <li>Open the Serenity app, or this site in your phone’s or tablet’s browser.</li>
         <li>Sign in with the email you use for your account.</li>
         <li>Go to Profile, then choose Delete account at the foot of the screen.</li>
         <li>Type DELETE to confirm.</li>

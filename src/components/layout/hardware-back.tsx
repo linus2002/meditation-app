@@ -56,7 +56,12 @@ export function HardwareBack() {
     const onBack = () => {
       // Radix sheets and the app's own modals (the end-session prompt) all close
       // on Escape, so Back hands them that and lets each decide what closing means.
-      if (document.querySelector('[role="dialog"][data-state="open"], [aria-modal="true"]')) {
+      // A dropdown menu (Radix, role="menu") closes on Escape the same way.
+      if (
+        document.querySelector(
+          '[role="dialog"][data-state="open"], [aria-modal="true"], [role="menu"][data-state="open"]',
+        )
+      ) {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         return;
       }
