@@ -10,6 +10,7 @@ import { LibraryHeader } from '@/components/meditations/library-header';
 import { RatedTile } from '@/components/meditations/rated-tile';
 import { SoundscapeGrid } from '@/components/meditations/soundscape-grid';
 import { TargetCard } from '@/components/meditations/target-card';
+import { CategoryTile } from '@/components/shared/category-tile';
 import { EmptyState } from '@/components/shared/empty-state';
 import { MeditationCard } from '@/components/shared/meditation-card';
 import { RatingStars } from '@/components/shared/rating-stars';
@@ -45,19 +46,6 @@ function isTabId(value: string | null): value is TabId {
   return TABS.some((tab) => tab.id === value);
 }
 
-/**
- * Category tile backgrounds, one gradient from the brand palette per mood,
- * each stop mixed 45% toward white for a lighter pastel tile.
- */
-const CATEGORY_GRADIENTS: Record<CategorySlug, string> = {
-  focus: 'linear-gradient(90deg, #73eaec 0%, #eafbb8 100%)',
-  sleep: 'linear-gradient(90deg, #ffb4f3 0%, #73b6ff 100%)',
-  anxiety: 'linear-gradient(90deg, #d2ffeb 0%, #b8e0ff 100%)',
-  happiness: 'linear-gradient(90deg, #ffe596 0%, #ffb8cb 100%)',
-  relaxation: 'linear-gradient(90deg, #ffbbbc 0%, #ccb8ff 100%)',
-  breathing: 'linear-gradient(90deg, #c4a9ff 0%, #ffaaaa 100%)',
-  'quiet-hours': 'linear-gradient(90deg, #c9b8ff 0%, #9fc8ff 100%)',
-};
 
 
 /**
@@ -295,33 +283,16 @@ export function MeditationsView() {
           <section className="mt-8 px-5">
             <SectionTitle>Categories</SectionTitle>
             <div className="mt-3 grid grid-cols-2 gap-2.5">
-              {categories.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.slug}
-                    type="button"
-                    onClick={() => {
-                      setCategory(item.slug);
-                      setTab('meditation');
-                    }}
-                    style={{ backgroundImage: CATEGORY_GRADIENTS[item.slug] }}
-                    className="group relative flex h-[88px] flex-col justify-end overflow-hidden rounded-[10px] p-3 text-left transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-                  >
-                    <Icon
-                      aria-hidden="true"
-                      className="absolute right-3 top-3 h-4 w-4 text-[#14102b]/80"
-                      strokeWidth={1.8}
-                    />
-                    <span className="relative text-body-sm font-medium leading-none text-[#14102b]">
-                      {item.name}
-                    </span>
-                    <span className="relative mt-1 text-label leading-none text-[#14102b]/75">
-                      {item.sessionCount} sessions
-                    </span>
-                  </button>
-                );
-              })}
+              {categories.map((item) => (
+                <CategoryTile
+                  key={item.slug}
+                  category={item}
+                  onSelect={() => {
+                    setCategory(item.slug);
+                    setTab('meditation');
+                  }}
+                />
+              ))}
             </div>
           </section>
 

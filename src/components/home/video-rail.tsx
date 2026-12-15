@@ -176,7 +176,7 @@ function VideoCard({
         <p className="text-body-sm font-medium leading-tight text-white">{video.title}</p>
         {/* 11px: a deliberate exception to the app's 12px `label` floor, asked for
             so the running time sits well back from the title. */}
-        <p className="mt-1 text-[0.6875rem] font-light leading-none text-white/70">{video.eyebrow}</p>
+        <p className="mt-1 text-label font-normal leading-none text-white/80">{video.eyebrow}</p>
       </div>
 
       {/* Anywhere on the card opens the feed; the small controls sit above this. */}

@@ -15,6 +15,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { appShortcuts, type Shortcut } from '@/data/shortcuts';
+import { downloadsSupport } from '@/lib/offline-downloads';
 import { useApp } from '@/providers/app-provider';
 
 function MenuRow({ href, label, description, icon: Icon }: Shortcut) {
@@ -48,6 +49,9 @@ function MenuRow({ href, label, description, icon: Icon }: Shortcut) {
 export function AppMenu() {
   const { name, hydrated } = useApp();
   const shownName = hydrated && name ? name : null;
+  // Read after mount: the static page can't know whether this phone keeps recordings.
+  const [canDownload, setCanDownload] = React.useState(true);
+  React.useEffect(() => setCanDownload(downloadsSupport() !== 'bundled'), []);
 
   return (
     <Sheet>
@@ -93,7 +97,8 @@ export function AppMenu() {
 
         <p className="px-2 text-label font-medium text-ink-faint">Explore</p>
         <ul className="mt-2 space-y-0.5">
-          {appShortcuts.map((shortcut) => (
+          {/* Downloads only where a recording can be kept: never promise what this phone can't do. */}
+          {appShortcuts.filter((shortcut) => shortcut.href !== '/downloads' || canDownload).map((shortcut) => (
             <MenuRow key={shortcut.href} {...shortcut} />
           ))}
         </ul>

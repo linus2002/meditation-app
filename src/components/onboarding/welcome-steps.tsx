@@ -193,7 +193,7 @@ const NEW_FEATURES: { title: string; body: string; icon: LucideIcon | 'ring' }[]
     icon: 'ring',
   },
   {
-    title: 'Read-aloud stories',
+    title: 'Stories',
     body: 'Calm stories, read to you or by you.',
     icon: BookOpen,
   },

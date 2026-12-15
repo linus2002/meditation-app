@@ -45,7 +45,7 @@ export const appShortcuts: Shortcut[] = [
   },
   {
     href: '/stories',
-    label: 'Read-aloud stories',
+    label: 'Stories',
     description: 'Calm stories, read to you or read yourself',
     icon: BookOpen,
   },
@@ -75,7 +75,7 @@ export const appShortcuts: Shortcut[] = [
   },
   {
     href: '/favorites',
-    label: 'Saved sessions',
+    label: 'Saved',
     description: 'Everything you’ve saved, in one place',
     icon: Heart,
   },

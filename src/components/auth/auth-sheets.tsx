@@ -448,7 +448,7 @@ export function CreateAccountSheet({
               />
             </div>
             {error ? <ErrorText>{error}</ErrorText> : null}
-            <SubmitButton busy={busy}>Create Account</SubmitButton>
+            <SubmitButton busy={busy}>Create account</SubmitButton>
             <p className={cn('mt-4 text-center text-label leading-relaxed text-ink-faint')}>
               We’ll email you a code to confirm it’s you. No password needed.
             </p>

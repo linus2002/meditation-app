@@ -222,7 +222,7 @@ export default function TimerPage() {
       ) : (
         <ScreenHeader
           eyebrow="Sit without guidance"
-          title="Timer"
+          title="Unguided timer"
         />
       )}
 

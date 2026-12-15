@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CalendarHeart, ChevronRight, X } from 'lucide-react';
 
 import { ScreenHeader } from '@/components/layout/screen-header';
+import { useUndo } from '@/components/layout/undo-toast';
 import { ChipGroup } from '@/components/shared/chip';
 import { GradientButton } from '@/components/shared/gradient-button';
 import { SectionTitle } from '@/components/shared/section-title';
@@ -48,6 +49,7 @@ const dateProblemCopy: Record<DateProblem, string> = {
  */
 export function SupportHub() {
   const support = useSupport();
+  const offerUndo = useUndo();
 
   // Resolved on the client; the page is prerendered.
   const [todayKey, setTodayKey] = React.useState<string | null>(null);
@@ -141,7 +143,13 @@ export function SupportHub() {
             todayKey={readyKey}
             upcoming={upcoming}
             onAdd={support.addAppointment}
-            onRemove={support.removeAppointment}
+            onRemove={(entry) => {
+              support.removeAppointment(entry.id);
+              offerUndo({
+                message: 'Appointment removed',
+                undo: () => void support.addAppointment(entry.kind, entry.date),
+              });
+            }}
           />
         ) : null}
 
@@ -224,7 +232,7 @@ function AppointmentsSection({
   todayKey: string;
   upcoming: ReturnType<typeof upcomingAppointments>;
   onAdd: (kind: AppointmentKind, date: string) => DateProblem | null;
-  onRemove: (id: string) => void;
+  onRemove: (entry: ReturnType<typeof upcomingAppointments>[number]) => void;
 }) {
   const [kind, setKind] = React.useState<AppointmentKind>('scan');
   const [date, setDate] = React.useState('');
@@ -263,9 +271,9 @@ function AppointmentsSection({
                 </span>
                 <button
                   type="button"
-                  onClick={() => onRemove(entry.id)}
+                  onClick={() => onRemove(entry)}
                   aria-label={`Remove ${kindLabel(entry.kind)} on ${dayLabel(entry.date)}`}
-                  className="tap-target flex h-8 w-8 items-center justify-center rounded-full text-ink-faint hover:bg-overlay/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-faint hover:bg-overlay/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
                 >
                   <X className="h-4 w-4" strokeWidth={1.8} />
                 </button>

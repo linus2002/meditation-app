@@ -1,14 +1,16 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { BookOpen, ChevronRight, SlidersHorizontal, Timer } from 'lucide-react';
+import { BookOpen, ChevronRight, Leaf, SlidersHorizontal, Timer } from 'lucide-react';
 
 import { ScreenHeader } from '@/components/layout/screen-header';
 import { SearchBarLink } from '@/components/search/search-bar-link';
+import { CategoryTile } from '@/components/shared/category-tile';
 import { ChipGroup } from '@/components/shared/chip';
+import { EmptyState } from '@/components/shared/empty-state';
+import { GradientButton } from '@/components/shared/gradient-button';
 import { MeditationCard } from '@/components/shared/meditation-card';
 import { SectionTitle } from '@/components/shared/section-title';
 import { categories } from '@/data/categories';
@@ -48,6 +50,14 @@ export function DiscoverView() {
     router.replace(slug ? `/discover?category=${slug}` : '/discover', { scroll: false });
   };
 
+  // A mood tile sits below the list it filters, so take the reader up to that list.
+  const listRef = React.useRef<HTMLDivElement>(null);
+  const showCategory = (slug: string) => {
+    selectCategory(slug);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    listRef.current?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  };
+
   return (
     <div className="pb-4">
       <ScreenHeader eyebrow="Sessions" title="Discover" />
@@ -80,7 +90,7 @@ export function DiscoverView() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-body-sm font-medium leading-tight text-ink">
-              Unguided Sit
+              Unguided timer
             </span>
             <span className="mt-0.5 block text-label leading-tight text-ink-muted">
               Your own length, bells at the start and end
@@ -116,7 +126,7 @@ export function DiscoverView() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-body-sm font-medium leading-tight text-ink">
-              Read-Aloud Stories
+              Stories
             </span>
             <span className="mt-0.5 block text-label leading-tight text-ink-muted">
               Calm stories, read to you or read yourself
@@ -125,57 +135,40 @@ export function DiscoverView() {
           <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint" strokeWidth={1.8} />
         </Link>
 
+        <div ref={listRef} className="scroll-mt-4" />
         <SectionTitle actionHref="/favorites" actionLabel="Saved">
           {activeCategory
             ? `${categories.find((item) => item.slug === activeCategory)?.name ?? 'Sessions'}`
-            : 'All Sessions'}
+            : 'All sessions'}
         </SectionTitle>
 
-        <ul className="mt-3 space-y-2.5">
-          {browseResults.map((meditation) => (
-            <MeditationCard key={meditation.id} meditation={meditation} />
-          ))}
-        </ul>
+        {browseResults.length > 0 ? (
+          <ul className="mt-3 space-y-2.5">
+            {browseResults.map((meditation) => (
+              <MeditationCard key={meditation.id} meditation={meditation} />
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            icon={Leaf}
+            title="No sessions here yet"
+            body="New sessions are added often. Try another mood, or see them all."
+            action={
+              <GradientButton type="button" onClick={() => selectCategory(null)} className="mt-6 h-11 px-7 text-body-sm">
+                See all sessions
+              </GradientButton>
+            }
+            className="mt-3"
+          />
+        )}
       </div>
 
       <div className="mt-7 px-5">
         <SectionTitle>Browse by mood</SectionTitle>
         <div className="mt-3 grid grid-cols-2 gap-2.5">
-          {categories.map((category) => {
-            const Icon = category.icon;
-            return (
-              <button
-                key={category.slug}
-                type="button"
-                onClick={() => selectCategory(category.slug)}
-                className="group relative flex h-[88px] flex-col justify-end overflow-hidden rounded-tile p-3 text-left transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
-              >
-                <Image
-                  src={category.image}
-                  alt=""
-                  fill
-                  sizes="(max-width: 430px) 50vw, 200px"
-                  placeholder="blur"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,12,36,0.25)_0%,rgba(10,12,36,0.55)_45%,rgba(10,12,36,0.88)_100%)]"
-                />
-                <Icon
-                  aria-hidden="true"
-                  className="absolute right-3 top-3 h-4 w-4 text-white/85"
-                  strokeWidth={1.8}
-                />
-                <span className="relative text-body-sm font-medium leading-none text-white">
-                  {category.name}
-                </span>
-                <span className="relative mt-1 text-label leading-none text-white/85">
-                  {category.sessionCount} sessions
-                </span>
-              </button>
-            );
-          })}
+          {categories.map((category) => (
+            <CategoryTile key={category.slug} category={category} onSelect={() => showCategory(category.slug)} />
+          ))}
         </div>
       </div>
     </div>

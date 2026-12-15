@@ -208,7 +208,7 @@ export function VideoFeed({
           type="button"
           onClick={onClose}
           aria-label="Close videos"
-          className="pointer-events-auto flex h-10 w-10 items-center justify-center text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="pointer-events-auto flex h-11 w-11 items-center justify-center text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           <X className="h-6 w-6" strokeWidth={2} />
         </button>
@@ -396,7 +396,7 @@ function FeedSlide({
         <p className="text-[1.0625rem] font-medium leading-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
           {video.title}
         </p>
-        <p className="mt-1 text-[0.6875rem] font-light leading-none text-white/75">{video.eyebrow}</p>
+        <p className="mt-1 text-label font-normal leading-none text-white/80">{video.eyebrow}</p>
       </div>
 
       {/* How far through the clip, along the very bottom. */}

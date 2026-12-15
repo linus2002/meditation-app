@@ -41,7 +41,7 @@ export function SectionTitle({
           'font-medium',
           size === 'large'
             ? 'text-[1.0625rem] leading-snug text-ink'
-            : 'text-[0.9375rem] leading-none text-ink-soft',
+            : 'text-[0.9375rem] leading-snug text-ink-soft',
           titleClassName,
         )}
       >

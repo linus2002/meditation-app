@@ -160,8 +160,12 @@ export default function ProfilePage() {
 
       <section className="mt-6 flex items-center gap-4 px-5">
         <Avatar className="h-16 w-16">
-          <AvatarFallback>
-            <User className="h-7 w-7" strokeWidth={1.6} aria-hidden="true" />
+          <AvatarFallback className="text-[1.375rem] font-medium">
+            {hydrated && name ? (
+              <span aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>
+            ) : (
+              <User className="h-7 w-7" strokeWidth={1.6} aria-hidden="true" />
+            )}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0">
@@ -222,7 +226,7 @@ export default function ProfilePage() {
 
       {/* The target behind the activities ring, the library card and the end of a sit. */}
       <section className="mt-6 px-5">
-        <SectionTitle>Daily Goal</SectionTitle>
+        <SectionTitle>Daily goal</SectionTitle>
         <div className="mt-3 rounded-tile bg-surface p-4">
           <p id="daily-goal-label" className="text-label leading-snug text-ink-muted">
             Mindful minutes a day
@@ -238,7 +242,7 @@ export default function ProfilePage() {
       </section>
 
       <section className="mt-6 px-5">
-        <SectionTitle>Weekly Goal</SectionTitle>
+        <SectionTitle>Weekly goal</SectionTitle>
         <div className="mt-3 rounded-tile bg-surface p-4">
           <p id="weekly-goal-label" className="text-label leading-snug text-ink-muted">
             Days a week you’d like to sit
@@ -430,7 +434,7 @@ export default function ProfilePage() {
       </section>
 
       <section className="mt-6 px-5">
-        <SectionTitle>This App</SectionTitle>
+        <SectionTitle>This app</SectionTitle>
         <div className="mt-3">
           <InstallPrompt />
         </div>

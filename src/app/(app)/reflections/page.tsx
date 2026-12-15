@@ -33,7 +33,7 @@ export default function ReflectionsPage() {
   return (
     <div className="pb-4">
       <ScreenHeader
-        eyebrow={reflections.length === 1 ? '1 entry' : `${reflections.length} entries`}
+        eyebrow={!hydrated ? 'Your entries' : reflections.length === 1 ? '1 entry' : `${reflections.length} entries`}
         title="Reflections"
       />
 
@@ -76,7 +76,7 @@ export default function ReflectionsPage() {
       ) : null}
 
       <section className="mt-6 px-5">
-        <SectionTitle>Past Entries</SectionTitle>
+        <SectionTitle>Past entries</SectionTitle>
 
         {!hydrated ? (
           <SkeletonList count={3} itemClassName="h-[96px]" className="mt-3" />

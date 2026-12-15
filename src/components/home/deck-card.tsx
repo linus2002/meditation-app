@@ -117,7 +117,7 @@ export function DeckCard({ card, slot, isFront, onBringToFront }: DeckCardProps)
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link href="/favorites">Saved sessions</Link>
+            <Link href="/favorites">Saved</Link>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

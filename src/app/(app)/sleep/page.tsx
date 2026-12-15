@@ -90,7 +90,7 @@ export default function SleepPage() {
             ? `${summary?.nights ?? 0} of last ${WINDOW_NIGHTS} nights logged`
             : `Last ${WINDOW_NIGHTS} nights`
         }
-        title="Sleep Analytics"
+        title="Sleep"
       />
 
       <div className="mt-6 px-5">
@@ -109,7 +109,7 @@ export default function SleepPage() {
       </div>
 
       <div className="mt-5 px-5">
-        <SectionTitle>Hours Per Night</SectionTitle>
+        <SectionTitle>Hours per night</SectionTitle>
         <div className="mt-3">
           {ready ? (
             <SleepChart nights={nights} />
@@ -129,7 +129,7 @@ export default function SleepPage() {
       </div>
 
       <div className="mt-6 px-5">
-        <SectionTitle>Set A Timer</SectionTitle>
+        <SectionTitle>Set a timer</SectionTitle>
         <div className="mt-3">
           <SleepTimer onComplete={handleTimerComplete} />
         </div>

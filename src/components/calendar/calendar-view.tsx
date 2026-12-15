@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { BellOff, BellRing, CalendarPlus, Check, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import { BellOff, BellRing, CalendarCheck, CalendarPlus, Check, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 
 import { ScheduleSheet } from '@/components/calendar/schedule-sheet';
 import { ScheduleThumb } from '@/components/calendar/schedule-thumb';
@@ -109,8 +109,15 @@ export function CalendarView() {
         eyebrow="Plan your practice"
         title="Calendar"
         action={
-          <button type="button" onClick={goToday} className="-mt-1 flex h-10 items-center rounded-full px-3 text-caption font-medium text-ink-soft hover:bg-overlay/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70">
-            Today
+          // An icon, so it fits the header's corner and keeps the title centred.
+          <button
+            type="button"
+            onClick={goToday}
+            aria-label="Go to today"
+            title="Today"
+            className="-mt-1.5 tap-target flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-overlay/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          >
+            <CalendarCheck className="h-5 w-5" strokeWidth={1.75} />
           </button>
         }
       />
@@ -331,7 +338,7 @@ function NotificationNote({
       <button
         type="button"
         onClick={onAllow}
-        className="flex min-h-10 shrink-0 items-center rounded-full bg-overlay/[0.08] px-4 text-caption font-medium text-ink hover:bg-overlay/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+        className="flex min-h-11 shrink-0 items-center rounded-full bg-overlay/[0.08] px-4 text-caption font-medium text-ink hover:bg-overlay/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
       >
         Allow
       </button>

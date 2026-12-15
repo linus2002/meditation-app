@@ -75,7 +75,7 @@ export default function ActivitiesPage() {
 
       <ScreenHeader
         eyebrow={selectedDate ? monthLabel(selectedDate) : ''}
-        title="Daily Activities"
+        title="Daily activities"
       />
 
       {ready ? (
@@ -110,7 +110,7 @@ export default function ActivitiesPage() {
           ) : (
             <>
               <StatBlock
-                label="Mindful Min"
+                label="Mindful minutes"
                 value={String(day.minutes)}
                 suffix={`/${day.goalMinutes}`}
                 size="hero"
@@ -139,7 +139,7 @@ export default function ActivitiesPage() {
         </Link>
         <GradientButton tone="analytics" asChild className="-mr-5 h-12 pl-7 pr-12 text-body-sm">
           <Link href="/sleep">
-            Sleep Analytics
+            Sleep
             <ArrowRight className="ml-3 h-4 w-4" strokeWidth={1.75} />
           </Link>
         </GradientButton>

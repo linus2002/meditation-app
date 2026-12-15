@@ -98,7 +98,7 @@ export function SleepLogCard() {
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="flex items-center gap-1.5 rounded-full bg-overlay/[0.06] px-3 py-1.5 text-label font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+            className="tap-target flex items-center gap-1.5 rounded-full bg-overlay/[0.06] px-3 py-1.5 text-label font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
           >
             <PencilLine className="h-3.5 w-3.5" strokeWidth={1.8} />
             Edit
@@ -220,7 +220,7 @@ export function SleepLogCard() {
         <button
           type="button"
           onClick={handleDelete}
-          className="mt-3 flex items-center gap-1.5 rounded-full px-1 py-1 text-label font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+          className="mt-1 flex min-h-11 items-center gap-1.5 rounded-full px-1 text-label font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
         >
           <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
           Delete this night

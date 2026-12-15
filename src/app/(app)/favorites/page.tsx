@@ -12,6 +12,7 @@ import { SkeletonList } from '@/components/shared/skeleton';
 import { StoryCard } from '@/components/stories/story-card';
 import { getMeditation, meditations } from '@/data/meditations';
 import { getStory } from '@/data/stories';
+import { suggestSessions } from '@/lib/suggestions';
 import { useApp } from '@/providers/app-provider';
 
 export default function FavoritesPage() {
@@ -29,6 +30,8 @@ export default function FavoritesPage() {
   const recent = recents
     .map((id) => getMeditation(id))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+  const suggested = suggestSessions(meditations, { saved: favorites, recent: recents });
 
   return (
     <div className="pb-4">
@@ -78,7 +81,7 @@ export default function FavoritesPage() {
 
       {recent.length > 0 ? (
         <div className="mt-7 px-5">
-          <SectionTitle>Recently Played</SectionTitle>
+          <SectionTitle>Recently played</SectionTitle>
           <ul className="mt-3 space-y-2.5">
             {recent.map((meditation) => (
               <MeditationCard key={meditation.id} meditation={meditation} />
@@ -89,15 +92,12 @@ export default function FavoritesPage() {
 
       <div className="mt-7 px-5">
         <SectionTitle actionHref="/discover" actionLabel="See all">
-          You Might Like
+          {total > 0 || recent.length > 0 ? 'You might like' : 'Good places to start'}
         </SectionTitle>
         <ul className="mt-3 space-y-2.5">
-          {meditations
-            .filter((item) => !favorites.includes(item.id))
-            .slice(0, 3)
-            .map((meditation) => (
-              <MeditationCard key={meditation.id} meditation={meditation} />
-            ))}
+          {suggested.map((meditation) => (
+            <MeditationCard key={meditation.id} meditation={meditation} />
+          ))}
         </ul>
       </div>
     </div>

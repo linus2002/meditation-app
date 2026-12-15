@@ -228,7 +228,7 @@ function ThreadList() {
                       {thread.unread ? (
                         <span role="img" className="h-2 w-2 shrink-0 rounded-full bg-[#1D9FDA]" aria-label="New reply" />
                       ) : null}
-                      <p className="truncate text-body-sm font-medium leading-tight text-ink">
+                      <p className="min-w-0 truncate text-body-sm font-medium leading-tight text-ink">
                         {thread.subject}
                       </p>
                     </div>
@@ -577,7 +577,9 @@ function Conversation({ id }: { id: string }) {
   return (
     <div className="flex flex-1 flex-col">
       <div className="mt-5 px-5">
-        <SectionTitle size="large">{thread.subject}</SectionTitle>
+        <SectionTitle size="large" titleClassName="min-w-0 [overflow-wrap:anywhere]">
+          {thread.subject}
+        </SectionTitle>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <StatusPill status={thread.status} />
           {thread.category ? <span className="text-label text-ink-faint">{thread.category}</span> : null}

@@ -101,7 +101,13 @@ export function useMixes(): MixesApi {
       },
       rename: (id, name) => update(id, (mix, now) => ({ ...mix, name: cleanName(name, mix.name), updatedAt: now })),
       remove: (id) => save(load().filter((mix) => mix.id !== id)),
-      restore: (mix) => save([mix, ...load().filter((existing) => existing.id !== mix.id)]),
+      // Back in its old place if it is still listed (an undone edit), else at the top (an undone delete).
+      restore: (mix) => {
+        const list = load();
+        save(list.some((existing) => existing.id === mix.id)
+          ? list.map((existing) => (existing.id === mix.id ? mix : existing))
+          : [mix, ...list]);
+      },
       addItem: (id, item) => update(id, (mix, now) => addToMix(mix, item, now)),
       removeItem: (id, index) => update(id, (mix, now) => removeFromMix(mix, index, now)),
       moveItem: (id, index, delta) => update(id, (mix, now) => moveInMix(mix, index, delta, now)),

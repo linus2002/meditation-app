@@ -111,7 +111,7 @@ export default function DownloadsPage() {
             body="Open a session and tap the download arrow. It will then open with no connection at all."
             action={
               <GradientButton asChild className="mt-6 h-11 px-7 text-body-sm">
-                <Link href="/meditations">Browse sessions</Link>
+                <Link href="/discover">Browse sessions</Link>
               </GradientButton>
             }
           />
